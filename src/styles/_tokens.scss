@@ -177,18 +177,6 @@
   --ease-standard: ease;
   --ease-out: ease-out;
   --ease-decel: cubic-bezier(0, 0, 0.2, 1);
-
-  // ---- Alias de compatibilité : anciens noms de Medicure → valeurs du nouveau système.
-  // À supprimer quand plus aucune feuille ne les lit (voir CLAUDE.md « Design system »). ----
-  --color-divider: var(--color-border);
-  --color-text-mid: var(--color-text-secondary);
-  --color-sidebar-bg: var(--color-surface);
-  --color-sidebar-active-bg: var(--color-accent);
-  --color-sidebar-active-text: var(--color-on-accent);
-  // L'ocre n'est plus une couleur de marque : ses usages (à traiter, attente) deviennent l'avertissement.
-  --color-ocre: var(--color-warning);
-  --color-ocre-tint: var(--color-warning-tint);
-  --color-ocre-text: var(--color-warning-text);
 }
 
 // Au toucher ou sur écran étroit : cibles de 44 px (comme l'autre application).

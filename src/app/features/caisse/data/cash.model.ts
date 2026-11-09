@@ -85,6 +85,12 @@ export interface UnpaidRow extends CashInvoiceRow {
   last_reminder: string;
 }
 
+export interface UnpaidPage {
+  total_due: number;
+  invoices: UnpaidRow[];
+  meta: { current_page: number; last_page: number; total: number };
+}
+
 export interface Closing {
   day: CashDay;
   modes: { label: string; n: number; total: number }[];

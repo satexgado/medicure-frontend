@@ -14,7 +14,7 @@ interface ChartDef {
 const CHARTS: ChartDef[] = [
   { key: 'systolic', label: 'Tension systolique (cmHg)', color: 'var(--color-accent)', min: 8, max: 20 },
   { key: 'pulse', label: 'Pouls (bpm)', color: 'var(--color-info)', min: 50, max: 130 },
-  { key: 'temperature', label: 'Température (°C)', color: 'var(--color-ocre-text)', min: 35, max: 41 },
+  { key: 'temperature', label: 'Température (°C)', color: 'var(--color-warning-text)', min: 35, max: 41 },
 ];
 const TOP = 5;
 const HEIGHT = 80;

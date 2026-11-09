@@ -38,15 +38,15 @@
   &--libre { background: var(--color-surface); border-color: var(--color-accent-border); color: var(--color-accent-text); }
   &--occupe { background: var(--color-accent-tint); border-color: var(--color-accent); color: var(--color-accent-hover); }
   &--nettoyage { background: var(--color-info-tint); border-color: var(--color-info); color: var(--color-info); }
-  &--reserve { background: var(--color-ocre-tint); border-color: var(--color-ocre); color: var(--color-ocre-text); }
+  &--reserve { background: var(--color-warning-tint); border-color: var(--color-warning); color: var(--color-warning-text); }
   &--bloque { background: var(--color-sunken); border-color: var(--color-text-tertiary); color: var(--color-offline); }
 }
 .hp-swatch.hp-bed--libre { background: var(--color-surface); border-color: var(--color-accent-border); }
 .hp-swatch.hp-bed--occupe { background: var(--color-accent-tint); border-color: var(--color-accent); }
 .hp-swatch.hp-bed--nettoyage { background: var(--color-info-tint); border-color: var(--color-info); }
-.hp-swatch.hp-bed--reserve { background: var(--color-ocre-tint); border-color: var(--color-ocre); }
+.hp-swatch.hp-bed--reserve { background: var(--color-warning-tint); border-color: var(--color-warning); }
 .hp-swatch.hp-bed--bloque { background: var(--color-sunken); border-color: var(--color-text-tertiary); }
-.hp-move { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--color-divider); }
+.hp-move { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--color-border); }
 
 .hp-picked { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid var(--color-accent); border-radius: var(--radius-md); background: var(--color-accent-tint); }
 .hp-pat { display: flex; flex-direction: column; padding: 6px 12px; border: 2px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font: inherit; text-align: left; cursor: pointer; &:focus-visible { outline: 3px solid var(--focus-ring); } }
@@ -55,9 +55,9 @@
 // ---- Dossier de séjour ----
 .hp-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 20px; }
 .hp-name { font-size: var(--text-xl); }
-.hp-allergy { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--color-sunken); color: var(--color-text-mid); font-weight: var(--font-weight-bold); mc-icon { font-size: 20px; } &--on { background: var(--color-danger); color: var(--color-on-accent); } }
+.hp-allergy { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--color-sunken); color: var(--color-text-secondary); font-weight: var(--font-weight-bold); mc-icon { font-size: 20px; } &--on { background: var(--color-danger); color: var(--color-on-accent); } }
 .hp-tabs { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--color-border); flex-wrap: wrap; .tabs { border-bottom: none; } .btn { margin-bottom: 6px; } }
-.hp-line { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--color-divider); }
+.hp-line { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--color-border); }
 
 // ---- Sortie ----
 .hp-out { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; max-width: 1100px; }

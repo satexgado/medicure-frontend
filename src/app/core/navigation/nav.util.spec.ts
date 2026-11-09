@@ -67,7 +67,7 @@ describe('bloc « Principal » et sections', () => {
   it('garde les 4 premières entrées visibles par rang, hors Accueil / Aide / Compte', () => {
     const principal = principalItems(NAV_ITEMS);
     expect(principal).toHaveLength(MAX_PRINCIPAL);
-    expect(principal.map((i) => i.primary)).toEqual([1, 2, 3, 4]);
+    expect(principal.map((i) => i.primary)).toEqual([0, 0.5, 1, 2]); // la Direction passe avant les écrans de soin
     expect(principal.some((i) => i.group === 'top' || i.group === 'footer')).toBe(false);
   });
 
@@ -75,6 +75,11 @@ describe('bloc « Principal » et sections', () => {
     const caissier = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
     expect(principalItems(caissier).map((i) => i.path)).toEqual(['/caisse/jour']);
     expect(principalItems(NAV_ITEMS.filter((i) => i.permissions.length === 0))).toEqual([]);
+  });
+
+  it('met les deux tableaux de la Direction en tête de « Principal » pour une personne qui n\u2019a que ce droit', () => {
+    const direction = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.DirectionVoir));
+    expect(principalItems(direction).map((i) => i.path)).toEqual(['/direction/generale', '/direction/medicale']);
   });
 
   it('met les écrans épinglés en tête, complète avec les écrans par défaut jusqu\'à 4, et ignore ceux qu\'on ne voit plus', () => {

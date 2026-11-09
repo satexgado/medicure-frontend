@@ -137,8 +137,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Hors zone', icon: 'rule', path: '/domicile/hors-zone', group: 'domicile', permissions: [Permission.VisitesDomicileVoir], badge: 'homeValidate' },
   { label: 'Zones et forfaits', icon: 'tune', path: '/domicile/zones', group: 'domicile', permissions: [Permission.VisitesDomicileVoir] },
 
-  { label: 'Direction générale', icon: 'monitoring', path: '/direction/generale', group: 'direction', permissions: [Permission.DirectionVoir], primary: 17 },
-  { label: 'Direction médicale', icon: 'health_metrics', path: '/direction/medicale', group: 'direction', permissions: [Permission.DirectionVoir] },
+  { label: 'Direction générale', icon: 'monitoring', path: '/direction/generale', group: 'direction', permissions: [Permission.DirectionVoir], primary: 0 },
+  { label: 'Direction médicale', icon: 'health_metrics', path: '/direction/medicale', group: 'direction', permissions: [Permission.DirectionVoir], primary: 0.5 },
 
   { label: 'Suivi des incidents', icon: 'flag', path: '/qualite/suivi', group: 'qualite', permissions: [Permission.QualiteVoir], primary: 22, match: ['/qualite/incident'] },
   { label: 'Indicateurs qualité', icon: 'insights', path: '/qualite/indicateurs', group: 'qualite', permissions: [Permission.QualiteVoir] },

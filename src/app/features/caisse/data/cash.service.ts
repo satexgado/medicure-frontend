@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Approver, CashDay, CashInvoice, CashInvoiceRow, CashOperation, CashReceipt, Closing, PaymentOutcome, UnpaidRow } from './cash.model';
+import { Approver, CashDay, CashInvoice, CashInvoiceRow, CashOperation, CashReceipt, Closing, PaymentOutcome, UnpaidPage } from './cash.model';
 
 @Injectable({ providedIn: 'root' })
 export class CashService {
@@ -30,8 +30,9 @@ export class CashService {
     return this.http.get<{ day: CashDay; operations: CashOperation[]; cancel_reasons: string[] }>(`${this.api}/operations`);
   }
 
-  unpaid(): Observable<{ total_due: number; invoices: UnpaidRow[] }> {
-    return this.http.get<{ total_due: number; invoices: UnpaidRow[] }>(`${this.api}/unpaid`);
+  /** Impayés par pages (défilement infini) ; `total_due` porte sur toutes les factures ouvertes. */
+  unpaid(page = 1, perPage = 25): Observable<UnpaidPage> {
+    return this.http.get<UnpaidPage>(`${this.api}/unpaid`, { params: { page, per_page: perPage } });
   }
 
   closing(): Observable<Closing> {

@@ -6,7 +6,7 @@
   mc-icon { font-size: 32px; color: var(--color-accent); } strong { font-size: var(--text-lg); } small { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
   .pt-warn { color: var(--color-warning-text); } .pt-bad { color: var(--color-danger-text); } &:focus-visible { outline: 3px solid var(--focus-ring); } }
 .pt-center { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 16px 4px; }
-.pt-badge-icon { width: 84px; height: 84px; border-radius: 50%; background: var(--color-ocre-tint); color: var(--color-ocre-text); display: flex; align-items: center; justify-content: center; mc-icon { font-size: 46px; } }
+.pt-badge-icon { width: 84px; height: 84px; border-radius: 50%; background: var(--color-warning-tint); color: var(--color-warning-text); display: flex; align-items: center; justify-content: center; mc-icon { font-size: 46px; } }
 .pt-step { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface);
   &__n { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--font-weight-bold); display: flex; align-items: center; justify-content: center; } }
 .pt-input--code { font-size: var(--text-xl); letter-spacing: 2px; text-transform: uppercase; }
@@ -21,7 +21,7 @@
 .pt-val { font-size: var(--text-xl); font-weight: var(--font-weight-bold); small { font-size: var(--text-base); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); } &--low, &--high { color: var(--color-warning-text); } }
 .pt-gauge { position: relative; height: 10px; border-radius: var(--radius-sm); background: var(--color-sunken);
   &__zone { position: absolute; top: 0; bottom: 0; left: 25%; width: 50%; border-radius: var(--radius-sm); background: var(--color-accent-tint); }
-  &__dot { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border: 3px solid var(--color-surface); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); background: var(--color-accent); &--low, &--high { background: var(--color-ocre); } } }
+  &__dot { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border: 3px solid var(--color-surface); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); background: var(--color-accent); &--low, &--high { background: var(--color-warning); } } }
 .pt-info { display: flex; gap: 10px; padding: 14px; border-radius: var(--radius-lg); background: var(--color-info-tint); color: var(--color-info-text); line-height: 1.4; }
 .pt-bill { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text-primary); text-decoration: none;
   &__top, &__bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; } &__top strong { font-size: var(--text-lg); } &__bot strong { font-size: var(--text-lg); } &:focus-visible { outline: 3px solid var(--focus-ring); } }
@@ -29,7 +29,7 @@
 .pt-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pt-person { display: flex; align-items: center; gap: 12px; }
-.pt-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--color-ocre-tint); color: var(--color-ocre-text); font-weight: var(--font-weight-bold); font-size: var(--text-lg); display: flex; align-items: center; justify-content: center; }
+.pt-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--color-warning-tint); color: var(--color-warning-text); font-weight: var(--font-weight-bold); font-size: var(--text-lg); display: flex; align-items: center; justify-content: center; }
 .pt-rights { display: flex; flex-wrap: wrap; gap: 6px; }
 .pt-right { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); mc-icon { font-size: 16px; } &--off { background: var(--color-sunken); color: var(--color-text-tertiary); } }
 .pt-btn--dashed { border: 2px dashed var(--color-accent); background: var(--color-surface); color: var(--color-accent); }

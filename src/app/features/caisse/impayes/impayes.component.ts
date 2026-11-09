@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
@@ -9,7 +9,7 @@ import { CashService } from '../data/cash.service';
 import { fcfa } from '../data/cash.util';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
-/** Impayés des jours précédents : reste dû, dernière relance, relance tracée (portail ou téléphone). */
+/** Impayés des jours précédents : reste dû, dernière relance, relance tracée (portail ou téléphone). Chargés par pages au défilement. */
 @Component({
   imports: [IconComponent],
   selector: 'app-cash-impayes',
@@ -21,21 +21,52 @@ export class CashImpayesComponent {
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly fcfa = fcfa;
   protected readonly rows = signal<UnpaidRow[] | null>(null);
   protected readonly total = signal(0);
+  protected readonly count = signal(0);
+  protected readonly loading = signal(false);
   protected readonly busy = signal<string | null>(null);
   protected readonly canRemind = computed(() => this.auth.hasPermission(Permission.CaisseModifier));
 
+  private page = 0;
+  private lastPage = 1;
+  private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
+  private observer: IntersectionObserver | null = null;
+
   constructor() {
-    this.api.unpaid().subscribe({
+    this.loadMore();
+    effect(() => {
+      const el = this.sentinel()?.nativeElement;
+      this.observer?.disconnect();
+      if (!el) return;
+      this.observer = new IntersectionObserver((entries) => entries[0].isIntersecting && this.loadMore());
+      this.observer.observe(el);
+    });
+    this.destroyRef.onDestroy(() => this.observer?.disconnect());
+  }
+
+  /** Page suivante, une seule requête à la fois ; le total dû et le nombre de factures viennent du serveur (toutes pages). */
+  protected loadMore(): void {
+    if (this.loading() || this.page >= this.lastPage) return;
+    this.loading.set(true);
+    this.api.unpaid(this.page + 1).subscribe({
       next: (r) => {
-        this.rows.set(r.invoices);
+        this.page = r.meta.current_page;
+        this.lastPage = r.meta.last_page;
+        this.rows.update((l) => [...(l ?? []), ...r.invoices]);
         this.total.set(r.total_due);
-        this.api.refreshCounts();
+        this.count.set(r.meta.total);
+        this.loading.set(false);
+        if (this.page === 1) this.api.refreshCounts();
       },
-      error: () => this.rows.set([]),
+      error: () => {
+        this.rows.update((l) => l ?? []);
+        this.lastPage = this.page; // pas de nouvelle tentative en boucle
+        this.loading.set(false);
+      },
     });
   }
 

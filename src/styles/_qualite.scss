@@ -31,7 +31,7 @@
 // ---- Indicateurs ----
 .qlt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .qlt-kpi { gap: 2px; padding: 12px 16px; strong { font-size: var(--text-2xl); } &--bad { border-color: var(--color-danger); strong { color: var(--color-danger-text); } } }
-.qlt-matrix { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)) 70px; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--color-divider);
+.qlt-matrix { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)) 70px; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--color-border);
   &--head { background: var(--color-surface-2); border-bottom-color: var(--color-border); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); } }
 .qlt-cell { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: var(--radius-md); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; &--zero { color: var(--color-text-tertiary); font-weight: var(--font-weight-regular); } }
 .qlt-delay { display: grid; grid-template-columns: 80px minmax(0, 1fr) 40px; gap: 10px; align-items: center; }

@@ -43,7 +43,7 @@ export interface DirectionDashboard {
   options: { periods: Record<Period, string>; services: Record<string, string> };
 }
 
-export const ALERT_COLORS: Record<Alert['tone'], string> = { danger: 'var(--color-danger)', warning: 'var(--color-ocre)', ok: 'var(--color-success)' };
+export const ALERT_COLORS: Record<Alert['tone'], string> = { danger: 'var(--color-danger)', warning: 'var(--color-warning)', ok: 'var(--color-success)' };
 
 /** « 1845000 » → « 1 845 000 ». */
 export function sep(n: number): string {

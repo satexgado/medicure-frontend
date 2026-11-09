@@ -64,7 +64,7 @@
   border: 2px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  color: var(--color-text-mid);
+  color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
@@ -120,7 +120,7 @@
 }
 
 .inf-segmented button { height: 48px; padding: 0 20px; font-size: var(--text-lg); font-weight: var(--font-weight-bold); }
-.inf-counts { display: flex; gap: 16px; color: var(--color-text-mid); }
+.inf-counts { display: flex; gap: 16px; color: var(--color-text-secondary); }
 .inf-late-count { color: var(--color-warning-text); }
 
 .inf-group {
@@ -156,7 +156,7 @@
 
   &__late--severe { color: var(--color-danger-text) !important; }
   &__what { display: flex; flex-direction: column; gap: 3px; min-width: 0; > strong { font-size: var(--text-lg); } }
-  &__note { color: var(--color-text-mid); }
+  &__note { color: var(--color-text-secondary); }
   &__allergy { display: flex; align-items: center; gap: 6px; color: var(--color-danger-text); font-weight: var(--font-weight-bold); }
   &__actions { display: flex; gap: 10px; align-items: center; }
   &__result { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; small { color: var(--color-text-secondary); font-size: var(--text-sm); } }
@@ -198,7 +198,7 @@
   background: var(--color-surface);
   border-radius: 20px 20px 0 0;
 
-  &__head { display: flex; flex-direction: column; gap: 4px; h2 { margin: 0; font-size: var(--text-2xl); } span { color: var(--color-text-mid); } }
+  &__head { display: flex; flex-direction: column; gap: 4px; h2 { margin: 0; font-size: var(--text-2xl); } span { color: var(--color-text-secondary); } }
 }
 
 // ---- Constantes ----
@@ -288,7 +288,7 @@
   gap: 8px;
   align-items: center;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-border);
 
   &--head { background: var(--color-surface-2); border-bottom-color: var(--color-border); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
   &--off { opacity: 0.6; text-decoration: line-through; }
@@ -355,7 +355,7 @@
   &--mine { border-color: var(--color-accent); }
   > strong { font-size: var(--text-lg); }
   &__sub { color: var(--color-text-secondary); }
-  &__row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-divider); font-size: var(--text-lg); span { color: var(--color-text-secondary); } }
+  &__row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border); font-size: var(--text-lg); span { color: var(--color-text-secondary); } }
 }
 
 // ---- Coque : état du réseau, bandeaux hors ligne et synchronisation ----

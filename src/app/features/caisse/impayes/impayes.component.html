@@ -1,6 +1,6 @@
 <div class="page page--wide">
   <div>
-    <span class="page__eyebrow">Total restant dû : {{ fcfa(total()) }}</span>
+    <span class="page__eyebrow">Total restant dû : {{ fcfa(total()) }}@if (count() > 0) { · {{ count() }} facture{{ count() > 1 ? 's' : '' }} }</span>
     <h1 class="page__title">Impayés</h1>
   </div>
 
@@ -27,5 +27,9 @@
         <div class="empty"><strong>Aucun impayé</strong></div>
       }
     }
+    @if (loading()) {
+      <div class="skeleton skeleton--text cash-unpaid-skeleton"></div>
+    }
+    <div #sentinel class="cash-unpaid-sentinel" aria-hidden="true"></div>
   </section>
 </div>

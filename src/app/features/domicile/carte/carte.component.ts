@@ -58,7 +58,7 @@ export class HomeMapComponent {
 
   private color(r: VisitRow): string {
     if (r.status === 'En route') return 'var(--color-info)';
-    if (r.status === 'Nouvelle' || r.status === 'À valider') return 'var(--color-ocre)';
+    if (r.status === 'Nouvelle' || r.status === 'À valider') return 'var(--color-warning)';
     return r.status === 'Réalisée' ? 'var(--color-offline)' : 'var(--color-accent)';
   }
 }

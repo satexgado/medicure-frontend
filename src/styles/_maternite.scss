@@ -2,8 +2,8 @@
 
 .mat-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
   &--wide { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 18px; @media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); } } }
-.mat-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-md); background: var(--color-ocre-tint); color: var(--color-ocre-text); font-weight: var(--font-weight-bold); mc-icon { font-size: 18px; } }
-.mat-stage { padding: 6px 12px; border-radius: var(--radius-md); font-weight: var(--font-weight-bold); background: var(--color-sunken); color: var(--color-text-mid); &--on { background: var(--color-accent-tint); color: var(--color-accent-text); } }
+.mat-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-md); background: var(--color-warning-tint); color: var(--color-warning-text); font-weight: var(--font-weight-bold); mc-icon { font-size: 18px; } }
+.mat-stage { padding: 6px 12px; border-radius: var(--radius-md); font-weight: var(--font-weight-bold); background: var(--color-sunken); color: var(--color-text-secondary); &--on { background: var(--color-accent-tint); color: var(--color-accent-text); } }
 
 // ---- Dossiers ----
 .mat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -13,18 +13,18 @@
 // ---- Suivi ----
 .mat-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .mat-fact { gap: 2px; padding: 12px 16px; strong { font-size: var(--text-xl); } }
-.mat-visit { display: grid; grid-template-columns: 100px 70px minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-divider);
+.mat-visit { display: grid; grid-template-columns: 100px 70px minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-border);
   &--head { background: var(--color-surface-2); border-bottom-color: var(--color-border); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); } }
 .mat-echo { background: var(--color-info-tint); color: var(--color-info-text); }
-.mat-risks { .bl-h2 { display: flex; align-items: center; gap: 6px; mc-icon { color: var(--color-ocre); } } }
+.mat-risks { .bl-h2 { display: flex; align-items: center; gap: 6px; mc-icon { color: var(--color-warning); } } }
 .mat-risk { display: flex; align-items: center; gap: 10px; }
-.mat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; &--danger { background: var(--color-danger); } &--warning { background: var(--color-ocre); } }
+.mat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; &--danger { background: var(--color-danger); } &--warning { background: var(--color-warning); } }
 
 // ---- Salle de naissance ----
 .mat-labor { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .mat-chart { width: 100%; height: 300px; background: var(--color-surface); &__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; } &__label { font-size: var(--text-xs); fill: var(--color-text-secondary); } }
 .mat-note--danger { background: var(--color-danger-tint); color: var(--color-danger-text); }
-.mat-exam { display: grid; grid-template-columns: 70px 100px 90px 80px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums;
+.mat-exam { display: grid; grid-template-columns: 70px 100px 90px 80px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-border); font-variant-numeric: tabular-nums;
   &--head { background: var(--color-surface-2); border-bottom-color: var(--color-border); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); } }
 .mat-exam-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; @media (max-width: 700px) { grid-template-columns: 1fr 1fr; } }
 
@@ -35,11 +35,11 @@
 .mat-low { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-on-danger); }
 .mat-bio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; @media (max-width: 700px) { grid-template-columns: 1fr; } }
 .mat-care { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.mat-post { display: grid; grid-template-columns: 70px 90px 110px minmax(0, 1.2fr) 100px minmax(0, 1fr) 90px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums;
+.mat-post { display: grid; grid-template-columns: 70px 90px 110px minmax(0, 1.2fr) 100px minmax(0, 1fr) 90px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-border); font-variant-numeric: tabular-nums;
   &--head { background: var(--color-surface-2); border-bottom-color: var(--color-border); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); } }
 
 // ---- Vue mère-enfant ----
 .mat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 12px; @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); } }
-.mat-pair__head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); &--baby { background: var(--color-ocre-tint); } mc-icon { font-size: 30px; color: var(--color-accent); } }
+.mat-pair__head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); &--baby { background: var(--color-warning-tint); } mc-icon { font-size: 30px; color: var(--color-accent); } }
 .mat-pair__id { display: flex; flex-direction: column; strong { font-size: var(--text-lg); } }
-.mat-pair__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--color-divider); }
+.mat-pair__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--color-border); }

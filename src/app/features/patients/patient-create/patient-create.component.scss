@@ -50,7 +50,7 @@
 
 .dup {
   background: var(--color-surface);
-  border: 2px solid var(--color-ocre);
+  border: 2px solid var(--color-warning);
   border-radius: var(--radius-lg);
   overflow: hidden;
 
@@ -79,7 +79,7 @@
     grid-template-columns: 110px 1fr 1fr;
     gap: 6px;
     padding: 8px 0;
-    border-bottom: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--color-border);
 
     &--head {
       padding: 6px 0;

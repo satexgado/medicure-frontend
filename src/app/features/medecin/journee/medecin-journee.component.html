@@ -7,9 +7,11 @@
         <span class="page__eyebrow">{{ identity() }}</span>
       }
     </div>
-    <button class="btn btn--primary btn--lg" type="button" [disabled]="calling() || !day()" (click)="callNext()">
-      <mc-icon name="campaign" aria-hidden="true"></mc-icon>Appeler le patient suivant
-    </button>
+    @if (error() !== 'noprofile') {
+      <button class="btn btn--primary btn--lg" type="button" [disabled]="calling() || !day()" (click)="callNext()">
+        <mc-icon name="campaign" aria-hidden="true"></mc-icon>Appeler le patient suivant
+      </button>
+    }
   </div>
 
   @if (error() === 'noprofile') {
@@ -24,7 +26,7 @@
           <div class="row" [class.row--ready]="r.status === 'En attente' || r.status === 'En consultation'">
             <span class="row__time">{{ r.start }}</span>
             <div class="row__who">
-              <strong>{{ r.patient.nom_complet }}</strong>
+              <strong [mcPatient]="r.patient.code">{{ r.patient.nom_complet }}</strong>
               <span>{{ r.patient.age ?? '—' }} ans · {{ r.motif }}</span>
             </div>
             <div class="row__status">
@@ -52,7 +54,7 @@
               {{ c.acknowledged_at ? 'Résultat critique · pris en compte à ' + c.acknowledged_at : 'Résultat critique' }}
             </div>
             <div class="crit__body">
-              <strong>{{ c.patient.nom_complet }}{{ c.location ? ' · ' + c.location : '' }}</strong>
+              <strong><span [mcPatient]="c.patient.code">{{ c.patient.nom_complet }}</span>{{ c.location ? ' · ' + c.location : '' }}</strong>
               <span>{{ c.test }} <b class="crit__value">{{ c.value }} {{ c.unit }}</b>{{ c.reference ? ' (réf. ' + c.reference + ')' : '' }}</span>
               <span class="crit__muted">Validé par {{ c.validated_by }} à {{ c.validated_at }}{{ c.called_at ? ' · appel tracé à ' + c.called_at : '' }}</span>
               @if (!c.acknowledged_at) {
@@ -71,7 +73,7 @@
             <div>
               <strong>{{ alerts()!.notices.length }} résultat{{ alerts()!.notices.length > 1 ? 's validés reçus' : ' validé reçu' }}</strong>
               @for (n of alerts()!.notices; track n.id) {
-                <div>{{ n.patient }} · {{ n.summary }}</div>
+                <div><span [mcPatient]="n.patient_code">{{ n.patient }}</span> · {{ n.summary }}</div>
               }
             </div>
           </section>
@@ -82,7 +84,7 @@
             <mc-icon name="alarm" class="note__icon note__icon--warn" aria-hidden="true"></mc-icon>
             <div>
               <strong>Soin en retard</strong>
-              <div>{{ late.patient }} · {{ late.detail }} prévu à {{ late.scheduled }} · +{{ late.minutes }} min</div>
+              <div><span [mcPatient]="late.patient_code">{{ late.patient }}</span> · {{ late.detail }} prévu à {{ late.scheduled }} · +{{ late.minutes }} min</div>
               <span class="note__link">Voir le suivi des soins</span>
             </div>
           </a>

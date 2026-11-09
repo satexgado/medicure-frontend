@@ -16,6 +16,8 @@ export interface AuthUser {
   full_access: boolean;
   must_change_password: boolean;
   mfa_required: boolean;
+  /** Le compte a une fiche praticien : « Mes patients » et « Suivi des soins » n'ont de sens que pour lui. */
+  is_practitioner?: boolean;
   /** Appareil enregistré et reconnu : la session se verrouille (mot de passe seul) au lieu de se fermer. */
   trusted_device?: boolean;
   locked?: boolean;

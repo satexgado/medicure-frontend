@@ -10,7 +10,7 @@
         <button type="button" class="lab-panel__toggle" [attr.aria-pressed]="selected().has(v.code)" (click)="toggle(v.code)">
           <mc-icon [name]="selected().has(v.code) ? 'check_box' : 'check_box_outline_blank'" aria-hidden="true"></mc-icon>
           <span class="lab-panel__who">
-            <strong>{{ v.patient.nom_complet }}</strong>
+            <strong [mcPatient]="v.patient.code">{{ v.patient.nom_complet }}</strong>
             <span>{{ v.code }} · {{ v.tests.join(', ') }} · {{ v.presc }}</span>
           </span>
           @if (v.critical) {

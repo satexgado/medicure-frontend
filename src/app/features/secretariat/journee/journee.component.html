@@ -17,7 +17,7 @@
       @for (a of requests(); track a.id) {
         <div class="row">
           <strong class="row__time">{{ a.start }}</strong>
-          <div class="row__who"><strong>{{ a.patient.nom_complet }}</strong><span class="row__sub">{{ dayShort(a.date) }} · {{ a.patient.code }} · {{ a.patient.telephone }}</span></div>
+          <div class="row__who"><strong [mcPatient]="a.patient.code">{{ a.patient.nom_complet }}</strong><span class="row__sub">{{ dayShort(a.date) }} · {{ a.patient.code }} · {{ a.patient.telephone }}</span></div>
           <span class="row__doc">{{ a.practitioner.short_name }}</span>
           <span><span class="tag tag--ocre">À confirmer</span></span>
           <div class="row__actions">
@@ -55,7 +55,7 @@
         <span class="row__time">{{ a.start }}</span>
         <div class="row__who">
           <div class="row__name">
-            <strong>{{ a.patient.nom_complet }}</strong>
+            <strong [mcPatient]="a.patient.code">{{ a.patient.nom_complet }}</strong>
             @if (a.priority) {
               <span class="tag tag--ocre"><mc-icon name="priority_high" aria-hidden="true"></mc-icon>Prioritaire</span>
             }

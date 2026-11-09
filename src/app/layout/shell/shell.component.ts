@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ThemeService } from '../../core/theme/theme.service';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
@@ -19,6 +19,11 @@ import { QuickJumpComponent } from './quick-jump.component';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { BookingPanelComponent } from '../../features/secretariat/booking-panel/booking-panel.component';
+import { BookingPanelService } from '../../features/secretariat/data/booking-panel.service';
+import { PatientDrawerComponent } from '../../shared/patient-drawer/patient-drawer.component';
+import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
+import { PatientSummaryService } from '../../shared/patient-drawer/patient-summary.service';
 
 /**
  * Coque de l'application : barre latérale fixe (256 px, repliable à 92 px ; icônes seules de 720 à 1099 px,
@@ -26,7 +31,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
  */
 @Component({
   selector: 'app-shell',
-  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent],
+  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +50,9 @@ export class ShellComponent {
   private readonly choices = inject(ChoicesService);
   protected readonly sidebar = inject(SidebarState);
   protected readonly theme = inject(ThemeService);
+  protected readonly patientDrawer = inject(PatientDrawerService);
+  protected readonly booking = inject(BookingPanelService);
+  private readonly summaries = inject(PatientSummaryService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly jumpOpen = signal(false);
   protected readonly userOpen = signal(false);
@@ -56,13 +64,26 @@ export class ShellComponent {
   protected readonly roles = computed(() => this.auth.user()?.roles?.join(', ') ?? '');
 
   constructor() {
+    // Un rendez-vous pris (ou déplacé, annulé) depuis n'importe quel écran : fiches rapides relues, pastilles de l'agenda à jour.
+    effect(() => {
+      this.booking.version();
+      untracked(() => {
+        this.summaries.clear();
+        if (this.auth.hasPermission(Permission.AgendaVoir)) this.agenda.refreshCounts();
+      });
+    });
+    // Verrouillage d'inactivité ou déconnexion : plus aucune fiche patient ni donnée de santé laissée à l'écran ou en mémoire.
+    effect(() => {
+      if (this.auth.locked()) untracked(() => { this.patientDrawer.reset(); this.summaries.clear(); });
+    });
+    inject(DestroyRef).onDestroy(() => { this.patientDrawer.reset(); this.summaries.clear(); });
     effect(() => {
       // Listes de choix du serveur (motifs, types…) : une fois la session ouverte.
       if (this.auth.user()) this.choices.load();
       if (this.auth.hasPermission(Permission.PatientMerge)) this.patients.refreshPendingDuplicates();
       if (this.auth.hasPermission(Permission.AgendaVoir)) this.agenda.refreshCounts();
       // Alertes du médecin : seulement s'il a un profil médecin (sinon l'API répond 403, ignoré).
-      if (this.auth.hasPermission(Permission.DossierMedicalVoir)) this.medical.refreshCounts();
+      if (this.auth.hasPermission(Permission.DossierMedicalVoir) && this.auth.user()?.is_practitioner) this.medical.refreshCounts();
       if (this.auth.hasPermission(Permission.PrescriptionsSoinsModifier)) void this.nursing.loadTasks();
       if (this.auth.hasPermission(Permission.LaboratoireVoir)) this.lab.refreshCounts();
       if (this.auth.hasPermission(Permission.CaisseVoir)) this.cash.refreshCounts();

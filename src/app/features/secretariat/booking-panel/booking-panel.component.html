@@ -10,7 +10,7 @@
     @if (detail(); as a) {
       <div class="bk__body">
         <div class="bk__who">
-          <strong>{{ a.patient.nom_complet }}</strong>
+          <strong [mcPatient]="a.patient.code">{{ a.patient.nom_complet }}</strong>
           <span>{{ a.patient.code }} · {{ a.patient.telephone }}</span>
         </div>
         <dl class="bk__facts">

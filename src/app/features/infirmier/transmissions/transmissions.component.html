@@ -1,9 +1,15 @@
 <div class="inf-page inf-trans">
   <section class="inf-trans__list" aria-label="Transmissions des équipes précédentes">
     <h1 class="inf-title">Transmissions des équipes précédentes</h1>
-    @for (t of store.transmissions(); track t.id) {
+    @if (store.denied()) {
+      <div class="notice notice--warning" role="alert">
+        <mc-icon name="lock" aria-hidden="true"></mc-icon>
+        <span><strong>Liste des patients du service non accessible.</strong> Votre profil peut consulter les dossiers médicaux mais pas la liste des patients suivis par les soignants : ouvrez un patient depuis son dossier.</span>
+      </div>
+    }
+        @for (t of store.transmissions(); track t.id) {
       <article class="inf-note">
-        <div class="inf-note__head"><strong>{{ t.patient.nom_complet }}</strong><span>{{ t.when }}</span></div>
+        <div class="inf-note__head"><strong [mcPatient]="t.patient.code">{{ t.patient.nom_complet }}</strong><span>{{ t.when }}</span></div>
         <span class="status status--info inf-note__cible">Cible : {{ t.cible }}</span>
         <p>{{ t.text }}</p>
         <small>
@@ -12,7 +18,9 @@
         </small>
       </article>
     } @empty {
-      <div class="empty"><strong>Aucune transmission récente</strong></div>
+      @if (!store.denied()) {
+        <div class="empty"><strong>Aucune transmission récente</strong></div>
+      }
     }
   </section>
 

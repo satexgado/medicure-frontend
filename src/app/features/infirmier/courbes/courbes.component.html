@@ -1,5 +1,11 @@
 <div class="inf-page">
-  <div class="inf-chips" role="group" aria-label="Patient">
+  @if (store.denied()) {
+    <div class="notice notice--warning" role="alert">
+      <mc-icon name="lock" aria-hidden="true"></mc-icon>
+      <span><strong>Liste des patients du service non accessible.</strong> Votre profil peut consulter les dossiers médicaux mais pas la liste des patients suivis par les soignants : ouvrez un patient depuis son dossier.</span>
+    </div>
+  }
+    <div class="inf-chips" role="group" aria-label="Patient">
     @for (p of store.patients(); track p.code) {
       <button type="button" class="inf-choice" [class.inf-choice--on]="code() === p.code" [attr.aria-pressed]="code() === p.code" (click)="choose(p.code)">
         {{ p.room }} · {{ p.nom_complet.split(' ')[0] }}
@@ -7,7 +13,7 @@
     }
   </div>
   @if (current(); as p) {
-    <h1 class="inf-title">Courbes · {{ p.nom_complet }}</h1>
+    <h1 class="inf-title">Courbes · <span [mcPatient]="p.code">{{ p.nom_complet }}</span></h1>
   }
 
   <div class="inf-charts">

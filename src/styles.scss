@@ -22,5 +22,6 @@
 @use 'styles/rh';
 @use 'styles/direction';
 @use 'styles/portail-v2';
+@use 'styles/patient-drawer';
 
 // Le reste (corps, titres, champs) est dans _reboot.scss ; les icônes sont le composant <mc-icon> (Font Awesome).

@@ -5,10 +5,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { fcfa } from '../../caisse/data/cash.util';
 import { STATUS_TONE, VisitFilter, VisitRow } from '../data/home.model';
 import { HomeCareStore } from '../data/home.store';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** File des demandes de visite : filtre par statut, zone et forfait, soignant, action selon l'état. */
 @Component({
   selector: 'app-home-file',
+  imports: [PatientLinkDirective],
   templateUrl: './file.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

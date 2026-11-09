@@ -7,7 +7,7 @@
   <div class="panel panel--flush">
     @for (r of rows(); track r.id) {
       <div class="row" [class.row--done]="r.done">
-        <div class="row__who"><strong>{{ r.patient.nom_complet }}</strong><span>{{ r.patient.code }}</span></div>
+        <div class="row__who"><strong [mcPatient]="r.patient.code">{{ r.patient.nom_complet }}</strong><span>{{ r.patient.code }}</span></div>
         <div class="row__what"><span>{{ r.what }}</span><span class="row__muted">Motif : {{ r.reason }}</span></div>
         <span class="row__tel">{{ r.patient.telephone }}</span>
         <div class="row__action">

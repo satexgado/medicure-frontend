@@ -6,6 +6,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { ErVisitView, LEVEL_STYLE } from '../data/er.model';
 import { ErService } from '../data/er.service';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const VITALS = [
   { key: 'ta', label: 'TA' }, { key: 'fc', label: 'FC' }, { key: 'spo', label: 'SpO2' }, { key: 't', label: 'T°' }, { key: 'fr', label: 'FR' }, { key: 'eva', label: 'Douleur' },
@@ -14,6 +15,7 @@ const VITALS = [
 /** Triage : niveau de gravité (5 niveaux avec délai), constantes de triage, box. Le niveau est la seule saisie obligatoire. */
 @Component({
   selector: 'app-er-triage',
+  imports: [PatientLinkDirective],
   templateUrl: './triage.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

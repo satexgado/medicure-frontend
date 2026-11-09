@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { GROUP_LABEL, MAX_PINS, NAV_ITEMS, NavItem, isPinnable } from '../../core/navigation/nav.config';
+import { GROUP_LABEL, MAX_PINS, NavItem, isPinnable } from '../../core/navigation/nav.config';
 import { fold } from '../../core/navigation/nav.util';
-import { AuthService } from '../../core/services/auth.service';
+import { NavModel } from './nav-model.service';
 import { SidebarState } from './sidebar-state.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
@@ -15,7 +15,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuickJumpComponent {
-  private readonly auth = inject(AuthService);
+  private readonly model = inject(NavModel);
   private readonly router = inject(Router);
   private readonly opener = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('field');
@@ -27,7 +27,7 @@ export class QuickJumpComponent {
   private readonly state = inject(SidebarState);
 
   protected readonly results = computed<NavItem[]>(() => {
-    const visible = NAV_ITEMS.filter((item) => this.auth.hasAnyPermission(item.permissions));
+    const visible = this.model.visible();
     const words = fold(this.query()).split(/\s+/).filter(Boolean);
     if (words.length === 0) return visible;
     return visible.filter((item) => {

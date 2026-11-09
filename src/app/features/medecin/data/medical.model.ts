@@ -36,8 +36,8 @@ export interface CriticalResult {
 export interface DoctorAlerts {
   critical: CriticalResult[];
   pending_critical: number;
-  notices: { id: number; patient: string; summary: string }[];
-  late_care: { patient: string; detail: string; scheduled: string; minutes: number } | null;
+  notices: { id: number; patient: string; patient_code: string; summary: string }[];
+  late_care: { patient: string; patient_code: string; detail: string; scheduled: string; minutes: number } | null;
   late_care_count: number;
 }
 
@@ -45,6 +45,7 @@ export interface CareTaskRow {
   id: number;
   time: string;
   patient: string;
+  patient_code: string;
   room: string;
   acte: string;
   status: 'À faire' | 'Fait' | 'Non fait' | 'Reporté' | 'En retard';

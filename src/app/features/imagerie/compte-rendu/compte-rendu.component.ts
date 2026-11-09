@@ -8,18 +8,19 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IMAGING_TONE, ImagingOptions, ImagingRequestView } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Compte rendu et images : modèles par appareil, résultats et conclusion, brouillon, validation (figée), images de l'examen. Un compte rendu validé se lit, en PDF aussi. */
 @Component({
   selector: 'app-img-compte-rendu',
-  imports: [IconComponent, RouterLink, ConfirmModalComponent],
+  imports: [PatientLinkDirective, IconComponent, RouterLink, ConfirmModalComponent],
   template: `
     <div class="page page--wide">
       <a class="bl-back" routerLink="/imagerie/demandes"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Demandes</a>
       @if (req(); as r) {
         <header class="bl-head">
-          <div class="bl-head__id"><strong class="bl-head__name">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
+          <div class="bl-head__id"><strong class="bl-head__name" [mcPatient]="r.patient_code">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
           <div class="bl-head__what"><span>{{ r.exam }} · {{ r.prescriber ?? '—' }}</span><small class="adm-muted">{{ r.slot }} · {{ r.device_name }}</small></div>
           <span class="img-status" [style.background]="tone[r.status].bg" [style.color]="tone[r.status].fg">{{ r.status }}</span>
         </header>

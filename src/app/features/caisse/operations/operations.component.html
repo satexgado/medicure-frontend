@@ -10,7 +10,7 @@
       <div class="cash-ops" [class.cash-ops--rev]="o.kind === 'reversal'">
         <span>{{ o.time }}</span>
         <span>{{ o.receipt ?? '—' }}</span>
-        <div><strong>{{ o.patient }}</strong>@if (o.note) { <span class="cash-muted">{{ o.note }}</span> }</div>
+        <div><strong [mcPatient]="o.patient_code">{{ o.patient }}</strong>@if (o.note) { <span class="cash-muted">{{ o.note }}</span> }</div>
         <span>{{ o.mode }}</span>
         <strong class="cash-right" [class.cash-due]="o.amount < 0">{{ o.amount < 0 ? '− ' : '' }}{{ fcfa(abs(o.amount)) }}</strong>
         <span><span class="status" [class]="'status status--' + tone(o)">{{ o.status }}</span></span>

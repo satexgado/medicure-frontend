@@ -1,5 +1,5 @@
 <a class="skip-link" href="#contenu" (click)="skipToContent($event)">Aller au contenu</a>
-<div class="shell" [class]="'shell--' + sidebar.mode()" [class.shell--compact]="sidebar.compact()">
+<div class="shell" [class]="'shell--' + sidebar.mode()" [class.shell--compact]="sidebar.compact()" [attr.inert]="patientDrawer.target() ? '' : null">
   <app-sidebar />
   @if (sidebar.overlay()) {
     <div class="shell__scrim" (click)="sidebar.closeDrawer()" aria-hidden="true"></div>
@@ -81,4 +81,7 @@
   </div>
 </div>
 @if (jumpOpen()) { <app-quick-jump (closed)="jumpOpen.set(false)" /> }
+<app-patient-drawer />
+<!-- Panneau de réservation : disponible depuis n'importe quel écran (fiche rapide, caisse…), chargé à la première ouverture. -->
+@defer (when booking.state() !== null; prefetch on idle) { <app-booking-panel /> }
 @if (auth.locked()) { <app-lock-screen /> }

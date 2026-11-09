@@ -7,7 +7,8 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa } from '../../caisse/data/cash.util';
 import { StayStep, StayView } from '../data/hospital.model';
 import { HospitalService } from '../data/hospital.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const ICONS: Record<string, string> = { cr: 'description', ordo: 'medication', rdv: 'event', bill: 'receipt_long' };
 const HINTS: Record<string, string> = {
@@ -17,7 +18,7 @@ const HINTS: Record<string, string> = {
 /** Sortie du patient en quatre étapes obligatoires ; la facture du séjour se calcule à droite ; la sortie met le lit en nettoyage. */
 @Component({
   selector: 'app-hospital-discharge',
-  imports: [IconComponent, RouterLink],
+  imports: [PatientLinkDirective, IconComponent, RouterLink],
   templateUrl: './sortie.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -30,7 +30,7 @@
           </div>
 
           <div class="inf-card__what">
-            <strong>{{ t.patient.room }} · {{ t.patient.nom_complet }}</strong>
+            <strong>{{ t.patient.room }} · <span [mcPatient]="t.patient.code">{{ t.patient.nom_complet }}</span></strong>
             <span>{{ t.acte }}</span>
             @if (t.note) { <span class="inf-card__note">Consigne : « {{ t.note }} » · {{ t.prescriber }}</span> }
             @if (t.patient.allergies.length) {

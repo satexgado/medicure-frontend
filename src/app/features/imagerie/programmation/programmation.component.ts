@@ -5,7 +5,8 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IMAGING_TONE, ImagingOptions, ImagingRequestView } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Date locale AAAA-MM-JJ (jamais via toISOString, qui décale d'un jour selon le fuseau). */
 function isoDay(d: Date): string {
@@ -15,13 +16,13 @@ function isoDay(d: Date): string {
 /** Programmation : l'examen impose l'appareil (le scanner n'est pas équipé), créneaux libres du jour, préparation du patient. */
 @Component({
   selector: 'app-img-programmation',
-  imports: [IconComponent, RouterLink, ConfirmModalComponent],
+  imports: [PatientLinkDirective, IconComponent, RouterLink, ConfirmModalComponent],
   template: `
     <div class="page">
       <a class="bl-back" routerLink="/imagerie/demandes"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Demandes</a>
       @if (req(); as r) {
         <header class="bl-head">
-          <div class="bl-head__id"><strong class="bl-head__name">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
+          <div class="bl-head__id"><strong class="bl-head__name" [mcPatient]="r.patient_code">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
           <div class="bl-head__what"><span>{{ r.exam }}@if (r.urgent) { <span class="img-urgent">URGENT</span> }</span><small class="adm-muted">Prescrit par {{ r.prescriber ?? '—' }} · {{ r.clinical ?? 'sans renseignement clinique' }}</small></div>
           <span class="img-status" [style.background]="tone[r.status].bg" [style.color]="tone[r.status].fg">{{ r.status }}</span>
         </header>

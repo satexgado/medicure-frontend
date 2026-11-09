@@ -25,6 +25,7 @@ export interface QueueRow {
   id: number;
   code: string;
   patient: string;
+  patient_code: string;
   sub: string;
   exam: string;
   urgent: boolean;

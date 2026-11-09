@@ -53,6 +53,8 @@ export class NursingStore {
   readonly now = signal('');
   readonly loaded = signal(false);
   readonly failed = signal(false);
+  /** Le serveur a refusé une lecture (droit manquant) : l'écran l'explique au lieu de rester vide ou de dire « aucune donnée ». */
+  readonly denied = signal(false);
   readonly syncing = signal(false);
   readonly lastSynced = signal(0);
 
@@ -123,8 +125,13 @@ export class NursingStore {
       const data = await firstValueFrom(request);
       apply(data);
       this.failed.set(false);
+      this.denied.set(false);
       this.cacheSet(key, data);
     } catch (e) {
+      if ((e as HttpErrorResponse).status === 403) {
+        this.denied.set(true);
+        return;
+      }
       if ((e as HttpErrorResponse).status === 0) this.conn.markUnreachable();
       const cached = this.cacheGet<T>(key);
       if (cached) apply(cached);

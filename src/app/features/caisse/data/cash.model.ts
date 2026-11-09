@@ -47,6 +47,7 @@ export interface CashOperation {
   time: string;
   receipt: string | null;
   patient: string;
+  patient_code: string;
   mode: string;
   amount: number;
   status: string;

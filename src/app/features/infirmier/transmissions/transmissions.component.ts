@@ -3,11 +3,12 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChoicesService } from '../../../core/services/choices.service';
 import { NursingStore } from '../data/nursing.store';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Transmissions ciblées : lecture de celles des équipes précédentes, saisie d'une nouvelle pour l'équipe suivante. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-transmissions',
   templateUrl: './transmissions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

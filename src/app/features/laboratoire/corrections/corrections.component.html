@@ -2,7 +2,7 @@
   @if (current(); as d) {
     <div class="lab-head">
       <div>
-        <span class="page__eyebrow">{{ d.code }} · {{ d.patient.nom_complet }} · {{ d.tests.join(', ') }} · {{ d.status }}</span>
+        <span class="page__eyebrow">{{ d.code }} · <span [mcPatient]="d.patient.code">{{ d.patient.nom_complet }}</span> · {{ d.tests.join(', ') }} · {{ d.status }}</span>
         <h1 class="page__title">Corriger un résultat publié</h1>
       </div>
       <div class="lab-filters" role="group" aria-label="Demande publiée">

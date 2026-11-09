@@ -5,11 +5,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LabDetail, ValidationOutcome } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Validation signée par lot ; un résultat critique passe d'abord par l'appel tracé du prescripteur. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-lab-validation',
   templateUrl: './validation.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

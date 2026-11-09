@@ -9,7 +9,7 @@
       <article class="lab-panel" [class.lab-panel--on]="current()?.code === c.code" (click)="select(c)">
         <div class="lab-panel__head">
           <div>
-            <strong>{{ c.patient.nom_complet }}</strong>
+            <strong [mcPatient]="c.patient.code">{{ c.patient.nom_complet }}</strong>
             <span>{{ c.code }} · {{ c.presc }} · demandé à {{ c.created }}</span>
           </div>
           @if (c.urgent) { <span class="lab-urgent lab-urgent--lg">URGENT</span> }

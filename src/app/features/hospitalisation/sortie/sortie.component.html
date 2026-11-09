@@ -2,7 +2,7 @@
   @if (stay(); as s) {
     <div class="hp-stack">
       <div>
-        <span class="page__eyebrow">{{ s.patient.name }} · {{ s.bed?.code }} · J{{ s.day }}</span>
+        <span class="page__eyebrow"><span [mcPatient]="s.patient.code">{{ s.patient.name }}</span> · {{ s.bed?.code }} · J{{ s.day }}</span>
         <h1 class="page__title">Sortie du patient</h1>
       </div>
 

@@ -8,11 +8,12 @@ import { dayShort } from '../../../core/utils/time.util';
 import { FreedSlot, WaitingEntry } from '../data/agenda.model';
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Liste d'attente : patients souhaitant un créneau plus tôt, et créneaux libérés proposés automatiquement. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-attente',
   templateUrl: './attente.component.html',
   styleUrl: './attente.component.scss',

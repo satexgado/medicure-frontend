@@ -8,10 +8,11 @@ import { UnpaidRow } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa } from '../data/cash.util';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Impayés des jours précédents : reste dû, dernière relance, relance tracée (portail ou téléphone). Chargés par pages au défilement. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-cash-impayes',
   templateUrl: './impayes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

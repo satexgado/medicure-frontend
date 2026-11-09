@@ -4,7 +4,8 @@ import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-
 import { SURGERY_TONE, SurgeryStatus } from '../data/bloc.model';
 import { BlocService } from '../data/bloc.service';
 import { SurgeryState } from './surgery-state';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Écran à ouvrir selon l'avancement (maquette) : programmée → préparation, préparée → check-list, terminée → compte rendu, sinon anesthésie. */
 function entryTab(status: SurgeryStatus): string {
@@ -14,7 +15,7 @@ function entryTab(status: SurgeryStatus): string {
 /** Enveloppe d'une intervention : identité du patient, allergie en évidence, équipe, salle et horaire, onglets des quatre temps, annulation avant le début. */
 @Component({
   selector: 'app-bloc-intervention',
-  imports: [IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ConfirmModalComponent],
+  imports: [PatientLinkDirective, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ConfirmModalComponent],
   providers: [SurgeryState],
   template: `
     <div class="page page--wide">
@@ -22,7 +23,7 @@ function entryTab(status: SurgeryStatus): string {
       @if (s(); as op) {
         <header class="bl-head">
           <div class="bl-head__id">
-            <strong class="bl-head__name">{{ op.patient.name }}</strong>
+            <strong class="bl-head__name" [mcPatient]="op.patient.code">{{ op.patient.name }}</strong>
             <span class="adm-muted">{{ op.patient.age ?? '?' }} ans · {{ op.patient.code }}</span>
           </div>
           <div class="bl-head__what">

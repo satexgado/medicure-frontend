@@ -4,7 +4,8 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { VitalKey, VitalsInput } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 interface Def {
   key: VitalKey;
@@ -34,7 +35,7 @@ const num = (s: string | undefined): number | null => {
 
 /** Saisie des constantes au pavé numérique : valeurs hors norme signalées, jamais bloquées ; IMC calculé. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-constantes',
   templateUrl: './constantes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

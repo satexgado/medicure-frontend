@@ -47,7 +47,7 @@
       @if (isOpen(section)) {
         <ul class="sb__list" [id]="'sb-g-' + section.group.id">
           @for (item of section.items; track item.path) {
-            <li><ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+            <li><ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item, domain: domain(section, item) }" /></li>
           }
         </ul>
       }
@@ -65,11 +65,11 @@
   }
 </aside>
 
-<ng-template #link let-item>
+<ng-template #link let-item let-domain="domain">
   <a class="sb__link" [routerLink]="item.path" [class.sb__link--active]="activePath() === item.path"
-     [attr.aria-current]="activePath() === item.path ? 'page' : null" [attr.title]="compact() ? tip(item) : null">
+     [attr.aria-current]="activePath() === item.path ? 'page' : null" [attr.title]="compact() || domain ? tip(item) : null">
     <mc-icon [name]="item.icon" class="sb__icon" aria-hidden="true"></mc-icon>
-    <span class="sb__label" [class.sr-only]="compact()">{{ item.label }}</span>
+    <span class="sb__label" [class.sr-only]="compact()">{{ item.label }}@if (domain) { <small class="sb__domain">{{ domain }}</small> }</span>
     @if (item.external) {
       <mc-icon name="smartphone" class="sb__ext" aria-hidden="true"></mc-icon>
       <span class="sr-only">(application mobile)</span>

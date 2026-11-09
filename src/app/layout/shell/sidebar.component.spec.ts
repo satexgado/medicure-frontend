@@ -8,12 +8,12 @@ import { QuickJumpComponent } from './quick-jump.component';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
 
-const user = (permissions: Permission[]): AuthUser => ({
+const user = (permissions: Permission[], practitioner = false): AuthUser => ({
   id: 7, name: 'Awa Traoré', login: 'a.traore', fonction: null, service: null, roles: ['Rôle libre'],
-  permissions, full_access: false, must_change_password: false, mfa_required: false,
+  permissions, full_access: false, must_change_password: false, mfa_required: false, is_practitioner: practitioner,
 });
 
-function setup(permissions: Permission[]) {
+function setup(permissions: Permission[], practitioner = false) {
   localStorage.removeItem('medicure.nav.v1');
   TestBed.configureTestingModule({
     providers: [
@@ -25,12 +25,12 @@ function setup(permissions: Permission[]) {
   const auth = TestBed.inject(AuthService);
   const http = TestBed.inject(HttpTestingController);
   const boot = auth.bootstrapSession();
-  http.expectOne('/api/me').flush(user(permissions));
+  http.expectOne('/api/me').flush(user(permissions, practitioner));
   return { auth, http, boot };
 }
 
-async function render(permissions: Permission[], url = '/') {
-  const { boot } = setup(permissions);
+async function render(permissions: Permission[], url = '/', practitioner = false) {
+  const { boot } = setup(permissions, practitioner);
   await boot;
   await TestBed.inject(Router).navigateByUrl(url);
   const fixture = TestBed.createComponent(SidebarComponent);
@@ -52,14 +52,16 @@ describe('SidebarComponent', () => {
   });
 
   it('place les écrans du métier dans « Principal » et les range une seule fois', async () => {
-    const { el } = await render([Permission.CaisseVoir, Permission.DossierAdminVoir], '/caisse/impayes');
+    const { el } = await render([Permission.CaisseVoir, Permission.CaisseCreer, Permission.CaisseModifier, Permission.CashCloseDay, Permission.DossierAdminVoir, Permission.DossierAdminCreer], '/caisse/impayes');
     expect(el.querySelector('#sb-principal')?.textContent).toContain('Principal');
     const hrefs = links(el);
+    // Les 4 écrans de la caisse (où la personne agit) occupent « Principal » et ne se répètent pas dans leur section, qui disparaît.
     expect(hrefs.filter((h) => h === '/caisse/jour')).toHaveLength(1);
-    expect(hrefs.filter((h) => h === '/patients')).toHaveLength(1);
-    // La section de la page courante est ouverte, ses voisines sont repliées.
-    const caisse = Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Caisse'));
-    expect(caisse?.getAttribute('aria-expanded')).toBe('true');
+    expect(hrefs.filter((h) => h === '/caisse/impayes')).toHaveLength(1);
+    expect(Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Caisse'))).toBeUndefined();
+    // « Rechercher » (lecture, hors Principal) reste dans sa section « Patients », repliée.
+    const patients = Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Patients'));
+    expect(patients?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it("surligne l'entrée parente d'une page de détail et la marque aria-current", async () => {
@@ -73,14 +75,15 @@ describe('SidebarComponent', () => {
     const { fixture, el, state } = await render([Permission.CaisseVoir, Permission.PharmacieVoir], '/caisse/jour');
     const pharmacie = () => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Pharmacie'))!;
     expect(pharmacie().getAttribute('aria-expanded')).toBe('false');
-    // La dispensation est dans « Principal » ; le reste de la section est replié.
-    expect(links(el)).toContain('/pharmacie/dispensation');
+    // Lecture seule partout : la caisse occupe « Principal » (4 entrées), la pharmacie reste repliée.
+    expect(links(el)).not.toContain('/pharmacie/dispensation');
     expect(links(el)).not.toContain('/pharmacie/catalogue');
 
     pharmacie().click();
     fixture.detectChanges();
     expect(pharmacie().getAttribute('aria-expanded')).toBe('true');
     expect(links(el)).toContain('/pharmacie/catalogue');
+    expect(links(el)).toContain('/pharmacie/dispensation');
     expect(state.groups()['pharmacie']).toBe(true);
     TestBed.tick();
     expect(JSON.parse(localStorage.getItem('medicure.nav.v1') ?? '{}').groups.pharmacie).toBe(true);
@@ -102,9 +105,49 @@ describe('SidebarComponent', () => {
   });
 
   it('Ma tournée est signalée comme une autre application', async () => {
-    const { el } = await render([Permission.VisitesDomicileVoir], '/domicile/demandes');
+    const { el } = await render([Permission.VisitesDomicileVoir], '/soignant/tournee');
     const tournee = el.querySelector('nav a[href="/soignant/tournee"]');
     expect(tournee?.textContent).toContain('application mobile');
+  });
+});
+
+describe('SidebarComponent : quotidien et « Autres écrans »', () => {
+  afterEach(() => localStorage.removeItem('medicure.nav.v1'));
+  const others = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Autres écrans'));
+
+  it('la caisse en lecture seule va dans « Autres écrans », repliée, pendant que la direction occupe « Principal »', async () => {
+    const { el } = await render([Permission.DirectionVoir, Permission.CaisseVoir]);
+    expect(links(el)).toEqual(expect.arrayContaining(['/direction/generale', '/direction/medicale']));
+    expect(links(el)).not.toContain('/caisse/jour');
+    expect(others(el)?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('« Autres écrans » se rouvre au clic et rappelle le domaine de chaque écran', async () => {
+    const { fixture, el } = await render([Permission.DirectionVoir, Permission.CaisseVoir]);
+    others(el)!.click();
+    fixture.detectChanges();
+    expect(links(el)).toContain('/caisse/jour');
+    expect(el.querySelector('nav a[href="/caisse/jour"] .sb__domain')?.textContent).toContain('Caisse');
+  });
+
+  it('la page courante rangée dans « Autres écrans » ouvre cette section et reste surlignée', async () => {
+    const { el } = await render([Permission.DirectionVoir, Permission.CaisseVoir], '/caisse/impayes');
+    expect(others(el)?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/caisse/impayes');
+  });
+
+  it('« Mes patients » n’apparaît que pour un compte ayant une fiche praticien', async () => {
+    const without = await render([Permission.DossierMedicalVoir, Permission.DossierMedicalModifier]);
+    expect(links(without.el)).not.toContain('/medecin/journee');
+    TestBed.resetTestingModule();
+    const withFile = await render([Permission.DossierMedicalVoir, Permission.DossierMedicalModifier], '/', true);
+    expect(links(withFile.el)).toContain('/medecin/journee');
+  });
+
+  it('un profil purement consultatif garde son menu : rien n’est replié dans « Autres écrans »', async () => {
+    const { el } = await render([Permission.CaisseVoir, Permission.LaboratoireVoir]);
+    expect(others(el)).toBeUndefined();
+    expect(links(el)).toContain('/caisse/jour');
   });
 });
 

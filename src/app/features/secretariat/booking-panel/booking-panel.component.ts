@@ -13,14 +13,15 @@ import {
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
 import { isLocked, statusClass } from '../data/appointment.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const toRef = (p: Patient): PatientRef => ({ code: p.code, nom_complet: p.nom_complet, age: p.age, telephone: p.telephone, compte_portail: p.compte_portail });
 
 /** Panneau latéral : nouveau rendez-vous, modification d'horaire, détail (avec annulation motivée). */
 @Component({
   selector: 'app-booking-panel',
-  imports: [IconComponent, RouterLink],
+  imports: [PatientLinkDirective, IconComponent, RouterLink],
   templateUrl: './booking-panel.component.html',
   styleUrl: './booking-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

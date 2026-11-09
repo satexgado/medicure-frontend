@@ -3,7 +3,7 @@
     <div class="lab-head">
       <div>
         <span class="page__eyebrow">{{ d.code }} · {{ d.presc }} · {{ d.age_sexe }}</span>
-        <h1 class="page__title">Saisie · {{ d.patient.nom_complet }}</h1>
+        <h1 class="page__title">Saisie · <span [mcPatient]="d.patient.code">{{ d.patient.nom_complet }}</span></h1>
       </div>
       <div class="lab-filters" role="group" aria-label="Demande à saisir">
         @for (c of cards(); track c.code) {

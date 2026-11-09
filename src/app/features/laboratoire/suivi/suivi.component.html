@@ -39,7 +39,7 @@
               <span>{{ d.code }}</span>
               @if (d.urgent) { <span class="lab-urgent"><mc-icon name="emergency" aria-hidden="true"></mc-icon>URGENT</span> }
             </div>
-            <strong>{{ d.patient.nom_complet }}</strong>
+            <strong [mcPatient]="d.patient.code">{{ d.patient.nom_complet }}</strong>
             <span class="lab-card__tests">{{ d.tests.join(', ') }}</span>
             <span class="lab-card__meta">{{ d.presc }} · {{ d.service }}</span>
             @if (d.critical) {

@@ -2,7 +2,7 @@
   <div class="page page--wide">
     <section class="panel er-sheet-head" aria-label="Patient">
       <span class="er-level er-level--lg" [style.background]="styles[v.level ?? 3].bg" [style.color]="styles[v.level ?? 3].fg"><strong>{{ v.level }}</strong><small>{{ v.level_label }}</small></span>
-      <div class="er-cell"><strong class="er-name">{{ v.name }}</strong><span class="adm-muted">{{ v.sex === 'F' ? 'Femme' : v.sex === 'M' ? 'Homme' : 'Sexe ?' }} · {{ v.age ?? 'âge ?' }} · {{ v.motif ?? 'Motif à préciser' }} · box {{ v.box ?? '—' }}</span></div>
+      <div class="er-cell"><strong class="er-name" [mcPatient]="v.patient_code">{{ v.name }}</strong><span class="adm-muted">{{ v.sex === 'F' ? 'Femme' : v.sex === 'M' ? 'Homme' : 'Sexe ?' }} · {{ v.age ?? 'âge ?' }} · {{ v.motif ?? 'Motif à préciser' }} · box {{ v.box ?? '—' }}</span></div>
       <strong class="er-elapsed er-elapsed--lg" [class.er-late]="v.overdue">{{ elapsed(v) }}</strong>
     </section>
 

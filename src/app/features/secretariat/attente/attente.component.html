@@ -10,7 +10,7 @@
       @if (f.match; as m) {
         <div class="freed__match">
           <div class="freed__who">
-            <strong>Proposé automatiquement : {{ m.patient.nom_complet }}</strong>
+            <strong>Proposé automatiquement : <span [mcPatient]="m.patient.code">{{ m.patient.nom_complet }}</span></strong>
             <span>Souhait : {{ m.want }} · {{ m.dispo }} · {{ m.patient.telephone }}</span>
           </div>
           <button type="button" class="btn btn--ghost" (click)="dismiss(f)">Ignorer</button>
@@ -31,7 +31,7 @@
     <div class="row row--head"><span>Patient</span><span>Souhait</span><span>Disponibilités</span><span>Inscrit le</span><span></span></div>
     @for (e of entries(); track e.id) {
       <div class="row">
-        <div class="row__who"><strong>{{ e.patient.nom_complet }}</strong><span>{{ e.patient.telephone }}</span></div>
+        <div class="row__who"><strong [mcPatient]="e.patient.code">{{ e.patient.nom_complet }}</strong><span>{{ e.patient.telephone }}</span></div>
         <span>{{ e.want }}</span>
         <span class="row__muted">{{ e.dispo }}</span>
         <span>{{ formatDate(e.since) }}</span>

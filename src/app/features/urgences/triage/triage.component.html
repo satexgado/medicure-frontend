@@ -2,7 +2,7 @@
   <div class="er-form er-form--wide">
     <div>
       <span class="page__eyebrow">{{ v.sex === 'F' ? 'Femme' : v.sex === 'M' ? 'Homme' : 'Sexe ?' }} · {{ v.age ?? 'âge ?' }} · arrivé à {{ v.arrived }} · {{ v.arrival_mode ?? '—' }}</span>
-      <h1 class="page__title">{{ v.name }} · {{ v.motif ?? 'Motif à préciser' }}</h1>
+      <h1 class="page__title"><span [mcPatient]="v.patient_code">{{ v.name }}</span> · {{ v.motif ?? 'Motif à préciser' }}</h1>
     </div>
 
     <strong class="er-h">Niveau de gravité</strong>

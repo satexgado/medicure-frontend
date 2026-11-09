@@ -15,7 +15,7 @@
     <div class="ph-disp__main">
       <div class="ph-cell">
         <span class="adm-muted">{{ d.prescriber }} · {{ d.when }} · {{ d.place }}</span>
-        <h2 class="ph-patient">{{ d.patient.name }}</h2>
+        <h2 class="ph-patient"><span [mcPatient]="d.patient.code">{{ d.patient.name }}</span></h2>
       </div>
 
       @for (l of d.lines; track l.id) {

@@ -1,4 +1,4 @@
-import { MAX_PRINCIPAL, NavGroup, NavItem, isPinnable } from './nav.config';
+import { MAX_PRINCIPAL, NavGroup, NavItem, OTHERS_GROUP, isPinnable } from './nav.config';
 
 /** Adresse sans paramètres, fragment ni barre finale. */
 export function pathOnly(url: string): string {
@@ -27,13 +27,14 @@ export function activeItem(url: string, items: readonly NavItem[]): NavItem | nu
 }
 
 /**
- * Les entrées du bloc « Principal » : d'abord les écrans épinglés (dans l'ordre d'épinglage, s'ils sont encore visibles),
- * puis les écrans par défaut de la personne par rang, jusqu'à 4 au total (au-delà de 4 épinglés, seulement eux).
+ * Les entrées du bloc « Principal » : d'abord les écrans épinglés (dans l'ordre d'épinglage, s'ils sont encore visibles, même hors
+ * quotidien : c'est un choix de la personne), puis les écrans du QUOTIDIEN par rang, jusqu'à 4 au total (au-delà de 4 épinglés, seulement eux).
+ * `visible` = tout ce que la personne peut voir ; `daily` = ce où elle peut agir (par défaut, la même liste).
  */
-export function principalItems(visible: readonly NavItem[], pins: readonly string[] = []): NavItem[] {
-  const eligible = visible.filter(isPinnable);
-  const pinned = pins.map((path) => eligible.find((i) => i.path === path)).filter((i): i is NavItem => !!i);
-  const defaults = eligible
+export function principalItems(daily: readonly NavItem[], pins: readonly string[] = [], visible: readonly NavItem[] = daily): NavItem[] {
+  const pinnable = visible.filter(isPinnable);
+  const pinned = pins.map((path) => pinnable.find((i) => i.path === path)).filter((i): i is NavItem => !!i);
+  const defaults = daily.filter(isPinnable)
     .filter((i) => i.primary !== undefined && !pins.includes(i.path))
     .sort((a, b) => (a.primary ?? 0) - (b.primary ?? 0));
   return [...pinned, ...defaults].slice(0, Math.max(MAX_PRINCIPAL, pinned.length));
@@ -44,12 +45,31 @@ export interface NavSection {
   items: NavItem[];
 }
 
-/** Sections du menu : une par domaine ayant au moins une entrée visible hors « Principal » (affichée une seule fois). */
-export function buildSections(groups: readonly NavGroup[], visible: readonly NavItem[], principal: readonly NavItem[]): NavSection[] {
+/**
+ * Sections du menu : une par domaine ayant au moins une entrée du quotidien hors « Principal » (affichée une seule fois),
+ * puis « Autres écrans » (les écrans visibles où la personne ne peut pas agir), en dernier.
+ */
+export function buildSections(groups: readonly NavGroup[], daily: readonly NavItem[], principal: readonly NavItem[], others: readonly NavItem[] = []): NavSection[] {
   const inPrincipal = new Set(principal.map((i) => i.path));
-  return groups
-    .map((group) => ({ group, items: visible.filter((i) => i.group === group.id && !inPrincipal.has(i.path)) }))
+  const sections = groups
+    .map((group) => ({ group, items: daily.filter((i) => i.group === group.id && !inPrincipal.has(i.path)) }))
     .filter((s) => s.items.length > 0);
+  const rest = others.filter((i) => !inPrincipal.has(i.path));
+  return rest.length ? [...sections, { group: OTHERS_GROUP, items: rest }] : sections;
+}
+
+/** Groupes qui ne comptent pas pour savoir si la personne a un « quotidien » : accueil, aide, libre-service. */
+const FIXED_GROUPS = new Set(['top', 'footer', 'espace']);
+
+/**
+ * Sépare ce que la personne voit entre son quotidien (elle peut y AGIR) et le reste. Une personne qui ne peut agir nulle part
+ * (profil purement consultatif) garde tout dans son quotidien : son menu ne se replie jamais entièrement.
+ */
+export function splitDaily(visible: readonly NavItem[], canAct: (item: NavItem) => boolean): { daily: NavItem[]; others: NavItem[] } {
+  const daily = visible.filter((i) => FIXED_GROUPS.has(i.group) || canAct(i));
+  if (!daily.some((i) => !FIXED_GROUPS.has(i.group))) return { daily: [...visible], others: [] };
+  const inDaily = new Set(daily);
+  return { daily, others: visible.filter((i) => !inDaily.has(i)) };
 }
 
 /** Pastille : au plus « 99+ ». */

@@ -44,6 +44,22 @@ describe('NursingStore (saisies hors ligne)', () => {
 
   const goOffline = () => conn.toggleSimulation();
 
+  it('un refus de droit (403) est signalé comme tel : pas de faux échec de connexion, la liste reste vide', async () => {
+    const loading = store.loadPatients();
+    http.expectOne('/api/nurse/patients').flush({ message: 'refusé' }, { status: 403, statusText: 'Forbidden' });
+    await loading;
+
+    expect(store.denied()).toBe(true);
+    expect(store.failed()).toBe(false);
+    expect(store.patients()).toEqual([]);
+
+    // Dès qu’une lecture réussit, le refus disparaît.
+    const again = store.loadPatients();
+    http.expectOne('/api/nurse/patients').flush([]);
+    await again;
+    expect(store.denied()).toBe(false);
+  });
+
   it('hors ligne : le soin est gardé sur la tablette et marqué non synchronisé, sans appel réseau', async () => {
     goOffline();
     expect(conn.online()).toBe(false);

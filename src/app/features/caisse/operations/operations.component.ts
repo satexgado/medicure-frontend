@@ -8,11 +8,12 @@ import { CashOperation, CashReceipt } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa } from '../data/cash.util';
 import { CashReceiptComponent } from '../recu/recu.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Opérations du jour : reçus, confirmation des paiements mobile, annulation par opération inverse (l'original reste visible). */
 @Component({
   selector: 'app-cash-operations',
-  imports: [CashApprovalComponent, CashReceiptComponent],
+  imports: [PatientLinkDirective, CashApprovalComponent, CashReceiptComponent],
   templateUrl: './operations.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

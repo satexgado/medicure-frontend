@@ -7,10 +7,12 @@ import { fcfa, toAmount } from '../../caisse/data/cash.util';
 import { VisitRow } from '../data/home.model';
 import { HomeCareService } from '../data/home.service';
 import { HomeCareStore } from '../data/home.store';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Demandes hors zone : forfait ajusté et acceptation, ou refus avec un motif de la liste. Le patient en est averti par le portail ; sans compte, il est rappelé. */
 @Component({
   selector: 'app-home-out-zone',
+  imports: [PatientLinkDirective],
   templateUrl: './hors-zone.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -24,14 +24,18 @@
     @for (r of shown(); track r.id) {
       <div class="row">
         <strong class="row__time">{{ r.time }}</strong>
-        <div class="row__who"><strong>{{ r.patient }}</strong><span>{{ r.room }}</span></div>
+        <div class="row__who"><strong [mcPatient]="r.patient_code">{{ r.patient }}</strong><span>{{ r.room }}</span></div>
         <span>{{ r.acte }}</span>
         <span><span class="status" [class]="'status status--' + view[r.status].tone"><mc-icon [name]="view[r.status].icon" aria-hidden="true"></mc-icon>{{ r.status }}</span></span>
         <div class="row__who"><span class="row__by">{{ r.by || '—' }}</span>@if (r.reason) { <span>Motif : {{ r.reason }}</span> }</div>
       </div>
     }
-    @if (failed()) {
-      <div class="empty" role="alert"><strong>Le suivi n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+    @if (error(); as e) {
+      @if (e.kind === 'forbidden') {
+        <div class="empty" role="alert"><strong>Cet écran n’est pas pour votre profil</strong><span>{{ e.message }}</span></div>
+      } @else {
+        <div class="empty" role="alert"><strong>Le suivi n’a pas pu être chargé</strong><span>{{ e.message }}</span></div>
+      }
     } @else if (rows() !== null && shown().length === 0) {
       <div class="empty"><strong>Aucun soin pour ce filtre</strong></div>
     }

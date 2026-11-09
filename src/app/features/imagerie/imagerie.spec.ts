@@ -30,7 +30,7 @@ const OPTIONS: ImagingOptions = {
 };
 
 const row = (status: ImagingStatus, over: Partial<QueueRow> = {}): QueueRow => ({
-  id: 1, code: 'IMG-0211-0001', patient: 'CISSÉ Seydou', sub: '41 ans · urgences', exam: 'Radiographie thorax face', urgent: false, prescriber: 'Dr Traoré', slot: '—', status, device: 'radio', device_name: 'Radiographie numérique', patient_notified: false, ...over,
+  id: 1, code: 'IMG-0211-0001', patient: 'CISSÉ Seydou', patient_code: 'MED-003201', sub: '41 ans · urgences', exam: 'Radiographie thorax face', urgent: false, prescriber: 'Dr Traoré', slot: '—', status, device: 'radio', device_name: 'Radiographie numérique', patient_notified: false, ...over,
 });
 
 const view = (status: ImagingStatus, over: Partial<ImagingRequestView> = {}): ImagingRequestView => ({

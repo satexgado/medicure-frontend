@@ -28,7 +28,7 @@
       <section class="panel panel--flush" aria-label="Facture">
         <div class="cash-inv__head">
           <div>
-            <strong class="cash-inv__name">{{ inv.patient.nom_complet }}</strong>
+            <strong class="cash-inv__name" [mcPatient]="inv.patient.code">{{ inv.patient.nom_complet }}</strong>
             <span class="cash-muted">{{ inv.code }} · {{ inv.patient.code }} · {{ inv.coverage_label }}</span>
           </div>
           <span class="status" [class]="'status status--' + tone[inv.status]">{{ inv.status }}</span>

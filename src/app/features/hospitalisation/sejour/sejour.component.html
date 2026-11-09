@@ -1,7 +1,7 @@
 <div class="page page--wide">
   @if (stay(); as s) {
     <section class="panel hp-head" aria-label="Séjour">
-      <div class="hp-cell"><strong class="hp-name">{{ s.patient.name }}</strong><span class="adm-muted">{{ s.patient.age ?? '?' }} ans · {{ s.patient.sex === 'F' ? 'F' : 'H' }} · {{ s.patient.code }}</span></div>
+      <div class="hp-cell"><strong class="hp-name" [mcPatient]="s.patient.code">{{ s.patient.name }}</strong><span class="adm-muted">{{ s.patient.age ?? '?' }} ans · {{ s.patient.sex === 'F' ? 'F' : 'H' }} · {{ s.patient.code }}</span></div>
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Lit</span><strong>{{ s.bed ? s.bed.code + ' · ' + s.bed.service : 'Sorti' }}</strong></div>
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Séjour</span><strong>J{{ s.day }} · sortie prévue J{{ s.expected_days }}</strong></div>
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Responsable</span><strong>{{ s.doctor }}</strong></div>

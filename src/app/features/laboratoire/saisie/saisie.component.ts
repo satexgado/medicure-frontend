@@ -6,10 +6,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LabCard, LabDetail, LabResultRow } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Saisie des résultats : une ligne par paramètre, références selon l'âge et le sexe, drapeaux H/B/C calculés par le serveur. */
 @Component({
   selector: 'app-lab-saisie',
+  imports: [PatientLinkDirective],
   templateUrl: './saisie.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

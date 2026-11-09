@@ -5,7 +5,8 @@ import { toMinutes } from '../../../core/utils/time.util';
 import { ChoicesService } from '../../../core/services/choices.service';
 import { NurseTask } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 interface Group {
   key: string;
@@ -23,7 +24,7 @@ const REFRESH_MS = 60_000;
 
 /** « Mes soins » : soins du jour par heure ou par patient, réalisés d'un geste (Fait) ou avec motif (Non fait, Reporter). */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-soins',
   templateUrl: './soins.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

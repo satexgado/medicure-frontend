@@ -1,0 +1,179 @@
+@if (target(); as t) {
+  <div class="pd-backdrop" (click)="close()" aria-hidden="true"></div>
+  <aside #panel class="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title" tabindex="-1" (keydown)="onKey($event)">
+    <header class="pd__head">
+      <div class="pd__who">
+        <h2 id="pd-title" class="pd__name">{{ name() }}</h2>
+        <p class="pd__meta">
+          <span class="mono">{{ t.code }}</span>
+          @if (data(); as d) {
+            @if (d.identite.age !== null) { <span>· {{ d.identite.age }} ans</span> }
+            @if (sexLabel(); as s) { <span>· {{ s }}</span> }
+          }
+        </p>
+        @if (data()?.identite?.redirected_from; as old) {
+          <p class="pd__meta">Dossier fusionné : ancien identifiant <span class="mono">{{ old }}</span></p>
+        }
+        @if (data() && data()?.identite?.identite_verifiee === false) {
+          <span class="status status--warning">Identité à vérifier au guichet</span>
+        }
+      </div>
+      <button type="button" class="pd__close" (click)="close()" aria-label="Fermer la fiche rapide">
+        <mc-icon name="close" aria-hidden="true"></mc-icon>
+      </button>
+    </header>
+
+    <div class="pd__body">
+      @switch (state()) {
+        @case ('loading') {
+          <div class="pd__skeleton" role="status" aria-label="Chargement de la fiche">
+            <div class="skeleton skeleton--text"></div><div class="skeleton skeleton--text"></div><div class="skeleton skeleton--text"></div>
+          </div>
+        }
+        @case ('notfound') {
+          <div class="notice notice--warning" role="alert">Ce dossier est introuvable. Il a peut-être été fusionné ou le code est erroné.</div>
+        }
+        @case ('denied') {
+          <div class="notice notice--warning" role="alert">Votre profil n’a pas accès à la fiche de ce patient.</div>
+        }
+        @case ('offline') {
+          <div class="notice notice--warning" role="alert">
+            <span>Connexion requise pour ouvrir la fiche : aucune donnée patient n’est gardée hors ligne.</span>
+          </div>
+          <button type="button" class="btn btn--secondary" (click)="retry()">Réessayer</button>
+        }
+        @case ('error') {
+          <div class="notice notice--danger" role="alert">La fiche n’a pas pu être chargée.</div>
+          <button type="button" class="btn btn--secondary" (click)="retry()">Réessayer</button>
+        }
+        @case ('ready') {
+          @if (data(); as d) {
+            @if (d.clinique; as c) {
+              @if (c.allergies.length) {
+                <div class="notice notice--danger pd__allergies" role="note">
+                  <mc-icon name="allergy" aria-hidden="true"></mc-icon>
+                  <span><strong>Allergies :</strong> @for (a of c.allergies; track a.substance; let last = $last) { {{ a.substance }}@if (!last) {, } }</span>
+                </div>
+              } @else {
+                <div class="notice notice--plain pd__allergies" role="note">Aucune allergie déclarée au dossier.</div>
+              }
+            }
+
+            @if (d.administratif; as a) {
+              <section class="pd__block" aria-labelledby="pd-contact">
+                <h3 id="pd-contact" class="pd__h">Contact et couverture</h3>
+                <dl class="pd__kv">
+                  <dt>Téléphone</dt>
+                  <dd>@if (a.telephone) { <a class="mono" [href]="'tel:' + a.telephone">{{ a.telephone }}</a> } @else { <span class="pd__muted">Non renseigné</span> }</dd>
+                  @if (a.quartier) { <dt>Quartier</dt><dd>{{ a.quartier }}</dd> }
+                  @if (a.urgence_nom || a.urgence_tel) {
+                    <dt>Personne à prévenir</dt><dd>{{ a.urgence_nom }} <span class="mono">{{ a.urgence_tel }}</span></dd>
+                  }
+                  <dt>Couverture</dt>
+                  <dd>
+                    @if (a.couverture.type === 'Aucune') { Aucune }
+                    @else {
+                      {{ a.couverture.organisme || a.couverture.type }}@if (a.couverture.part) { · {{ a.couverture.part }} % }
+                      @if (a.couverture.valide) { <span class="status status--success">Valide</span> }
+                      @else { <span class="status status--warning">Expirée ou incomplète</span> }
+                      @if (a.couverture.valide_jusqu_au) { <small class="pd__muted">jusqu’au {{ date(a.couverture.valide_jusqu_au) }}</small> }
+                    }
+                  </dd>
+                  <dt>Compte portail</dt><dd>{{ a.compte_portail ? 'Oui' : 'Non' }}</dd>
+                </dl>
+              </section>
+            }
+
+            @if (d.prochain_rdv !== undefined) {
+              <section class="pd__block" aria-labelledby="pd-rdv">
+                <h3 id="pd-rdv" class="pd__h">Prochain rendez-vous</h3>
+                @if (d.prochain_rdv; as r) {
+                  <p class="pd__line"><strong>{{ date(r.date) }} à <span class="mono">{{ r.time }}</span></strong> · {{ r.practitioner }}</p>
+                  <p class="pd__muted">{{ r.motif || 'Sans motif' }} · {{ r.status }}</p>
+                } @else {
+                  <p class="pd__muted">Aucun rendez-vous à venir.</p>
+                }
+              </section>
+            }
+
+            @if (d.sejour) {
+              <section class="pd__block" aria-labelledby="pd-stay">
+                <h3 id="pd-stay" class="pd__h">Hospitalisé</h3>
+                <p class="pd__line"><span class="mono">{{ d.sejour.code }}</span>@if (d.sejour.bed) { · lit <span class="mono">{{ d.sejour.bed }}</span> }@if (d.sejour.room) { · {{ d.sejour.room }} }</p>
+                @if (d.sejour.motif) { <p class="pd__muted">{{ d.sejour.motif }}@if (d.sejour.admitted_on) { · depuis le {{ date(d.sejour.admitted_on) }} }</p> }
+              </section>
+            }
+
+            @if (d.solde; as s) {
+              <section class="pd__block" aria-labelledby="pd-bal">
+                <h3 id="pd-bal" class="pd__h">Solde</h3>
+                @if (s.count > 0) {
+                  <p class="pd__line"><strong class="pd__due">{{ fcfa(s.due) }}</strong> restant dû · {{ s.count }} facture{{ s.count > 1 ? 's' : '' }}</p>
+                  <ul class="pd__list">
+                    @for (i of s.invoices; track i.code) {
+                      <li>
+                        <button type="button" class="pd__invoice" (click)="go(['/caisse/jour'], { facture: i.code })">
+                          <span class="mono">{{ i.code }}</span><span class="pd__muted">{{ date(i.date) }}</span><strong>{{ fcfa(i.due) }}</strong>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                  @if (s.count > s.invoices.length) { <p class="pd__muted">{{ s.count - s.invoices.length }} autre{{ s.count - s.invoices.length > 1 ? 's' : '' }} à la caisse.</p> }
+                } @else {
+                  <p class="pd__muted">Aucune facture en attente de paiement.</p>
+                }
+              </section>
+            }
+
+            @if (d.clinique; as c) {
+              <section class="pd__block" aria-labelledby="pd-clin">
+                <h3 id="pd-clin" class="pd__h">Résumé médical</h3>
+                <dl class="pd__kv">
+                  <dt>Antécédents</dt>
+                  <dd>@for (x of c.antecedents; track x.label; let last = $last) { {{ x.label }}@if (!last) {, } } @empty { <span class="pd__muted">Aucun renseigné</span> }</dd>
+                  <dt>Traitements en cours</dt>
+                  <dd>@for (x of c.traitements; track x.label; let last = $last) { {{ x.label }}@if (!last) {, } } @empty { <span class="pd__muted">Aucun renseigné</span> }</dd>
+                </dl>
+                @if (c.constantes; as v) {
+                  <h4 class="pd__h2">Dernières constantes · {{ date(v.date) }} {{ v.recorded_at }}</h4>
+                  <ul class="pd__vitals">
+                    @for (l of vitals(); track l.label) {
+                      <li [class.pd__vital--flag]="l.flag">
+                        <span class="pd__muted">{{ l.label }}</span>
+                        <strong class="mono">{{ l.value }}</strong>
+                        @if (l.flag) { <span class="sr-only">hors norme</span><mc-icon name="warning" aria-hidden="true"></mc-icon> }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="pd__muted">Aucune constante enregistrée.</p>
+                }
+              </section>
+            }
+
+            @if (d.administratif && !d.clinique && !d.solde && d.prochain_rdv === undefined) {
+              <p class="pd__muted">Votre profil voit l’identité et les coordonnées de ce patient.</p>
+            }
+          }
+        }
+      }
+    </div>
+
+    @if (state() === 'ready' && data(); as d) {
+      <footer class="pd__foot">
+        @if (canBook()) {
+          <button type="button" class="btn btn--primary" (click)="book()"><mc-icon name="calendar_add_on" aria-hidden="true"></mc-icon>Prendre un rendez-vous</button>
+        }
+        @if (d.clinique) {
+          <button type="button" class="btn btn--secondary" (click)="go(['/medecin/patient', d.identite.code])"><mc-icon name="folder_shared" aria-hidden="true"></mc-icon>Dossier médical</button>
+        }
+        @if (d.administratif) {
+          <button type="button" class="btn btn--secondary" (click)="go(['/patients', d.identite.code])"><mc-icon name="person" aria-hidden="true"></mc-icon>Fiche patient</button>
+        }
+        @if (d.solde && firstInvoice(); as inv) {
+          <button type="button" class="btn btn--secondary" (click)="go(['/caisse/jour'], { facture: inv })"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon>Voir les factures</button>
+        }
+      </footer>
+    }
+  </aside>
+}

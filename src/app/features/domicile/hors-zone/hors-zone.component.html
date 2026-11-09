@@ -8,7 +8,7 @@
     <section class="panel home-out" [attr.aria-label]="'Demande de ' + r.patient.nom_complet">
       <div class="home-out__head">
         <div class="home-cell">
-          <strong class="home-out__name">{{ r.patient.nom_complet }}</strong>
+          <strong class="home-out__name" [mcPatient]="r.patient.code">{{ r.patient.nom_complet }}</strong>
           <span>{{ r.address }}@if (r.landmark) { · {{ r.landmark }} }</span>
           <span class="adm-muted">Motif : {{ r.motif }} · reçue à {{ r.received_at }} via {{ r.channel }}</span>
         </div>

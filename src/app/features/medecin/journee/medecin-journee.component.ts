@@ -5,14 +5,15 @@ import { ToastService } from '../../../core/services/toast.service';
 import { dayLong } from '../../../core/utils/time.util';
 import { CriticalResult, DayRow, DoctorAlerts, DoctorDay } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const REFRESH_MS = 60_000;
 
 /** « Mes patients du jour » : file du médecin, appel du patient suivant, alertes (résultat critique, résultats reçus, soin en retard). */
 @Component({
   selector: 'app-medecin-journee',
-  imports: [IconComponent, RouterLink],
+  imports: [PatientLinkDirective, IconComponent, RouterLink],
   templateUrl: './medecin-journee.component.html',
   styleUrl: './medecin-journee.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

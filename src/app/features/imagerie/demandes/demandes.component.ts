@@ -8,7 +8,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { IMAGING_TONE, ImagingOptions, ImagingStatus, PatientHit, QueueRow } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const PAGE_SIZE = 25;
 
@@ -23,7 +24,7 @@ interface Draft {
 
 /** File des demandes d'imagerie : onglets par statut (avec effectifs), urgences en tête, action suivante par ligne, nouvelle demande dans un tiroir. */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-img-demandes',
   template: `
     <div class="page page--wide">
@@ -41,7 +42,7 @@ interface Draft {
         <div class="img-row img-row--head" role="row"><span>Patient</span><span>Examen</span><span>Prescripteur</span><span>Créneau</span><span>Statut</span><span></span></div>
         @for (r of rows(); track r.id) {
           <div class="img-row" role="row">
-            <span class="img-cell"><strong>{{ r.patient }}</strong><small class="adm-muted">{{ r.sub }}</small></span>
+            <span class="img-cell"><strong [mcPatient]="r.patient_code">{{ r.patient }}</strong><small class="adm-muted">{{ r.sub }}</small></span>
             <span class="img-cell"><span><strong>{{ r.exam }}</strong>@if (r.urgent) { <span class="img-urgent">URGENT</span> }</span><small class="adm-muted">{{ r.device_name }}</small></span>
             <span>{{ r.prescriber ?? '—' }}</span>
             <span class="img-cell"><span>{{ r.slot }}</span>@if (r.status === 'Programmé' && !r.patient_notified) { <small class="img-warn">Patient à prévenir</small> }</span>

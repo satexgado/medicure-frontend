@@ -213,6 +213,16 @@
     text-overflow: ellipsis;
   }
 
+  // Domaine d'origine d'un écran rangé dans « Autres écrans ».
+  &__domain {
+    display: block;
+    color: var(--color-text-tertiary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-regular);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   // Pastille de compteur : pilule de 18 px en police mono ; rouge plein = critique.
   &__badge {
     flex: none;

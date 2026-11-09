@@ -1,8 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { dayLong, localToday } from '../../../core/utils/time.util';
 import { CareTaskRow } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const FILTERS = ['Tous', 'À faire', 'Fait', 'Non fait', 'Reporté', 'En retard'] as const;
 const VIEW: Record<CareTaskRow['status'], { icon: string; tone: string }> = {
@@ -16,7 +18,7 @@ const REFRESH_MS = 60_000;
 
 /** « Suivi des soins » : soins prescrits à mes patients aujourd'hui et leur réalisation par les infirmiers (lecture seule). */
 @Component({
-  imports: [IconComponent],
+  imports: [PatientLinkDirective, IconComponent],
   selector: 'app-suivi',
   templateUrl: './suivi.component.html',
   styleUrl: './suivi.component.scss',
@@ -29,7 +31,8 @@ export class SuiviComponent {
   protected readonly view = VIEW;
   protected readonly rows = signal<CareTaskRow[] | null>(null);
   protected readonly filter = signal<(typeof FILTERS)[number]>('Tous');
-  protected readonly failed = signal(false);
+  /** `forbidden` : le serveur refuse (ex. aucun profil de médecin) ; `failed` : vraie panne, 'Réessayer' a un sens. */
+  protected readonly error = signal<{ kind: 'forbidden' | 'failed'; message: string } | null>(null);
   protected readonly today = dayLong(localToday());
 
   protected readonly counts = computed(() => {
@@ -47,7 +50,8 @@ export class SuiviComponent {
 
   constructor() {
     this.load();
-    const timer = setInterval(() => this.load(), REFRESH_MS);
+    // Un refus de droit ne se règle pas en réessayant : pas de relecture automatique.
+    const timer = setInterval(() => { if (this.error()?.kind !== 'forbidden') this.load(); }, REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
@@ -55,10 +59,14 @@ export class SuiviComponent {
     this.api.careTasks().subscribe({
       next: (r) => {
         this.rows.set(r);
-        this.failed.set(false);
+        this.error.set(null);
         this.api.lateCare.set(r.filter((x) => x.status === 'En retard').length);
       },
-      error: () => this.failed.set(true),
+      error: (e: HttpErrorResponse) => this.error.set(
+        e.status === 403
+          ? { kind: 'forbidden', message: e.error?.message ?? 'Votre profil n’a pas accès au suivi des soins.' }
+          : { kind: 'failed', message: 'Vérifiez votre connexion puis réessayez.' },
+      ),
     });
   }
 }

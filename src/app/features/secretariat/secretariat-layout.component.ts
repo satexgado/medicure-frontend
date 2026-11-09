@@ -2,16 +2,15 @@ import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@
 import { RouterOutlet } from '@angular/router';
 import { AgendaService } from './data/agenda.service';
 import { BookingPanelService } from './data/booking-panel.service';
-import { BookingPanelComponent } from './booking-panel/booking-panel.component';
 
-/** Gabarit commun des écrans du secrétariat : contenu + panneau latéral de réservation. */
+/**
+ * Gabarit commun des écrans du secrétariat. Le panneau latéral de réservation est monté dans la coque (disponible partout) :
+ * ici, la page lui laisse seulement sa place (marge de 440 px) quand il est ouvert.
+ */
 @Component({
   selector: 'app-secretariat-layout',
-  imports: [RouterOutlet, BookingPanelComponent],
-  template: `
-    <div class="sec" [class.sec--panel]="panel.state() !== null"><router-outlet /></div>
-    <app-booking-panel />
-  `,
+  imports: [RouterOutlet],
+  template: `<div class="sec" [class.sec--panel]="panel.state() !== null"><router-outlet /></div>`,
   styles: `
     .sec--panel { padding-right: 440px; }
     @media (max-width: 1100px) { .sec--panel { padding-right: 0; } }

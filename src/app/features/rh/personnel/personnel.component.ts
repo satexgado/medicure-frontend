@@ -6,6 +6,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { Credential, CredentialBlock, CredentialState, HrOptions, StaffRow } from '../data/hr.model';
 import { HrService } from '../data/hr.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const STATE_ICON: Record<CredentialState, string> = { ok: 'verified', soon: 'schedule', expired: 'error' };
 const STATE_LABEL: Record<CredentialState, string> = { ok: 'À jour', soon: 'Expire bientôt', expired: 'Expirée' };
@@ -22,12 +23,12 @@ interface StaffForm {
 /** Personnel et habilitations. Une habilitation expirée bloque l'affectation au planning selon son effet (décidé par le serveur). */
 @Component({
   selector: 'app-hr-personnel',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   template: `
     <div class="page page--wide">
       <div class="page__head">
         <div><span class="page__eyebrow">{{ rows().length }} personne(s) · {{ alerts() }} avec une habilitation à surveiller</span><h1 class="page__title">Personnel et praticiens</h1></div>
-        @if (canCreate()) { <button type="button" class="btn btn--primary" (click)="openStaff()"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Ajouter une personne</button> }
+        @if (canCreate()) { <button type="button" class="btn btn--primary" (click)="openStaff()"><mc-icon name="person_add" aria-hidden="true"></mc-icon>Ajouter une personne</button> }
       </div>
       <div class="hr-two">
         <section class="panel panel--flush" role="table" aria-label="Personnel">
@@ -37,7 +38,7 @@ interface StaffForm {
               <span class="hr-cell"><strong>{{ p.name }}</strong><small class="adm-muted">{{ p.function }}</small></span>
               <span>{{ p.service }}</span>
               <span><span class="hr-status">{{ p.status }}</span></span>
-              <span class="hr-state" [class]="'hr-state hr-state--' + p.credential_state"><span class="material-symbols-outlined" aria-hidden="true">{{ icon[p.credential_state] }}</span>{{ label[p.credential_state] }}</span>
+              <span class="hr-state" [class]="'hr-state hr-state--' + p.credential_state"><mc-icon [name]="icon[p.credential_state]" aria-hidden="true"></mc-icon>{{ label[p.credential_state] }}</span>
             </button>
           } @empty { <p class="bl-empty adm-muted">Aucune personne enregistrée.</p> }
         </section>
@@ -53,7 +54,7 @@ interface StaffForm {
                 @if (canEdit() && c.valid_until) { <button type="button" class="btn btn--secondary hr-sm" (click)="openRenew(c)">Renouveler</button> }
               </div>
             } @empty { <p class="adm-muted">Aucune habilitation enregistrée.</p> }
-            @if (canEdit()) { <button type="button" class="btn btn--secondary" (click)="openCredential()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajouter une habilitation</button> }
+            @if (canEdit()) { <button type="button" class="btn btn--secondary" (click)="openCredential()"><mc-icon name="add" aria-hidden="true"></mc-icon>Ajouter une habilitation</button> }
             <small class="adm-muted">Une habilitation expirée bloque l'affectation au planning de l'activité concernée.</small>
           </aside>
         }

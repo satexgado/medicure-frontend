@@ -34,13 +34,13 @@
               <div class="hp-bedwrap">
               <button type="button" class="hp-bed" [class]="'hp-bed hp-bed--' + b.status" [attr.draggable]="b.status === 'occupe' && canEdit()" [attr.aria-label]="'Lit ' + b.code + ' · ' + title(b)"
                 (dragstart)="dragStart(b, $event)" (dragover)="dragOver(b, $event)" (drop)="drop(b, $event)" (click)="click(b)">
-                <span class="hp-bed__top"><strong>{{ b.code }}</strong><span class="material-symbols-outlined" aria-hidden="true">{{ style[b.status].icon }}</span></span>
+                <span class="hp-bed__top"><strong>{{ b.code }}</strong><mc-icon [name]="style[b.status].icon" aria-hidden="true"></mc-icon></span>
                 <strong class="hp-bed__who">{{ title(b) }}</strong>
                 <span class="hp-bed__sub">{{ style[b.status].sub(b) }}</span>
               </button>
               @if (canEdit() && (b.status === 'libre' || b.status === 'bloque')) {
                 <button type="button" class="hp-bedact" [attr.aria-label]="(b.status === 'bloque' ? 'Débloquer le lit ' : 'Bloquer le lit ') + b.code" (click)="askBlock(b, $event)">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ b.status === 'bloque' ? 'lock_open' : 'block' }}</span></button>
+                  <mc-icon [name]="b.status === 'bloque' ? 'lock_open' : 'block'" aria-hidden="true"></mc-icon></button>
               }
               </div>
             }
@@ -71,7 +71,7 @@
   <aside class="adm-drawer" role="dialog" aria-label="Admission">
     <div class="adm-drawer__head">
       <div class="hp-title"><strong>Admission</strong><span class="adm-muted">Lit {{ a.bed.code }}</span></div>
-      <button type="button" class="btn btn--ghost" (click)="admission.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+      <button type="button" class="btn btn--ghost" (click)="admission.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button>
     </div>
     <div class="adm-drawer__body">
       <div class="hp-field">

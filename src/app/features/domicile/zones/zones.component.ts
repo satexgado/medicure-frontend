@@ -7,6 +7,7 @@ import { toAmount } from '../../caisse/data/cash.util';
 import { HomeZone } from '../data/home.model';
 import { HomeCareService, ZoneBody } from '../data/home.service';
 import { HomeCareStore } from '../data/home.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Draft {
   name: string;
@@ -18,6 +19,7 @@ interface Draft {
 
 /** Zones de visite : quartiers couverts, forfait (le prix du tarif « Domicile » correspondant), délai, validation manuelle. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-home-zones',
   templateUrl: './zones.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,17 +3,19 @@ import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BlocService } from '../data/bloc.service';
 import { SurgeryState } from './surgery-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Préparation préopératoire : cinq points à vérifier (qui, quand), puis « Patient préparé » ouvre la check-list. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-bloc-preparation',
   template: `
     @if (s(); as op) {
       <section class="bl-stack" aria-label="Préparation préopératoire">
         @if (op.anesthesia_consult; as c) {
-          <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">link</span>Consultation d'anesthésie du {{ c.date }} liée ({{ c.by }}).</div>
+          <div class="bl-note bl-note--ok" role="status"><mc-icon name="link" aria-hidden="true"></mc-icon>Consultation d'anesthésie du {{ c.date }} liée ({{ c.by }}).</div>
         } @else if (op.anesthesia_type !== 'Locale') {
-          <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Aucune consultation d'anesthésie récente liée à ce patient.</div>
+          <div class="bl-note bl-note--warn" role="status"><mc-icon name="warning" aria-hidden="true"></mc-icon>Aucune consultation d'anesthésie récente liée à ce patient.</div>
         }
         <div class="bl-models"><span class="adm-muted">Score ASA</span>
           @for (a of asaOptions(); track a.score) { <button type="button" class="chip chip--sm" [class.chip--on]="op.asa === a.score" [attr.title]="a.label" [disabled]="!asaEditable()" (click)="setAsa(op.asa === a.score ? null : a.score)">{{ a.score }}</button> }
@@ -21,7 +23,7 @@ import { SurgeryState } from './surgery-state';
         </div>
         @for (p of op.prep; track p.key) {
           <button type="button" class="bl-check" [class.bl-check--on]="p.done" [disabled]="!editable()" [attr.aria-pressed]="p.done" (click)="toggle(p.key, !p.done)">
-            <span class="material-symbols-outlined bl-check__icon" aria-hidden="true">{{ p.done ? 'check_circle' : 'radio_button_unchecked' }}</span>
+            <mc-icon [name]="p.done ? 'check_circle' : 'radio_button_unchecked'" class="bl-check__icon" aria-hidden="true"></mc-icon>
             <span class="bl-check__txt"><strong>{{ p.label }}</strong><span class="adm-muted">{{ p.done ? 'Vérifié par ' + p.by + ' à ' + p.at : p.hint }}</span></span>
           </button>
         }
@@ -29,7 +31,7 @@ import { SurgeryState } from './surgery-state';
           <button type="button" class="btn btn--primary btn--lg bl-wide" [class.btn--off]="!op.prepared || !state.canEdit()" [disabled]="!op.prepared || !state.canEdit() || state.busy()" (click)="prepared()">Patient préparé</button>
           @if (!op.prepared) { <span class="adm-muted">Tous les points doivent être vérifiés avant de déclarer le patient préparé.</span> }
         } @else if (op.status !== 'Annulée') {
-          <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Patient préparé : la préparation est verrouillée.</div>
+          <div class="bl-note bl-note--ok" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Patient préparé : la préparation est verrouillée.</div>
         }
       </section>
     }

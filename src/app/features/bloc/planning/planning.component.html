@@ -6,16 +6,16 @@
     </div>
     <div class="bl-actions">
       <div class="bl-nav" role="group" aria-label="Période">
-        <button type="button" class="btn btn--ghost" aria-label="Période précédente" (click)="shift(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+        <button type="button" class="btn btn--ghost" aria-label="Période précédente" (click)="shift(-1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
         <button type="button" class="btn btn--ghost" (click)="today()">Aujourd'hui</button>
-        <button type="button" class="btn btn--ghost" aria-label="Période suivante" (click)="shift(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+        <button type="button" class="btn btn--ghost" aria-label="Période suivante" (click)="shift(1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
       </div>
       <div class="segmented" role="tablist" aria-label="Vue">
         <button type="button" role="tab" [class.segmented--on]="view() === 'day'" [attr.aria-selected]="view() === 'day'" (click)="view.set('day')">Jour</button>
         <button type="button" role="tab" [class.segmented--on]="view() === 'week'" [attr.aria-selected]="view() === 'week'" (click)="view.set('week')">Semaine</button>
       </div>
       @if (canSchedule()) {
-        <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Programmer</button>
+        <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><mc-icon name="add" aria-hidden="true"></mc-icon>Programmer</button>
       }
     </div>
   </div>
@@ -72,7 +72,7 @@
   <aside class="adm-drawer" role="dialog" aria-label="Programmer une intervention">
     <div class="adm-drawer__head">
       <div class="hp-title"><strong>Programmer une intervention</strong></div>
-      <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+      <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button>
     </div>
     <div class="adm-drawer__body">
       <div class="hp-field">

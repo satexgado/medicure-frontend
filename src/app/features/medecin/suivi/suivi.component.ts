@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { dayLong, localToday } from '../../../core/utils/time.util';
 import { CareTaskRow } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const FILTERS = ['Tous', 'À faire', 'Fait', 'Non fait', 'Reporté', 'En retard'] as const;
 const VIEW: Record<CareTaskRow['status'], { icon: string; tone: string }> = {
@@ -15,6 +16,7 @@ const REFRESH_MS = 60_000;
 
 /** « Suivi des soins » : soins prescrits à mes patients aujourd'hui et leur réalisation par les infirmiers (lecture seule). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-suivi',
   templateUrl: './suivi.component.html',
   styleUrl: './suivi.component.scss',

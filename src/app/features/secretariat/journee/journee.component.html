@@ -6,7 +6,7 @@
     </div>
     @if (auth.hasPermission(Permission.AgendaCreer)) {
       <button class="btn btn--primary btn--lg" type="button" (click)="newAppointment()">
-        <span class="material-symbols-outlined" aria-hidden="true">add</span>Nouveau RDV
+        <mc-icon name="add" aria-hidden="true"></mc-icon>Nouveau RDV
       </button>
     }
   </div>
@@ -22,7 +22,7 @@
           <span><span class="tag tag--ocre">À confirmer</span></span>
           <div class="row__actions">
             @if (auth.hasPermission(Permission.AgendaModifier)) {
-              <button type="button" class="btn btn--secondary" (click)="confirm(a)"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Confirmer</button>
+              <button type="button" class="btn btn--secondary" (click)="confirm(a)"><mc-icon name="event_available" aria-hidden="true"></mc-icon>Confirmer</button>
             }
           </div>
         </div>
@@ -57,13 +57,13 @@
           <div class="row__name">
             <strong>{{ a.patient.nom_complet }}</strong>
             @if (a.priority) {
-              <span class="tag tag--ocre"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span>Prioritaire</span>
+              <span class="tag tag--ocre"><mc-icon name="priority_high" aria-hidden="true"></mc-icon>Prioritaire</span>
             }
             @if (a.to_confirm) {
-              <span class="tag tag--ocre"><span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span>À confirmer · demande du portail</span>
+              <span class="tag tag--ocre"><mc-icon name="event_upcoming" aria-hidden="true"></mc-icon>À confirmer · demande du portail</span>
             }
             @if (a.late_minutes > 10) {
-              <span class="tag tag--warning"><span class="material-symbols-outlined" aria-hidden="true">alarm</span>En retard · {{ a.late_minutes }} min</span>
+              <span class="tag tag--warning"><mc-icon name="alarm" aria-hidden="true"></mc-icon>En retard · {{ a.late_minutes }} min</span>
             }
           </div>
           <span class="row__sub">{{ a.patient.code }} · {{ a.patient.age ?? '—' }} ans · {{ a.motif }}</span>
@@ -76,18 +76,18 @@
         <div class="row__actions">
           @if (a.to_confirm && auth.hasPermission(Permission.AgendaModifier)) {
             <button type="button" class="btn btn--secondary" (click)="confirm(a)">
-              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>Confirmer
+              <mc-icon name="event_available" aria-hidden="true"></mc-icon>Confirmer
             </button>
           }
           @if (a.status === 'Prévu' && auth.hasPermission(Permission.AgendaModifier)) {
             <button type="button" class="btn btn--ghost" (click)="absent(a)">Absent</button>
             <button type="button" class="btn btn--primary" (click)="arrive(a)">
-              <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>Marquer arrivé
+              <mc-icon name="how_to_reg" aria-hidden="true"></mc-icon>Marquer arrivé
             </button>
           }
           @if ((a.status === 'Arrivé' || a.status === 'En attente') && auth.hasPermission(Permission.AgendaModifier)) {
             <button type="button" class="btn btn--secondary" (click)="priority(a)">
-              <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>{{ a.priority ? 'Retirer priorité' : 'Prioriser' }}
+              <mc-icon name="priority_high" aria-hidden="true"></mc-icon>{{ a.priority ? 'Retirer priorité' : 'Prioriser' }}
             </button>
           }
         </div>
@@ -100,7 +100,7 @@
       <div class="empty" role="alert"><strong>L'agenda n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
     } @else if (queue().length === 0) {
       <div class="empty">
-        <span class="material-symbols-outlined empty__plain" aria-hidden="true">event_available</span>
+        <mc-icon name="event_available" class="empty__plain" aria-hidden="true"></mc-icon>
         <strong>Aucun patient pour ce filtre</strong>
       </div>
     }

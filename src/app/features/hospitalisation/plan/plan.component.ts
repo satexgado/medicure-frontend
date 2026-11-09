@@ -8,6 +8,7 @@ import { toAmount, fcfa } from '../../caisse/data/cash.util';
 import { Admissible, BED_STYLE, BedStatus, HospitalPlan, PlanBed } from '../data/hospital.model';
 import { HospitalService } from '../data/hospital.service';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Admission {
   bed: PlanBed;
@@ -21,7 +22,7 @@ interface Admission {
 /** Plan des lits : occupation par service, admission (clic sur un lit libre), transfert par glisser-déposer avec motif, lit prêt après nettoyage. */
 @Component({
   selector: 'app-hospital-plan',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   templateUrl: './plan.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

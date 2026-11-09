@@ -4,12 +4,12 @@
       <span class="ordo__muted">Ajouter</span>
       @for (d of drugs(); track d.id) {
         <button type="button" class="btn btn--secondary" [disabled]="!canAdd()" (click)="store.addDrug(d)">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ d.name }}
+          <mc-icon name="add" aria-hidden="true"></mc-icon>{{ d.name }}
         </button>
       }
     </div>
     @if (validated(); as at) {
-      <span class="pill pill--ok"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Validée à {{ at }}</span>
+      <span class="pill pill--ok"><mc-icon name="verified" aria-hidden="true"></mc-icon>Validée à {{ at }}</span>
     }
   </div>
 
@@ -40,7 +40,7 @@
 
         @if (l.allergy_status === 'pending') {
           <div class="alert" role="alert">
-            <div class="alert__title"><span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergie déclarée : {{ l.allergy_substance }}. {{ l.name }} appartient à cette famille.</div>
+            <div class="alert__title"><mc-icon name="allergy" aria-hidden="true"></mc-icon>Allergie déclarée : {{ l.allergy_substance }}. {{ l.name }} appartient à cette famille.</div>
             @if (canEdit()) {
               <div class="alert__actions">
                 <input class="input" [value]="reasonOf(l)" (input)="setReason(l, $any($event.target).value)" placeholder="Motif pour maintenir la prescription" aria-label="Motif pour maintenir la prescription" />
@@ -52,12 +52,12 @@
           </div>
         }
         @if (l.allergy_status === 'overridden') {
-          <div class="overridden"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Alerte allergie passée outre · motif : {{ l.allergy_reason }}</div>
+          <div class="overridden"><mc-icon name="warning" aria-hidden="true"></mc-icon>Alerte allergie passée outre · motif : {{ l.allergy_reason }}</div>
         }
         @for (e of l.events; track $index) {
           @if (e.kind !== 'allergie') {
             <div class="history">
-              <span class="material-symbols-outlined" aria-hidden="true">history</span>
+              <mc-icon name="history" aria-hidden="true"></mc-icon>
               @if (e.kind === 'posologie') {
                 {{ eventText(e) }} <s>{{ e.from }}</s> → <b>{{ e.to }}</b> · {{ e.user }}
               } @else {
@@ -74,7 +74,7 @@
 
   <div class="ordo__foot">
     <button type="button" class="btn btn--secondary btn--lg" (click)="print()">
-      <span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimer
+      <mc-icon name="print" aria-hidden="true"></mc-icon>Imprimer
     </button>
     @if (!validated() && canValidate()) {
       <button type="button" class="btn btn--primary btn--lg" [disabled]="!lines().length" (click)="store.validatePrescription()">Valider l'ordonnance</button>

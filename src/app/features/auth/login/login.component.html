@@ -1,7 +1,11 @@
 <main class="login">
-  <form class="login__card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <button type="button" class="login__theme" (click)="theme.toggle()" [attr.title]="theme.effective() === 'dark' ? 'Mode clair' : 'Mode sombre'"
+          [attr.aria-label]="theme.effective() === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'">
+    <mc-icon [name]="theme.effective() === 'dark' ? 'light_mode' : 'bedtime'" aria-hidden="true"></mc-icon>
+  </button>
+  <form class="login__card" data-theme="light" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="login__brand">
-      <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+      <span class="login__logo"><mc-icon name="local_hospital" aria-hidden="true"></mc-icon></span>
       <div>
         <h1 class="login__title">Polyclinique Hèrè de Kati</h1>
         <p class="login__subtitle">Connexion au système d'information</p>
@@ -10,7 +14,7 @@
 
     @if (expired && step() === 'credentials') {
       <p class="login__notice" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        <mc-icon name="schedule" aria-hidden="true"></mc-icon>
         Votre session a expiré. Reconnectez-vous.
       </p>
     }
@@ -23,19 +27,26 @@
         </div>
         <div class="field">
           <label for="password">Mot de passe</label>
-          <input id="password" class="input" type="password" formControlName="password" autocomplete="current-password" />
+          <div class="login__pw">
+            <input id="password" class="input" [type]="passwordVisible() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" />
+            <button type="button" class="login__eye" (click)="passwordVisible.set(!passwordVisible())"
+                    [attr.title]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                    [attr.aria-label]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+              <mc-icon [name]="passwordVisible() ? 'visibility_off' : 'visibility'" aria-hidden="true"></mc-icon>
+            </button>
+          </div>
         </div>
         <label class="login__check"><input type="checkbox" formControlName="remember" /> Enregistrer cet appareil (30 jours) — à cocher seulement sur votre poste ou votre téléphone personnel</label>
       }
       @case ('code') {
-        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Double authentification : saisissez le code à 6 chiffres de votre application d'authentification (ou un code de secours).</p>
+        <p class="login__notice" role="status"><mc-icon name="shield" aria-hidden="true"></mc-icon>Double authentification : saisissez le code à 6 chiffres de votre application d'authentification (ou un code de secours).</p>
         <div class="field">
           <label for="code">Code</label>
           <input id="code" class="input" type="text" inputmode="numeric" formControlName="code" autocomplete="one-time-code" autofocus />
         </div>
       }
       @case ('setup') {
-        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Votre profil exige la double authentification. Dans une application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…), ajoutez un compte avec la clé ci-dessous, puis saisissez le code affiché.</p>
+        <p class="login__notice" role="status"><mc-icon name="shield" aria-hidden="true"></mc-icon>Votre profil exige la double authentification. Dans une application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…), ajoutez un compte avec la clé ci-dessous, puis saisissez le code affiché.</p>
         @if (secret(); as s) {
           <div class="field login__qr">
             <app-qr-code [value]="s.uri" />
@@ -53,14 +64,14 @@
         </div>
       }
       @case ('recovery') {
-        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">key</span>Double authentification activée. Notez ces codes de secours : chacun ne sert qu'une fois (téléphone perdu) et ils ne seront plus affichés.</p>
+        <p class="login__notice" role="status"><mc-icon name="key" aria-hidden="true"></mc-icon>Double authentification activée. Notez ces codes de secours : chacun ne sert qu'une fois (téléphone perdu) et ils ne seront plus affichés.</p>
         <ul class="login__codes">@for (c of recovery(); track c) { <li>{{ c }}</li> }</ul>
       }
     }
 
     @if (error(); as message) {
       <p class="login__error" role="alert">
-        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <mc-icon name="error" aria-hidden="true"></mc-icon>
         {{ message }}
       </p>
     }

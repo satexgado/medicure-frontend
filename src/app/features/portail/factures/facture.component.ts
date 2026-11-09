@@ -5,9 +5,11 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa } from '../../caisse/data/cash.util';
 import { BillDetail } from '../data/portal-v2.model';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Détail d'une facture (lignes, prise en charge, déjà payé, reste à payer) et demande de paiement mobile, confirmée ensuite par la caisse. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-portail-facture',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -23,7 +25,7 @@ import { PortalService } from '../data/portal.service';
         </section>
 
         @if (b.pending; as p) {
-          <div class="pt-info" role="status"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>Demande {{ p.mode }} de {{ fcfa(p.amount) }} envoyée : en attente de confirmation par la caisse.</div>
+          <div class="pt-info" role="status"><mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>Demande {{ p.mode }} de {{ fcfa(p.amount) }} envoyée : en attente de confirmation par la caisse.</div>
         }
         @if (b.can_pay) {
           <div class="pt-grid3" role="group" aria-label="Mode de paiement">
@@ -35,7 +37,7 @@ import { PortalService } from '../data/portal.service';
         }
 
         @for (r of b.receipts; track r.code) {
-          <div class="pt-row"><span class="material-symbols-outlined pt-row__icon" aria-hidden="true">receipt_long</span><span class="pt-row__txt"><strong>Reçu {{ r.code }}</strong><span class="pt-muted">{{ r.date }} · {{ fcfa(r.amount) }}</span></span></div>
+          <div class="pt-row"><mc-icon name="receipt_long" class="pt-row__icon" aria-hidden="true"></mc-icon><span class="pt-row__txt"><strong>Reçu {{ r.code }}</strong><span class="pt-muted">{{ r.date }} · {{ fcfa(r.amount) }}</span></span></div>
         }
       </div>
     }

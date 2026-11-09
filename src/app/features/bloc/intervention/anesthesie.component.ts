@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { BlocService } from '../data/bloc.service';
 import { ReadingBody } from '../data/bloc.model';
 import { SurgeryState } from './surgery-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface ReadingDraft {
   bp: string;
@@ -15,6 +16,7 @@ const EMPTY: ReadingDraft = { bp: '', hr: '', spo2: '', etco2: '', event: '' };
 
 /** Feuille d'anesthésie (relevés horodatés par le serveur, jamais modifiés) et salle de réveil : score d'Aldrete, sortie autorisée à partir du minimum. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-bloc-anesthesie',
   template: `
     @if (s(); as op) {
@@ -55,7 +57,7 @@ const EMPTY: ReadingDraft = { bp: '', hr: '', spo2: '', etco2: '', event: '' };
           }
           <div class="bl-score" [class.bl-score--ok]="op.aldrete.complete && op.aldrete.score >= op.aldrete.min" role="status"><span>Score</span><strong>{{ op.aldrete.score }} / 10</strong></div>
           @if (op.aldrete.released; as r) {
-            <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Sortie autorisée · {{ r.by }} {{ r.at }}</div>
+            <div class="bl-note bl-note--ok" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Sortie autorisée · {{ r.by }} {{ r.at }}</div>
           } @else {
             <button type="button" class="btn btn--primary btn--lg bl-wide" [class.btn--off]="!canRelease()" [disabled]="!canRelease()" (click)="release()">
               {{ canRelease() ? 'Autoriser la sortie de salle de réveil' : 'Score ≥ ' + op.aldrete.min + ' requis pour la sortie' }}

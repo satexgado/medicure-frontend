@@ -9,13 +9,14 @@ import { CashInvoice, CashInvoiceRow, CashReceipt, PAYMENT_MODES, PaymentOutcome
 import { CashService } from '../data/cash.service';
 import { fcfa, toAmount } from '../data/cash.util';
 import { CashReceiptComponent } from '../recu/recu.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const SEARCH_DELAY_MS = 300;
 
 /** « À encaisser » : file des factures du jour, détail avec l'origine de chaque ligne, remise autorisée et paiement. */
 @Component({
   selector: 'app-cash-jour',
-  imports: [CashApprovalComponent, CashReceiptComponent],
+  imports: [IconComponent, CashApprovalComponent, CashReceiptComponent],
   templateUrl: './jour.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

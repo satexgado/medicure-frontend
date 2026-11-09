@@ -2,12 +2,12 @@ export type SurgeryStatus = 'Programmée' | 'Patient préparé' | 'En salle' | '
 
 /** Couleurs de statut (fond, trait) : une seule définition pour la légende, le planning et l'en-tête. */
 export const SURGERY_TONE: Record<SurgeryStatus, { bg: string; fg: string }> = {
-  Programmée: { bg: '#EEF0EE', fg: '#3E4744' },
-  'Patient préparé': { bg: '#F7EDDD', fg: '#8A5200' },
-  'En salle': { bg: '#E4ECF7', fg: '#1B5396' },
-  Réveil: { bg: '#E3F0EC', fg: '#0B5A4D' },
-  Terminée: { bg: '#E2F1E7', fg: '#1F6B3F' },
-  Annulée: { bg: '#FBE4E4', fg: '#A51E25' },
+  Programmée: { bg: 'var(--color-sunken)', fg: 'var(--color-text-secondary)' },
+  'Patient préparé': { bg: 'var(--color-warning-tint)', fg: 'var(--color-warning-text)' },
+  'En salle': { bg: 'var(--color-info-tint)', fg: 'var(--color-info-text)' },
+  Réveil: { bg: 'var(--color-accent-tint)', fg: 'var(--color-accent-text)' },
+  Terminée: { bg: 'var(--color-success-tint)', fg: 'var(--color-success-text)' },
+  Annulée: { bg: 'var(--color-danger-tint)', fg: 'var(--color-danger-text)' },
 };
 
 export interface BlocRoom {

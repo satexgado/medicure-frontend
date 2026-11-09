@@ -6,7 +6,7 @@
 
   @for (f of freed(); track f.id) {
     <section class="freed" aria-label="Créneau libéré">
-      <div class="freed__title"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Créneau libéré : {{ label(f) }}</div>
+      <div class="freed__title"><mc-icon name="event_available" aria-hidden="true"></mc-icon>Créneau libéré : {{ label(f) }}</div>
       @if (f.match; as m) {
         <div class="freed__match">
           <div class="freed__who">

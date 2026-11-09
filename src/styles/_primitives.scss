@@ -68,7 +68,8 @@
   }
 }
 
-.btn--secondary {
+.btn--secondary,
+.btn--outline {
   background: var(--color-surface);
   color: var(--color-text-primary);
   border-color: var(--color-border-strong);
@@ -95,6 +96,59 @@
   &:hover:not(:disabled) {
     background: var(--color-danger-tint);
   }
+
+  &:disabled {
+    background: var(--color-surface);
+    border-color: var(--color-danger-tint);
+    color: var(--color-danger);
+  }
+}
+
+.btn--success {
+  border-color: var(--color-success);
+  background: var(--color-success-tint);
+  color: var(--color-success-text);
+
+  &:hover:not(:disabled) {
+    background: var(--color-success);
+    color: var(--color-on-success);
+  }
+
+  // « Valider » désactivé : neutre et plat, pas un vert pâli.
+  &:disabled {
+    opacity: 1;
+    background: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-tertiary);
+  }
+}
+
+// Bouton compact : 32 px au bureau, 44 px au toucher (comme .btn).
+.btn--sm {
+  height: 32px;
+  padding: 0 var(--space-3);
+
+  @media (pointer: coarse), (max-width: 767px) {
+    height: 44px;
+  }
+}
+
+// Pastille de raccourci clavier dans un bouton (« Rejeter R », « Valider V »).
+.btn__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: var(--space-1);
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text-secondary);
+  color: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
 }
 
 // ---- Segmented control (e.g. chart-type switcher) ----
@@ -205,14 +259,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   text-decoration: none;
   border: none;
   background: transparent;
   cursor: pointer;
+
+  @media (pointer: coarse), (max-width: 767px) {
+    width: 44px;
+    height: 44px;
+  }
 
   &:hover {
     background: var(--color-sunken);
@@ -1051,7 +1110,7 @@ ds-card.section-card {
   border-radius: var(--radius-full);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: var(--font-weight-bold);
   margin-left: var(--space-1);
 }
@@ -1312,7 +1371,7 @@ ds-card.section-card {
   height: 28px;
   border-radius: var(--radius-sm);
   background: var(--color-backdrop);
-  color: #fff;
+  color: var(--color-on-accent);
   pointer-events: none;
 }
 
@@ -1498,6 +1557,6 @@ ds-card.section-card {
   .toolbar__input,
   .sort-control select,
   .filters__field select {
-    font-size: 16px;
+    font-size: var(--text-base);
   }
 }

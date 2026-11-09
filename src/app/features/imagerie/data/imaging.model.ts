@@ -3,12 +3,12 @@ export type DeviceCode = 'radio' | 'echo' | 'scan';
 
 /** Couleurs de statut (fond, texte) : une seule définition pour la file, l'en-tête et la vue du prescripteur. */
 export const IMAGING_TONE: Record<ImagingStatus, { bg: string; fg: string }> = {
-  Demandé: { bg: '#EEF0EE', fg: '#3E4744' },
-  Programmé: { bg: '#E4ECF7', fg: '#1B5396' },
-  Réalisé: { bg: '#F7EDDD', fg: '#7A4E10' },
-  'Compte rendu en cours': { bg: '#FCEFD8', fg: '#8A5200' },
-  Validé: { bg: '#E2F1E7', fg: '#1F6B3F' },
-  Annulé: { bg: '#F6E1E1', fg: '#8E2A2A' },
+  Demandé: { bg: 'var(--color-sunken)', fg: 'var(--color-text-secondary)' },
+  Programmé: { bg: 'var(--color-info-tint)', fg: 'var(--color-info-text)' },
+  Réalisé: { bg: 'var(--color-warning-tint)', fg: 'var(--color-warning-text)' },
+  'Compte rendu en cours': { bg: 'var(--color-warning-tint)', fg: 'var(--color-warning-text)' },
+  Validé: { bg: 'var(--color-success-tint)', fg: 'var(--color-success-text)' },
+  Annulé: { bg: 'var(--color-danger-tint)', fg: 'var(--color-danger-text)' },
 };
 
 export interface ImagingOptions {

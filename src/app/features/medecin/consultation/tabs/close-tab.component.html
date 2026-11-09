@@ -16,11 +16,11 @@
       <span class="panel__title">Récapitulatif</span>
       @for (r of recap(); track r.text) {
         <div class="close__recap" [class.close__recap--warn]="r.tone === 'warn'">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ r.icon }}</span>{{ r.text }}
+          <mc-icon [name]="r.icon" aria-hidden="true"></mc-icon>{{ r.text }}
         </div>
       }
       <button type="button" class="btn btn--secondary btn--lg" (click)="print()">
-        <span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimer l'ordonnance
+        <mc-icon name="print" aria-hidden="true"></mc-icon>Imprimer l'ordonnance
       </button>
       <button type="button" class="btn btn--primary close__submit" [disabled]="!canClose() || store.busy()" (click)="close()">Clôturer la consultation</button>
     </section>

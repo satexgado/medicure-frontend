@@ -6,7 +6,7 @@
         <div class="lab__items">
           @for (i of g.items; track i.code) {
             <button type="button" class="lab__item" [class.lab__item--on]="isSelected(i.code)" [attr.aria-pressed]="isSelected(i.code)" [disabled]="!canEdit()" (click)="store.toggleTest(i.code)">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ isSelected(i.code) ? 'check_box' : 'check_box_outline_blank' }}</span>
+              <mc-icon [name]="isSelected(i.code) ? 'check_box' : 'check_box_outline_blank'" aria-hidden="true"></mc-icon>
               <span class="lab__label">{{ i.label }}</span>
               <span class="lab__price">{{ fcfa(i.price) }}</span>
             </button>

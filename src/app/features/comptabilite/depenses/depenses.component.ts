@@ -8,6 +8,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa, toAmount } from '../../caisse/data/cash.util';
 import { ExpenseRow, ExportOptions } from '../data/accounting.model';
 import { AccountingService } from '../data/accounting.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface ExpenseForm {
   category: string;
@@ -24,6 +25,7 @@ const PAGE_SIZE = 25;
 
 /** Dépenses : liste paginée (défilement infini) filtrée par recherche et catégorie, et saisie d'une dépense avec sa pièce justificative. Sans échéance, elle est réglée à la saisie. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-acc-depenses',
   template: `
     <div class="page page--wide">
@@ -46,8 +48,8 @@ const PAGE_SIZE = 25;
                 <span>{{ e.category }}</span>
                 <span class="ac-num">{{ fcfa(e.amount) }}</span>
                 <span [class.ac-late]="e.due_late">{{ e.due ?? 'Réglée' }}</span>
-                @if (e.has_attachment) { <a class="ac-pj" [href]="attachmentUrl(e.id)" [attr.title]="'Pièce jointe : ' + e.attachment_name" [attr.aria-label]="'Télécharger la pièce de ' + e.label"><span class="material-symbols-outlined" aria-hidden="true">attach_file</span></a> }
-                @else { <span class="ac-pj ac-pj--missing" title="Pièce justificative manquante" role="img" aria-label="Pièce justificative manquante"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span> }
+                @if (e.has_attachment) { <a class="ac-pj" [href]="attachmentUrl(e.id)" [attr.title]="'Pièce jointe : ' + e.attachment_name" [attr.aria-label]="'Télécharger la pièce de ' + e.label"><mc-icon name="attach_file" aria-hidden="true"></mc-icon></a> }
+                @else { <span class="ac-pj ac-pj--missing" title="Pièce justificative manquante" role="img" aria-label="Pièce justificative manquante"><mc-icon name="warning" aria-hidden="true"></mc-icon></span> }
               </div>
             } @empty { @if (!loading()) { <p class="bl-empty adm-muted">Aucune dépense.</p> } }
             <div #sentinel class="ac-sentinel" aria-hidden="true"></div>
@@ -69,7 +71,7 @@ const PAGE_SIZE = 25;
             }
             <div class="hp-field"><span>Pièce justificative (PDF, JPEG ou PNG{{ maxMb() ? ', ' + maxMb() + ' Mo' : '' }})</span>
               <input #file type="file" accept="application/pdf,image/jpeg,image/png" class="ac-file" aria-label="Joindre la pièce" (change)="pick($any($event.target).files?.[0] ?? null)" />
-              <button type="button" class="btn btn--outline" (click)="file.click()"><span class="material-symbols-outlined" aria-hidden="true">{{ attachment() ? 'check_circle' : 'attach_file' }}</span>{{ attachment() ? attachment()!.name : 'Joindre la pièce (photo ou PDF)' }}</button></div>
+              <button type="button" class="btn btn--outline" (click)="file.click()"><mc-icon [name]="attachment() ? 'check_circle' : 'attach_file'" aria-hidden="true"></mc-icon>{{ attachment() ? attachment()!.name : 'Joindre la pièce (photo ou PDF)' }}</button></div>
             <button type="submit" class="btn btn--primary btn--lg" [class.btn--off]="!valid()" [disabled]="!valid() || busy()">Enregistrer la dépense</button>
           </form>
         }

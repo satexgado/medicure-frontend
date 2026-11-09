@@ -3,7 +3,7 @@
     <div class="bk__head">
       <span class="bk__title">{{ s.mode === 'detail' ? 'Rendez-vous' : title() }}</span>
       <button class="btn btn--ghost" type="button" (click)="close()">
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer
+        <mc-icon name="close" aria-hidden="true"></mc-icon>Fermer
       </button>
     </div>
 
@@ -22,7 +22,7 @@
           <div><dt>Compte portail</dt><dd>{{ a.patient.compte_portail ? 'Oui' : 'Non, à prévenir par téléphone' }}</dd></div>
         </dl>
         @if (!locked(a)) {
-          <p class="notice"><span class="material-symbols-outlined" aria-hidden="true">drag_pan</span>
+          <p class="notice"><mc-icon name="drag_pan" aria-hidden="true"></mc-icon>
             Pour déplacer, glissez le rendez-vous vers un créneau libre de l'agenda.</p>
         }
       </div>
@@ -48,18 +48,18 @@
             </div>
           } @else {
             <div class="bk__search">
-              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <mc-icon name="search" aria-hidden="true"></mc-icon>
               <input [value]="query()" (input)="setQuery($any($event.target).value)" placeholder="Nom, téléphone ou identifiant" aria-label="Rechercher un patient" />
             </div>
             <div class="bk__results">
               @for (r of results(); track r.code) {
                 <button type="button" class="bk__result" (click)="pickPatient(r)">
                   <span class="bk__who"><strong>{{ r.nom_complet }}</strong><span>{{ r.code }} · {{ r.age ?? '—' }} ans · {{ r.telephone }}</span></span>
-                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                  <mc-icon name="chevron_right" aria-hidden="true"></mc-icon>
                 </button>
               }
               <a class="bk__result bk__result--link" routerLink="/patients/nouveau" (click)="close()">
-                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Création rapide d'un dossier
+                <mc-icon name="person_add" aria-hidden="true"></mc-icon>Création rapide d'un dossier
               </a>
             </div>
           }
@@ -121,13 +121,13 @@
         </section>
 
         @if (conflict(); as c) {
-          <p class="notice notice--danger" role="alert"><span class="material-symbols-outlined" aria-hidden="true">event_busy</span><strong>{{ c }}</strong></p>
+          <p class="notice notice--danger" role="alert"><mc-icon name="event_busy" aria-hidden="true"></mc-icon><strong>{{ c }}</strong></p>
         }
       </div>
 
       <div class="bk__foot">
         <span class="bk__muted bk__notify">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ patient()?.compte_portail ? 'notifications' : 'call' }}</span>{{ notifyText() }}
+          <mc-icon [name]="patient()?.compte_portail ? 'notifications' : 'call'" aria-hidden="true"></mc-icon>{{ notifyText() }}
         </span>
         <div class="bk__confirm">
           <strong>{{ summary() }}</strong>
@@ -154,7 +154,7 @@
         </div>
       </div>
       <p class="notice bk__cancel-notice">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ a.patient.compte_portail ? 'notifications' : 'call' }}</span>{{ cancelNotice(a) }}
+        <mc-icon [name]="a.patient.compte_portail ? 'notifications' : 'call'" aria-hidden="true"></mc-icon>{{ cancelNotice(a) }}
       </p>
       <div class="modal__actions">
         <button class="btn btn--ghost" type="button" (click)="panel.cancelTarget.set(null)">Retour</button>

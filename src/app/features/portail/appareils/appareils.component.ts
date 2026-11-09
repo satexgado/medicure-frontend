@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ToastService } from '../../../core/services/toast.service';
 import { PortalDevice } from '../data/portal.model';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Mes appareils : ceux sur lesquels la connexion est mémorisée ; le patient peut en révoquer un ou tous. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-portail-appareils',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -12,7 +14,7 @@ import { PortalService } from '../data/portal.service';
       <p class="pt-muted">Sur ces appareils, une session inactive se verrouille au lieu de se fermer : votre mot de passe suffit pour la rouvrir. Révoquez ceux que vous n'utilisez plus ou que vous avez perdus.</p>
       @for (d of devices(); track d.id) {
         <div class="pt-row pt-row--static">
-          <span class="material-symbols-outlined pt-row__icon" aria-hidden="true">smartphone</span>
+          <mc-icon name="smartphone" class="pt-row__icon" aria-hidden="true"></mc-icon>
           <span class="pt-row__txt"><strong>{{ d.label }}@if (d.current) { <span class="pt-new">Cet appareil</span> }</strong><span class="pt-muted">Utilisé le {{ d.last_used ?? '—' }} · expire le {{ d.expires }}</span></span>
           <button type="button" class="pt-btn pt-btn--secondary" (click)="revoke(d.id)">Révoquer</button>
         </div>

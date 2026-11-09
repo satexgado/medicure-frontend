@@ -6,6 +6,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { Board, BoardRow, MaternityOptions, PatientHit } from '../data/maternity.model';
 import { MaternityService } from '../data/maternity.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Draft {
   patient: PatientHit | null;
@@ -17,12 +18,13 @@ interface Draft {
 
 /** Dossiers de la maternité : salle de naissance, suivi prénatal, post-partum récent ; ouverture d'un suivi de grossesse. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-mat-dossiers',
   template: `
     <div class="page page--wide">
       <div class="page__head">
         <div><span class="page__eyebrow">Salle de naissance, suivi prénatal, post-partum</span><h1 class="page__title">Maternité</h1></div>
-        @if (canCreate()) { <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Ouvrir un suivi de grossesse</button> }
+        @if (canCreate()) { <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><mc-icon name="add" aria-hidden="true"></mc-icon>Ouvrir un suivi de grossesse</button> }
       </div>
       @if (board(); as b) {
         @for (s of sections(b); track s.title) {
@@ -43,7 +45,7 @@ interface Draft {
     @if (draft(); as d) {
       <aside class="adm-drawer" role="dialog" aria-label="Ouvrir un suivi de grossesse">
         <div class="adm-drawer__head"><div class="hp-title"><strong>Ouvrir un suivi de grossesse</strong></div>
-          <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button></div>
+          <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button></div>
         <div class="adm-drawer__body">
           <div class="hp-field"><span>Patiente</span>
             @if (d.patient; as pt) { <div class="hp-picked"><span><strong>{{ pt.name }}</strong><small class="adm-muted"> {{ pt.code }}</small></span><button type="button" class="btn btn--ghost" (click)="edit({ patient: null })">Changer</button></div> }

@@ -8,6 +8,7 @@ import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-
 import { fcfa } from '../../caisse/data/cash.util';
 import { ExportOptions, ExportPreview, ExportProfileDef } from '../data/accounting.model';
 import { AccountingService } from '../data/accounting.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const EXTENSION: Record<string, string> = { sage: 'csv', excel: 'xlsx', syscohada: 'csv', csv: 'csv', fec: 'txt', sage100: 'txt', odoo: 'csv' };
 const BOOKS = [['balance', 'Balance générale'], ['ledger', 'Grand livre'], ['journals', 'Journaux']] as const;
@@ -27,7 +28,7 @@ interface FormatChoice {
  */
 @Component({
   selector: 'app-acc-exports',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   template: `
     <div class="page page--wide">
       <div class="page__head"><div><span class="page__eyebrow">Écritures comptables et états</span><h1 class="page__title">Exports et rapports</h1></div></div>
@@ -41,14 +42,14 @@ interface FormatChoice {
               @if (current(); as c) { <small class="adm-muted">@if (c.status === 'à valider') { Disposition à valider avec un fichier d'essai de votre comptable avant tout usage. } @else if (c.status === 'sûr') { Format lisible par tout comptable. } @else if (c.status === 'personnalisé') { Profil enregistré. }</small> }
             </div>
             @if (preview(); as p) {
-              <div class="bl-note" [class.bl-note--ok]="p.ready" [class.bl-note--warn]="!p.ready" role="status"><span class="material-symbols-outlined" aria-hidden="true">{{ p.ready ? 'task_alt' : 'lock_clock' }}</span>
+              <div class="bl-note" [class.bl-note--ok]="p.ready" [class.bl-note--warn]="!p.ready" role="status"><mc-icon [name]="p.ready ? 'task_alt' : 'lock_clock'" aria-hidden="true"></mc-icon>
                 {{ p.ready ? labelOf(period()) + ' · ' + (current()?.label ?? '') + ' · ' + p.count + ' écriture(s) équilibrées (' + fcfa(p.debit) + ').' : p.message }}</div>
             }
             @if (canExport()) {
               <div class="bl-row-end">
-                <button type="button" class="btn btn--secondary" (click)="openProfile()"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Nouveau profil</button>
+                <button type="button" class="btn btn--secondary" (click)="openProfile()"><mc-icon name="tune" aria-hidden="true"></mc-icon>Nouveau profil</button>
                 @if (customId() !== null) { <button type="button" class="btn btn--ghost" (click)="removeProfile()">Supprimer ce profil</button> }
-                <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!preview()?.ready || !preview()?.count" [disabled]="!preview()?.ready || !preview()?.count || busy()" (click)="exportEntries()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Générer le fichier d'écritures</button>
+                <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!preview()?.ready || !preview()?.count" [disabled]="!preview()?.ready || !preview()?.count || busy()" (click)="exportEntries()"><mc-icon name="download" aria-hidden="true"></mc-icon>Générer le fichier d'écritures</button>
               </div>
             }
             <small class="adm-muted">Plan de comptes à faire valider par le comptable (écran « Plan de comptes »). Aucune TVA n'est modélisée.</small>
@@ -56,18 +57,18 @@ interface FormatChoice {
           <section class="panel bl-stack" aria-label="États">
             <strong class="bl-h2">États</strong>
             @for (r of reportList(); track r.code) {
-              <div class="ac-report"><span class="material-symbols-outlined" aria-hidden="true">description</span><span class="ac-grow">{{ r.label }}</span>
+              <div class="ac-report"><mc-icon name="description" aria-hidden="true"></mc-icon><span class="ac-grow">{{ r.label }}</span>
                 @if (canExport()) { <button type="button" class="btn btn--outline" [disabled]="busy()" [attr.aria-label]="'Exporter « ' + r.label + ' » en PDF'" (click)="exportReport(r.code)">PDF</button> }</div>
             }
             @for (b of books; track b[0]) {
-              <div class="ac-report"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span><span class="ac-grow">{{ b[1] }}</span>
+              <div class="ac-report"><mc-icon name="menu_book" aria-hidden="true"></mc-icon><span class="ac-grow">{{ b[1] }}</span>
                 @if (canExport()) {
                   <button type="button" class="btn btn--outline" [disabled]="busy()" [attr.aria-label]="b[1] + ' en Excel'" (click)="exportBook(b[0], 'xlsx')">Excel</button>
                   <button type="button" class="btn btn--outline" [disabled]="busy()" [attr.aria-label]="b[1] + ' en PDF'" (click)="exportBook(b[0], 'pdf')">PDF</button>
                 }</div>
             }
             @if (canPayroll()) {
-              <div class="ac-report"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span class="ac-grow">Charge de personnel du mois (honoraires et gardes de la RH)</span>
+              <div class="ac-report"><mc-icon name="groups" aria-hidden="true"></mc-icon><span class="ac-grow">Charge de personnel du mois (honoraires et gardes de la RH)</span>
                 <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="payroll()">Enregistrer</button></div>
             }
             <small class="adm-muted">Période : {{ labelOf(period()) }}. La charge de personnel se saisit une fois par mois, calculée par la RH.</small>

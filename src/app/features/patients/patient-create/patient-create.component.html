@@ -87,7 +87,7 @@
     </section>
 
     @for (m of serverErrors(); track m) {
-      <p class="notice notice--danger" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ m }}</p>
+      <p class="notice notice--danger" role="alert"><mc-icon name="error" aria-hidden="true"></mc-icon>{{ m }}</p>
     }
 
     <div class="create__actions">
@@ -101,7 +101,7 @@
     @if (showDup() && current(); as d) {
       <section class="dup" aria-labelledby="dup-title">
         <div class="dup__head">
-          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <mc-icon name="group" aria-hidden="true"></mc-icon>
           <div>
             <strong id="dup-title">{{ similar().length }} patient{{ similar().length > 1 ? 's similaires trouvés' : ' similaire trouvé' }}</strong>
             <div>Vérifiez avant d'enregistrer pour éviter un doublon.</div>
@@ -119,7 +119,7 @@
               <span class="dup__label">{{ r.label }}</span>
               <span>{{ r.a }}</span>
               <span [class.dup__same]="r.same">
-                @if (r.same) { <span class="material-symbols-outlined" aria-label="identique">check</span> }
+                @if (r.same) { <mc-icon name="check" aria-label="identique"></mc-icon> }
                 {{ r.b }}
               </span>
             </div>
@@ -127,16 +127,16 @@
         </div>
         <div class="dup__actions">
           <button type="button" class="btn btn--primary btn--lg" (click)="sameAsExisting()">
-            <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>C'est le même patient · ouvrir son dossier
+            <mc-icon name="how_to_reg" aria-hidden="true"></mc-icon>C'est le même patient · ouvrir son dossier
           </button>
           <button type="button" class="btn btn--secondary btn--lg" (click)="confirmNew()">Nouveau patient · continuer la création</button>
         </div>
       </section>
     } @else if (dupDismissed()) {
-      <p class="notice"><span class="material-symbols-outlined" aria-hidden="true">info</span>
+      <p class="notice"><mc-icon name="info" aria-hidden="true"></mc-icon>
         Vous avez confirmé qu'il s'agit d'un nouveau patient. Ce choix est enregistré dans l'historique du dossier.</p>
     } @else if (similar().length === 0) {
-      <p class="notice notice--plain"><span class="material-symbols-outlined verified" aria-hidden="true">verified_user</span>
+      <p class="notice notice--plain"><mc-icon name="verified_user" class="verified" aria-hidden="true"></mc-icon>
         Aucun patient similaire trouvé pour l'instant. La vérification se fait pendant la saisie du nom, des prénoms et du téléphone.</p>
     }
   </aside>

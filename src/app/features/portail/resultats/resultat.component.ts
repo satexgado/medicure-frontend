@@ -4,9 +4,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { PortalResult } from '../data/portal-v2.model';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Détail d'un résultat : chaque valeur sur une jauge (zone habituelle au milieu), lecture simple, téléchargement du PDF. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-portail-resultat',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -22,8 +24,8 @@ import { PortalService } from '../data/portal.service';
             <div class="pt-gauge-card__foot"><span>Valeurs habituelles : {{ x.reference }}</span><strong [class]="'pt-val pt-val--' + x.status">{{ x.note }}</strong></div>
           </div>
         }
-        <div class="pt-info"><span class="material-symbols-outlined" aria-hidden="true">forum</span>Votre médecin vous expliquera ces résultats lors de votre prochain rendez-vous.</div>
-        <button type="button" class="pt-btn pt-btn--outline" [disabled]="busy()" (click)="download(r)"><span class="material-symbols-outlined" aria-hidden="true">download</span>Télécharger le PDF</button>
+        <div class="pt-info"><mc-icon name="forum" aria-hidden="true"></mc-icon>Votre médecin vous expliquera ces résultats lors de votre prochain rendez-vous.</div>
+        <button type="button" class="pt-btn pt-btn--outline" [disabled]="busy()" (click)="download(r)"><mc-icon name="download" aria-hidden="true"></mc-icon>Télécharger le PDF</button>
       </div>
     }
   `,

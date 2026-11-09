@@ -7,7 +7,7 @@
     </div>
     @if (canExport() && report()) {
       <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="print()">
-        <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Imprimer / PDF
+        <mc-icon name="picture_as_pdf" aria-hidden="true"></mc-icon>Imprimer / PDF
       </button>
     }
   </div>

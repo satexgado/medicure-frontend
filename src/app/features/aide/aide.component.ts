@@ -35,7 +35,7 @@ interface Chapter {
   styles: `
     .help { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
     .help__nav { display: flex; flex-direction: column; padding: 6px; }
-    .help__link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; color: var(--color-text-primary); text-decoration: none; }
+    .help__link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-md); color: var(--color-text-primary); text-decoration: none; }
     .help__link small { color: var(--color-text-secondary); }
     .help__link:hover { background: var(--color-surface-2); }
     .help__link--on { background: var(--color-accent-tint); }

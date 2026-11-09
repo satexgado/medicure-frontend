@@ -6,7 +6,7 @@
 
   @if (late().length) {
     <p class="notice notice--warning" role="status">
-      <span class="material-symbols-outlined" aria-hidden="true">alarm</span>
+      <mc-icon name="alarm" aria-hidden="true"></mc-icon>
       <strong>{{ lateText() }}</strong>
     </p>
   }
@@ -26,7 +26,7 @@
         <strong class="row__time">{{ r.time }}</strong>
         <div class="row__who"><strong>{{ r.patient }}</strong><span>{{ r.room }}</span></div>
         <span>{{ r.acte }}</span>
-        <span><span class="status" [class]="'status status--' + view[r.status].tone"><span class="material-symbols-outlined" aria-hidden="true">{{ view[r.status].icon }}</span>{{ r.status }}</span></span>
+        <span><span class="status" [class]="'status status--' + view[r.status].tone"><mc-icon [name]="view[r.status].icon" aria-hidden="true"></mc-icon>{{ r.status }}</span></span>
         <div class="row__who"><span class="row__by">{{ r.by || '—' }}</span>@if (r.reason) { <span>Motif : {{ r.reason }}</span> }</div>
       </div>
     }

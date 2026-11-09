@@ -5,7 +5,7 @@
       <h1 class="page__title">À encaisser</h1>
     </div>
     <label class="cash-search">
-      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <mc-icon name="search" aria-hidden="true"></mc-icon>
       <input type="search" placeholder="Rechercher un patient ou une facture" aria-label="Rechercher un patient ou une facture" [value]="search()" (input)="onSearch($any($event.target).value)" />
     </label>
     @for (r of rows(); track r.code) {
@@ -45,7 +45,7 @@
           <div class="cash-disc__bar">
             @if (canDiscount() && inv.totals.due > 0 && !locked()) {
               <button type="button" class="cash-link" [attr.aria-expanded]="discOpen()" (click)="discOpen.set(!discOpen())">
-                <span class="material-symbols-outlined" aria-hidden="true">{{ discOpen() ? 'expand_less' : 'add' }}</span>Remise
+                <mc-icon [name]="discOpen() ? 'expand_less' : 'add'" aria-hidden="true"></mc-icon>Remise
               </button>
             } @else {
               <span class="cash-muted">Remise</span>
@@ -77,7 +77,7 @@
 
           @if (inv.pending_payment; as p) {
             <div class="cash-waiting" role="status">
-              <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+              <mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>
               <span>Demande {{ p.mode }} de {{ fcfa(p.amount) }} envoyée au {{ p.phone }} : en attente de confirmation du patient…</span>
             </div>
             <div class="cash-pay__row">

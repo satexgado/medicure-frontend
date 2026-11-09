@@ -1,12 +1,15 @@
 <aside class="sb" [class.sb--compact]="compact()" aria-label="Barre latérale">
   <div class="sb__brand">
-    <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+    <span class="sb__logo"><mc-icon name="local_hospital" aria-hidden="true"></mc-icon></span>
     @if (!compact()) {
-      <span class="sb__brand-name">Polyclinique Hèrè</span>
+      <span class="sb__brand-text">
+        <span class="sb__brand-name">Polyclinique Hèrè</span>
+        <span class="sb__brand-sub">Kati · Système d’information</span>
+      </span>
     }
     @if (state.overlay()) {
       <button type="button" class="sb__close" (click)="state.closeDrawer()" aria-label="Fermer le menu">
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        <mc-icon name="close" aria-hidden="true"></mc-icon>
       </button>
     }
   </div>
@@ -33,10 +36,10 @@
       } @else {
         <button type="button" class="sb__group" [attr.aria-expanded]="isOpen(section)" [attr.aria-controls]="'sb-g-' + section.group.id"
                 (click)="toggle(section)">
-          <span class="material-symbols-outlined sb__chev" aria-hidden="true">{{ isOpen(section) ? 'expand_more' : 'chevron_right' }}</span>
+          <mc-icon [name]="isOpen(section) ? 'expand_more' : 'chevron_right'" class="sb__chev" aria-hidden="true"></mc-icon>
           <span class="sb__group-label">{{ section.group.label }}</span>
           @if (!isOpen(section) && groupBadge(section); as n) {
-            <span class="sb__badge sb__badge--info" aria-hidden="true">{{ text(n) }}</span>
+            <span class="sb__badge" aria-hidden="true">{{ text(n) }}</span>
             <span class="sr-only">{{ n }} en attente</span>
           }
         </button>
@@ -51,52 +54,24 @@
     }
   </nav>
 
-  <div class="sb__foot">
-    @for (item of footer(); track item.path) {
-      @if (item.path === '/compte') {
-        <a class="sb__me" [routerLink]="item.path" [class.sb__me--active]="activePath() === item.path"
-           [attr.aria-current]="activePath() === item.path ? 'page' : null" [attr.title]="compact() ? 'Mon compte : ' + auth.user()?.name : null">
-          <span class="sb__avatar" aria-hidden="true">{{ initials() }}</span>
-          <span class="sb__me-text" [class.sr-only]="compact()">
-            <strong>{{ auth.user()?.name }}</strong>
-            <small>{{ roles() }}</small>
-          </span>
-          <span class="sr-only">Mon compte</span>
-        </a>
-      }
-    }
-    <div class="sb__actions">
-      @for (item of footer(); track item.path) {
-        @if (item.path === '/aide') {
-          <a class="sb__act" [routerLink]="item.path" [class.sb__act--active]="activePath() === item.path"
-             [attr.aria-current]="activePath() === item.path ? 'page' : null" [attr.title]="compact() ? 'Aide' : null">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-            <span [class.sr-only]="compact()">Aide</span>
-          </a>
-        }
-      }
-      @if (state.mode() !== 'drawer') {
-        <button type="button" class="sb__act" (click)="state.toggleCollapse()" [attr.title]="compact() ? 'Déplier le menu' : null"
-                [attr.aria-label]="compact() ? 'Déplier le menu' : 'Replier le menu'">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ compact() ? 'chevron_right' : 'chevron_left' }}</span>
-          <span [class.sr-only]="compact()" aria-hidden="true">{{ compact() ? 'Déplier' : 'Replier' }}</span>
-        </button>
-      }
-      <button type="button" class="sb__act" (click)="logout()" [attr.title]="compact() ? 'Quitter' : null">
-        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-        <span [class.sr-only]="compact()">Quitter</span>
+  @if (state.mode() !== 'drawer') {
+    <div class="sb__foot">
+      <button type="button" class="sb__act" (click)="state.toggleCollapse()" [attr.title]="compact() ? 'Déplier le menu' : null"
+              [attr.aria-label]="compact() ? 'Déplier le menu' : 'Replier le menu'">
+        <mc-icon [name]="compact() ? 'chevron_right' : 'chevron_left'" class="sb__icon" aria-hidden="true"></mc-icon>
+        <span [class.sr-only]="compact()" aria-hidden="true">{{ compact() ? 'Déplier' : 'Replier' }}</span>
       </button>
     </div>
-  </div>
+  }
 </aside>
 
 <ng-template #link let-item>
   <a class="sb__link" [routerLink]="item.path" [class.sb__link--active]="activePath() === item.path"
      [attr.aria-current]="activePath() === item.path ? 'page' : null" [attr.title]="compact() ? tip(item) : null">
-    <span class="material-symbols-outlined sb__icon" aria-hidden="true">{{ item.icon }}</span>
+    <mc-icon [name]="item.icon" class="sb__icon" aria-hidden="true"></mc-icon>
     <span class="sb__label" [class.sr-only]="compact()">{{ item.label }}</span>
     @if (item.external) {
-      <span class="material-symbols-outlined sb__ext" aria-hidden="true">smartphone</span>
+      <mc-icon name="smartphone" class="sb__ext" aria-hidden="true"></mc-icon>
       <span class="sr-only">(application mobile)</span>
     }
     @if (badge(item); as n) {

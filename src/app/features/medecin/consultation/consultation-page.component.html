@@ -7,13 +7,13 @@
 } @else if (store.data()) {
   <div class="consult">
     @if (banner(); as text) {
-      <p class="notice notice--warning" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>{{ text }}</p>
+      <p class="notice notice--warning" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>{{ text }}</p>
     }
 
     <div class="tabs consult__tabs" role="tablist">
       @for (t of tabs(); track t.key) {
         <button class="tabs__tab consult__tab" type="button" role="tab" [class.tabs__tab--on]="store.tab() === t.key" [attr.aria-selected]="store.tab() === t.key" (click)="store.setTab(t.key)">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span>{{ t.label }}
+          <mc-icon [name]="t.icon" aria-hidden="true"></mc-icon>{{ t.label }}
           @if (t.count) {
             <span class="consult__count">{{ t.count }}</span>
           }

@@ -4,11 +4,12 @@ import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService } from '../../core/services/auth.service';
 import { Period } from './data/direction.model';
 import { DirectionStore } from './data/direction.store';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** Cadre des tableaux de direction : période, service et exports (mêmes filtres que ce qui est affiché) au-dessus de la page courante. */
 @Component({
   selector: 'app-direction-layout',
-  imports: [RouterOutlet],
+  imports: [IconComponent, RouterOutlet],
   providers: [DirectionStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -25,8 +26,8 @@ import { DirectionStore } from './data/direction.store';
       </div>
       @if (canExport()) {
         <div class="dr-bar__exports">
-          <button type="button" class="btn btn--secondary" (click)="store.export('pdf')"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>PDF</button>
-          <button type="button" class="btn btn--secondary" (click)="store.export('csv')"><span class="material-symbols-outlined" aria-hidden="true">table_view</span>Excel</button>
+          <button type="button" class="btn btn--secondary" (click)="store.export('pdf')"><mc-icon name="picture_as_pdf" aria-hidden="true"></mc-icon>PDF</button>
+          <button type="button" class="btn btn--secondary" (click)="store.export('csv')"><mc-icon name="table_view" aria-hidden="true"></mc-icon>Excel</button>
         </div>
       }
     </div>

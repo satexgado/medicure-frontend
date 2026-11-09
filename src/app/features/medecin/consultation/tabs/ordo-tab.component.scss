@@ -48,9 +48,9 @@
 
   &--head {
     padding: 10px 20px;
-    background: var(--color-bg);
+    background: var(--color-surface-2);
     border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
+    color: var(--color-text-tertiary);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
   }
@@ -89,20 +89,20 @@
 
     .input {
       flex: 1;
-      background: #fff;
+      background: var(--color-surface);
     }
   }
 
   &__keep {
     border: 1px solid var(--color-danger-text);
-    background: #fff;
+    background: var(--color-surface);
     color: var(--color-danger-text);
     white-space: nowrap;
   }
 
   &__drop {
     background: var(--color-danger);
-    color: #fff;
+    color: var(--color-on-accent);
     white-space: nowrap;
   }
 
@@ -118,9 +118,9 @@
   gap: var(--space-2);
   align-items: center;
   margin: 0 20px 10px;
-  font-size: 15px;
+  font-size: var(--text-base);
 
-  .material-symbols-outlined {
+  mc-icon {
     font-size: 18px;
   }
 }

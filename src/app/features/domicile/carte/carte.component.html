@@ -9,10 +9,10 @@
       @for (ring of rings(); track ring.size) {
         <div class="home-map__ring" [style.width.px]="ring.size" [style.height.px]="ring.size" [style.margin.px]="ring.margin" [style.border-color]="ring.color"></div>
       }
-      <div class="home-map__center"><span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>Polyclinique</div>
+      <div class="home-map__center"><mc-icon name="local_hospital" aria-hidden="true"></mc-icon>Polyclinique</div>
       @for (p of pins(); track p.id) {
         <div class="home-map__pin" [title]="p.title" [style.left]="'calc(50% + ' + p.x + 'px)'" [style.top]="'calc(50% + ' + p.y + 'px)'">
-          <span class="home-map__tag" [style.background]="p.color"><span class="material-symbols-outlined" aria-hidden="true">{{ p.icon }}</span>{{ p.label }}</span>
+          <span class="home-map__tag" [style.background]="p.color"><mc-icon [name]="p.icon" aria-hidden="true"></mc-icon>{{ p.label }}</span>
           <span class="home-map__stem" [style.background]="p.color"></span>
         </div>
       }

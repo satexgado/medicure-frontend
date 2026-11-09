@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { formatDate } from '../../../core/utils/date.util';
 import { sexLabel } from '../../patients/data/sexe.util';
 import { PatientFileStore } from '../data/patient-file.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Bandeau patient permanent (identité, couverture, allergies en rouge) au-dessus du dossier et de la consultation. */
 @Component({
   selector: 'app-medecin-patient-layout',
-  imports: [RouterOutlet],
+  imports: [IconComponent, RouterOutlet],
   templateUrl: './patient-layout.component.html',
   styleUrl: './patient-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

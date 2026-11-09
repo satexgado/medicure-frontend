@@ -4,9 +4,11 @@ import { GROUP_LABEL, MAX_PINS, NAV_ITEMS, NavItem, isPinnable } from '../../cor
 import { fold } from '../../core/navigation/nav.util';
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarState } from './sidebar-state.service';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** Saut rapide (Ctrl/Cmd + K) : atteindre un écran par son nom parmi ceux que la personne a le droit de voir. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-quick-jump',
   templateUrl: './quick-jump.component.html',
   styleUrl: './quick-jump.component.scss',

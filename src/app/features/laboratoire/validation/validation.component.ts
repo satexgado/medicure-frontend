@@ -5,9 +5,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LabDetail, ValidationOutcome } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Validation signée par lot ; un résultat critique passe d'abord par l'appel tracé du prescripteur. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-validation',
   templateUrl: './validation.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

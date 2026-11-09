@@ -35,7 +35,7 @@
             @if (t.note) { <span class="inf-card__note">Consigne : « {{ t.note }} » · {{ t.prescriber }}</span> }
             @if (t.patient.allergies.length) {
               <span class="inf-card__allergy">
-                <span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergies : {{ t.patient.allergies.join(', ') }}
+                <mc-icon name="allergy" aria-hidden="true"></mc-icon>Allergies : {{ t.patient.allergies.join(', ') }}
               </span>
             }
           </div>
@@ -44,18 +44,18 @@
             @if (t.status === 'À faire') {
               @if (canAct()) {
                 <button type="button" class="inf-btn inf-btn--primary" [disabled]="busy()" (click)="done(t)">
-                  <span class="material-symbols-outlined" aria-hidden="true">check</span>Fait
+                  <mc-icon name="check" aria-hidden="true"></mc-icon>Fait
                 </button>
                 <button type="button" class="inf-btn inf-btn--danger" (click)="open(t, 'non')">Non fait</button>
                 <button type="button" class="inf-btn inf-btn--outline" (click)="open(t, 'rep')">Reporter</button>
               }
             } @else {
               @if (t.unsynced) {
-                <span class="inf-unsynced"><span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>Non synchronisé</span>
+                <span class="inf-unsynced"><mc-icon name="cloud_upload" aria-hidden="true"></mc-icon>Non synchronisé</span>
               }
               <div class="inf-card__result">
                 <span class="status" [class]="'status status--' + statusView[t.status].tone">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ statusView[t.status].icon }}</span>{{ t.status }}
+                  <mc-icon [name]="statusView[t.status].icon" aria-hidden="true"></mc-icon>{{ t.status }}
                 </span>
                 <small>{{ info(t) }}</small>
               </div>

@@ -6,9 +6,11 @@ import { openBlob } from '../../../../core/utils/download.util';
 import { Drug, PrescriptionEvent, PrescriptionLine } from '../../data/medical.model';
 import { MedicalService } from '../../data/medical.service';
 import { ConsultationStore } from '../consultation.store';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 /** Onglet « Ordonnance » : ajout depuis le catalogue, alerte allergie non bloquante, historique après validation. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-ordo-tab',
   templateUrl: './ordo-tab.component.html',
   styleUrl: './ordo-tab.component.scss',

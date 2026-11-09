@@ -26,7 +26,7 @@
   <div class="ph-stack">
     <div class="ph-head2">
       <h2 class="ph-h2 ph-h2--big">Rapport · {{ monthLabel() }}</h2>
-      @if (canExport()) { <button type="button" class="btn btn--secondary" (click)="export()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exporter</button> }
+      @if (canExport()) { <button type="button" class="btn btn--secondary" (click)="export()"><mc-icon name="download" aria-hidden="true"></mc-icon>Exporter</button> }
     </div>
     <div class="chips" role="group" aria-label="Mois du rapport">
       @for (m of months; track m.value) { <button type="button" class="chip chip--sm" [class.chip--on]="month() === m.value" (click)="pickMonth(m.value)">{{ m.label }}</button> }

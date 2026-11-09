@@ -4,11 +4,13 @@ import { catchError, debounceTime, of, switchMap } from 'rxjs';
 import { Cim10, ConsultationPatch } from '../../data/medical.model';
 import { MedicalService } from '../../data/medical.service';
 import { ConsultationStore } from '../consultation.store';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 type TextField = 'motif' | 'histoire' | 'examen' | 'hypotheses' | 'conclusion';
 
 /** Onglet « Examen » : modèle de consultation, constantes du jour, motif, histoire, examen, diagnostic CIM-10, conclusion. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-exam-tab',
   templateUrl: './exam-tab.component.html',
   styleUrl: './exam-tab.component.scss',

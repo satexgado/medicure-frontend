@@ -2,7 +2,7 @@
   @for (c of store.conflicts(); track c.id) {
     <section class="inf-conflict__item" [attr.aria-label]="c.title">
       <p class="notice notice--warning" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">merge_type</span>
+        <mc-icon name="merge_type" aria-hidden="true"></mc-icon>
         <span class="inf-conflict__msg">
           <strong>Une donnée a changé pendant que vous étiez hors ligne</strong>
           <span>{{ c.title }}. Choisissez la version à garder.</span>

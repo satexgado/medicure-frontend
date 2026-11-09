@@ -41,14 +41,14 @@
     text-align: left;
     cursor: pointer;
 
-    .material-symbols-outlined {
+    mc-icon {
       color: var(--color-accent);
       font-size: 22px;
     }
 
     &--on {
       border: 2px solid var(--color-accent);
-      background: #f3f8f6;
+      background: var(--color-surface-2);
     }
 
     &:disabled {
@@ -86,7 +86,7 @@
 
   &__muted {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--text-base);
   }
 
   &__urgent {

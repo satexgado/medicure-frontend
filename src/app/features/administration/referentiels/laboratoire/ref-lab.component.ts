@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RefPage } from '../data/ref-page';
 import { Bounds, LabParamBody, RefLab, RefLabParam, RefLabTest } from '../data/reference.model';
 import { ReferenceService } from '../data/reference.service';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 type BoundKey = 'ref_f' | 'ref_m' | 'ref_c' | 'crit';
 const BOUNDS: { key: BoundKey; label: string }[] = [
@@ -13,6 +14,7 @@ const BOUNDS: { key: BoundKey; label: string }[] = [
  * en changer une n’altère aucun résultat déjà rendu. Le signalement H / B / C est calculé par le serveur ; cet écran ne fait que saisir les bornes.
  */
 @Component({
+  imports: [IconComponent],
   selector: 'app-ref-lab',
   template: `
     @if (data(); as d) {
@@ -23,7 +25,7 @@ const BOUNDS: { key: BoundKey; label: string }[] = [
             <button type="button" class="ref-acc" [attr.aria-expanded]="open() === t.id" (click)="open.set(open() === t.id ? null : t.id)">
               <span class="ref-swatch" [style.background]="t.tube_color"></span>
               <strong>{{ t.label }}</strong><small class="adm-muted"> {{ t.code }} · {{ t.tube_label }} · {{ t.parameters.length }} paramètre(s)</small>
-              <span class="material-symbols-outlined" aria-hidden="true">{{ open() === t.id ? 'expand_less' : 'expand_more' }}</span>
+              <mc-icon [name]="open() === t.id ? 'expand_less' : 'expand_more'" aria-hidden="true"></mc-icon>
             </button>
             @if (open() === t.id) {
               <div class="ref-room">

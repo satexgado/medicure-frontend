@@ -165,11 +165,11 @@ describe('IndicateursComponent', () => {
   afterEach(() => http.verify());
 
   it('colore les cases selon la gravité : critique en rouge plein, grave orangé, zéro neutre', () => {
-    expect(page.cellBg(0, 3)).toBe('#F6F7F5');
-    expect(page.cellBg(1, 3)).toBe('#C0262D');
-    expect(page.cellBg(2, 2)).toBe('#F9E1D2');
-    expect(page.cellBg(6, 0)).toBe('#CFE5DF');   // plus de la moitié du maximum
-    expect(page.cellBg(1, 1)).toBe('#E3F0EC');
+    expect(page.cellBg(0, 3)).toBe('var(--color-bg)');
+    expect(page.cellBg(1, 3)).toBe('var(--color-danger)');
+    expect(page.cellBg(2, 2)).toBe('var(--color-severe-tint)');
+    expect(page.cellBg(6, 0)).toBe('var(--color-accent-strong-tint)');   // plus de la moitié du maximum
+    expect(page.cellBg(1, 1)).toBe('var(--color-accent-tint)');
   });
 
   it('affiche un délai absent comme vide et les décimales avec la virgule', () => {

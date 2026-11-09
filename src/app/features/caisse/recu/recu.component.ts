@@ -5,9 +5,11 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { CashReceipt } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa } from '../data/cash.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Reçu thermique 80 mm : aperçu et impression (PDF de 80 mm de large). Le reste dû est celui du moment de l'encaissement. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-cash-receipt',
   template: `
     <div class="modal-backdrop cash-receipt-backdrop" (click)="closed.emit()">
@@ -33,7 +35,7 @@ import { fcfa } from '../data/cash.util';
         </div>
         <div class="cash-receipt-actions">
           <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="print()">
-            <span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimer (80 mm)
+            <mc-icon name="print" aria-hidden="true"></mc-icon>Imprimer (80 mm)
           </button>
           <button type="button" class="btn btn--lg cash-receipt-close" (click)="closed.emit()">Fermer</button>
         </div>

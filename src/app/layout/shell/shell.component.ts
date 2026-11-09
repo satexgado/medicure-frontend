@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ThemeService } from '../../core/theme/theme.service';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { ChoicesService } from '../../core/services/choices.service';
@@ -17,6 +18,7 @@ import { NotificationBellComponent } from './notification-bell.component';
 import { QuickJumpComponent } from './quick-jump.component';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /**
  * Coque de l'application : barre latérale fixe (256 px, repliable à 92 px ; icônes seules de 720 à 1099 px,
@@ -24,7 +26,7 @@ import { SidebarState } from './sidebar-state.service';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent],
+  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,9 +44,16 @@ export class ShellComponent {
   protected readonly conn = inject(ConnectivityService);
   private readonly choices = inject(ChoicesService);
   protected readonly sidebar = inject(SidebarState);
+  protected readonly theme = inject(ThemeService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly jumpOpen = signal(false);
+  protected readonly userOpen = signal(false);
 
   protected readonly canSearchPatients = computed(() => this.auth.hasPermission(Permission.DossierAdminVoir));
+  protected readonly initials = computed(() =>
+    (this.auth.user()?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(''),
+  );
+  protected readonly roles = computed(() => this.auth.user()?.roles?.join(', ') ?? '');
 
   constructor() {
     effect(() => {
@@ -78,6 +87,25 @@ export class ShellComponent {
   protected skipToContent(event: Event): void {
     event.preventDefault();
     document.getElementById('contenu')?.focus();
+  }
+
+  protected logout(): void {
+    this.userOpen.set(false);
+    void this.auth.logout();
+  }
+
+  /** Un clic hors du menu du compte, ou Échap, le referme. */
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.userOpen() && !(event.target as HTMLElement).closest('.shell__user')) this.userOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.userOpen()) {
+      this.userOpen.set(false);
+      this.host.nativeElement.querySelector<HTMLElement>('.shell__avatar')?.focus();
+    }
   }
 
   /** Ctrl/Cmd + K ouvre le saut rapide, où que l'on soit dans l'application. */

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MaternityService } from '../data/maternity.service';
 import { DossierState } from './dossier-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface CheckForm {
   bp: string;
@@ -13,23 +14,24 @@ interface CheckForm {
 
 /** Surveillance post-partum : relevés horodatés (mère et enfant), plan de soins et prochaine échéance calculés par le serveur, alerte, préparation de la sortie. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-mat-post-partum',
   template: `
     @if (file(); as f) {
       @if (!f.postpartum || !f.birth) {
-        <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>La surveillance post-partum commence après l'accouchement.</div>
+        <div class="bl-note bl-note--warn" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>La surveillance post-partum commence après l'accouchement.</div>
       } @else {
         @let p = f.postpartum;
         <section class="bl-stack" aria-label="Surveillance post-partum">
           <h1 class="bl-h2">Surveillance post-partum</h1>
-          @if (p.alert) { <div class="bl-note mat-note--danger" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span>{{ p.alert }}</div> }
+          @if (p.alert) { <div class="bl-note mat-note--danger" role="alert"><mc-icon name="warning" aria-hidden="true"></mc-icon>{{ p.alert }}</div> }
           <div class="panel panel--flush" role="table" aria-label="Relevés">
             <div class="mat-post mat-post--head" role="row"><span>Heure</span><span>Mère · TA</span><span>Saignements</span><span>Utérus</span><span>Enfant · T°</span><span>Allaitement</span><span>Couleur</span></div>
             @for (r of p.rows; track $index) {
               <div class="mat-post" role="row"><strong>{{ r.time }}</strong><span>{{ r.mother_bp }}</span><span [class.ac-late]="r.bleeding_alert">{{ r.bleeding }}</span><span [class.ac-late]="r.uterus_alert">{{ r.uterus }}</span><span>{{ r.baby_temp }}</span><span>{{ r.feeding }}</span><span>{{ r.baby_color }}</span></div>
             } @empty { <p class="bl-empty adm-muted">Aucun relevé.</p> }
           </div>
-          <div class="bl-note" [class.bl-note--warn]="p.overdue" role="status"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ p.plan }} Prochaine surveillance : {{ p.next_due }}{{ p.overdue ? ' (en retard)' : '' }}.</div>
+          <div class="bl-note" [class.bl-note--warn]="p.overdue" role="status"><mc-icon name="schedule" aria-hidden="true"></mc-icon>{{ p.plan }} Prochaine surveillance : {{ p.next_due }}{{ p.overdue ? ' (en retard)' : '' }}.</div>
 
           @if (state.canEdit()) {
             <form class="panel bl-stack" aria-label="Nouveau relevé" (submit)="$event.preventDefault(); add()">
@@ -46,7 +48,7 @@ interface CheckForm {
             </form>
           }
           <div class="bl-row-end">
-            @if (p.discharge_planned) { <span class="bl-note bl-note--ok"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Sortie prévue le {{ p.discharge_planned }} : compte rendu, carnet de l'enfant et rendez-vous de contrôle J8.</span> }
+            @if (p.discharge_planned) { <span class="bl-note bl-note--ok"><mc-icon name="event_available" aria-hidden="true"></mc-icon>Sortie prévue le {{ p.discharge_planned }} : compte rendu, carnet de l'enfant et rendez-vous de contrôle J8.</span> }
             @if (state.canValidate()) { <button type="button" class="btn btn--primary btn--lg" [disabled]="state.busy()" (click)="discharge()">Préparer la sortie mère et enfant</button> }
           </div>
         </section>

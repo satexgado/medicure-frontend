@@ -5,6 +5,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IMAGING_TONE, ImagingOptions, ImagingRequestView } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Date locale AAAA-MM-JJ (jamais via toISOString, qui décale d'un jour selon le fuseau). */
 function isoDay(d: Date): string {
@@ -14,10 +15,10 @@ function isoDay(d: Date): string {
 /** Programmation : l'examen impose l'appareil (le scanner n'est pas équipé), créneaux libres du jour, préparation du patient. */
 @Component({
   selector: 'app-img-programmation',
-  imports: [RouterLink, ConfirmModalComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent],
   template: `
     <div class="page">
-      <a class="bl-back" routerLink="/imagerie/demandes"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Demandes</a>
+      <a class="bl-back" routerLink="/imagerie/demandes"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Demandes</a>
       @if (req(); as r) {
         <header class="bl-head">
           <div class="bl-head__id"><strong class="bl-head__name">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
@@ -33,7 +34,7 @@ function isoDay(d: Date): string {
               <div class="img-device" [class.img-device--on]="d.code === r.device" [class.img-device--off]="!d.equipped" [attr.aria-current]="d.code === r.device"><strong>{{ d.name }}</strong><small class="adm-muted">{{ d.sub }}</small></div>
             }
           </div>
-          @if (!equipped()) { <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Cet examen exige un appareil non équipé : orientez le patient vers un centre externe.</div> }
+          @if (!equipped()) { <div class="bl-note bl-note--warn" role="status"><mc-icon name="warning" aria-hidden="true"></mc-icon>Cet examen exige un appareil non équipé : orientez le patient vers un centre externe.</div> }
         </section>
         @if (equipped()) {
           <section class="bl-stack" aria-label="Créneau">

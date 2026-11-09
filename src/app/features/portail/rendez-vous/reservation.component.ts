@@ -5,6 +5,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { BookingDay, PortalDoctor, Specialty } from '../data/portal.model';
 import { portalDayLong } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Step = 'specialty' | 'doctor' | 'day' | 'time' | 'confirm';
 const ORDER: Step[] = ['specialty', 'doctor', 'day', 'time', 'confirm'];
@@ -14,35 +15,36 @@ const ORDER: Step[] = ['specialty', 'doctor', 'day', 'time', 'confirm'];
  * Les jours et heures viennent du serveur (créneaux réellement libres) ; la demande attend la confirmation du secrétariat.
  */
 @Component({
+  imports: [IconComponent],
   selector: 'app-portail-reservation',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pt-stack">
       <div class="pt-steps" aria-hidden="true">@for (s of order; track s; let i = $index) { <span [class.pt-steps__on]="i <= index()"></span> }</div>
-      @if (index() > 0 && !modifying()) { <button type="button" class="pt-link pt-link--left" (click)="back()"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Étape précédente</button> }
+      @if (index() > 0 && !modifying()) { <button type="button" class="pt-link pt-link--left" (click)="back()"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Étape précédente</button> }
       <h2 class="pt-title">{{ title() }}</h2>
 
       @switch (step()) {
         @case ('specialty') {
           @for (s of specialties(); track s.name) {
-            <button type="button" class="pt-option" (click)="pickSpecialty(s)"><span class="material-symbols-outlined" aria-hidden="true">{{ s.icon }}</span><span><strong>{{ s.name }}</strong></span></button>
+            <button type="button" class="pt-option" (click)="pickSpecialty(s)"><mc-icon [name]="s.icon" aria-hidden="true"></mc-icon><span><strong>{{ s.name }}</strong></span></button>
           }
           <button type="button" class="pt-option" [disabled]="busy()" (click)="pickFirst()">
-            <span class="material-symbols-outlined" aria-hidden="true">bolt</span><span><strong>Premier disponible</strong><small>Médecine générale, le plus tôt possible</small></span>
+            <mc-icon name="bolt" aria-hidden="true"></mc-icon><span><strong>Premier disponible</strong><small>Médecine générale, le plus tôt possible</small></span>
           </button>
         }
         @case ('doctor') {
           @for (d of doctors(); track d.id) {
-            <button type="button" class="pt-option" (click)="pickDoctor(d)"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>{{ d.name }}</strong><small>{{ d.specialty }}</small></span></button>
+            <button type="button" class="pt-option" (click)="pickDoctor(d)"><mc-icon name="person" aria-hidden="true"></mc-icon><span><strong>{{ d.name }}</strong><small>{{ d.specialty }}</small></span></button>
           }
           @if (doctors().length > 1) {
-            <button type="button" class="pt-option" (click)="pickDoctor(doctors()[0])"><span class="material-symbols-outlined" aria-hidden="true">bolt</span><span><strong>Peu importe</strong><small>Le premier disponible</small></span></button>
+            <button type="button" class="pt-option" (click)="pickDoctor(doctors()[0])"><mc-icon name="bolt" aria-hidden="true"></mc-icon><span><strong>Peu importe</strong><small>Le premier disponible</small></span></button>
           }
         }
         @case ('day') {
           @for (d of days(); track d.date) {
             <button type="button" class="pt-option" (click)="pickDay(d)">
-              <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span><span><strong>{{ dayLong(d.date) }}</strong><small>{{ d.free }} créneau{{ d.free > 1 ? 'x' : '' }} libre{{ d.free > 1 ? 's' : '' }}</small></span>
+              <mc-icon name="calendar_today" aria-hidden="true"></mc-icon><span><strong>{{ dayLong(d.date) }}</strong><small>{{ d.free }} créneau{{ d.free > 1 ? 'x' : '' }} libre{{ d.free > 1 ? 's' : '' }}</small></span>
             </button>
           } @empty {
             @if (loaded()) { <p class="pt-empty">Aucun créneau libre pour le moment. Appelez le secrétariat au 21 27 00 00.</p> }

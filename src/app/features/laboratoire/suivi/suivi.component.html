@@ -20,7 +20,7 @@
   </div>
 
   <form class="lab-scan" (submit)="$event.preventDefault(); open()">
-    <span class="material-symbols-outlined" aria-hidden="true">barcode_scanner</span>
+    <mc-icon name="barcode_scanner" aria-hidden="true"></mc-icon>
     <input type="text" placeholder="Scanner une étiquette ou rechercher une demande (numéro, patient)" aria-label="Scanner une étiquette ou rechercher une demande"
            [value]="scan()" (input)="scan.set($any($event.target).value)" />
   </form>
@@ -37,13 +37,13 @@
           <article class="lab-card" [class.lab-card--urgent]="d.urgent">
             <div class="lab-card__top">
               <span>{{ d.code }}</span>
-              @if (d.urgent) { <span class="lab-urgent"><span class="material-symbols-outlined" aria-hidden="true">emergency</span>URGENT</span> }
+              @if (d.urgent) { <span class="lab-urgent"><mc-icon name="emergency" aria-hidden="true"></mc-icon>URGENT</span> }
             </div>
             <strong>{{ d.patient.nom_complet }}</strong>
             <span class="lab-card__tests">{{ d.tests.join(', ') }}</span>
             <span class="lab-card__meta">{{ d.presc }} · {{ d.service }}</span>
             @if (d.critical) {
-              <span class="lab-card__crit"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span>Résultat critique</span>
+              <span class="lab-card__crit"><mc-icon name="priority_high" aria-hidden="true"></mc-icon>Résultat critique</span>
             }
             @if (action(d); as label) {
               <button type="button" class="lab-card__action" (click)="run(d)">{{ label }}</button>

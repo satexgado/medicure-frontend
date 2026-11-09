@@ -8,6 +8,7 @@ import { ExamTabComponent } from './tabs/exam-tab.component';
 import { LabTabComponent } from './tabs/lab-tab.component';
 import { OrdoTabComponent } from './tabs/ordo-tab.component';
 import { PlanTabComponent } from './tabs/plan-tab.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface TabView {
   key: ConsultationTab;
@@ -19,7 +20,7 @@ interface TabView {
 /** Consultation à six onglets : examen, ordonnance, analyses, plan de soins, courrier, clôture. */
 @Component({
   selector: 'app-consultation-page',
-  imports: [RouterLink, TabsScrollDirective, ExamTabComponent, OrdoTabComponent, LabTabComponent, PlanTabComponent, CourrierTabComponent, CloseTabComponent],
+  imports: [IconComponent, RouterLink, TabsScrollDirective, ExamTabComponent, OrdoTabComponent, LabTabComponent, PlanTabComponent, CourrierTabComponent, CloseTabComponent],
   templateUrl: './consultation-page.component.html',
   styleUrl: './consultation-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

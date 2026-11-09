@@ -4,6 +4,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { FieldDraft } from '../data/field.model';
 import { FieldStore } from '../data/field.store';
 import { downscale } from '../data/image.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const VITALS: { key: keyof FieldDraft['vitals']; label: string }[] = [
   { key: 'ta', label: 'TA (cmHg)' },
@@ -15,7 +16,7 @@ const VITALS: { key: keyof FieldDraft['vitals']; label: string }[] = [
 /** Fiche de visite : constantes, soins réalisés, observations, photo, ordonnance, signature du patient. Peu de saisie, gros boutons. */
 @Component({
   selector: 'app-fiche',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './fiche.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

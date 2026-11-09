@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/permission.guard';
 
@@ -16,6 +17,8 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent) },
+      // Page de style vivante (jetons, composants, icônes, clair et sombre) : en développement seulement.
+      ...(isDevMode() ? [{ path: 'design-system', loadComponent: () => import('./features/design-system/design-system.component').then((m) => m.DesignSystemComponent) }] : []),
       { path: 'aide', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'aide/:slug', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'compte', loadComponent: () => import('./features/compte/compte.component').then((m) => m.CompteComponent) },

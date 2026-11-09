@@ -8,13 +8,14 @@ import { formatDate } from '../../../core/utils/date.util';
 import { Patient } from '../data/patient.model';
 import { PatientsService } from '../data/patients.service';
 import { sexLabel } from '../data/sexe.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const PAGE_SIZE = 25;
 
 /** Écran « Rechercher un patient » : saisie instantanée (nom, téléphone, identifiant), défilement infini. */
 @Component({
   selector: 'app-patient-search',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './patient-search.component.html',
   styleUrl: './patient-search.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

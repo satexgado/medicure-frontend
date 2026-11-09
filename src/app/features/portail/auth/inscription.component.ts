@@ -3,11 +3,12 @@ import { Router, RouterLink } from '@angular/router';
 import { errorText } from '../../../core/utils/http-error.util';
 import { parseFrenchDate } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Inscription en trois étapes : compte (téléphone, mot de passe), identité (nom, prénom, naissance), bienvenue. */
 @Component({
   selector: 'app-portail-inscription',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="pt-auth">
@@ -31,9 +32,9 @@ import { PortalService } from '../data/portal.service';
             <input class="pt-input" inputmode="numeric" placeholder="JJ/MM/AAAA" [value]="dob()" (input)="dob.set($any($event.target).value)" /></label>
         }
         @default {
-          <div class="pt-done"><span class="pt-done__icon"><span class="material-symbols-outlined" aria-hidden="true">check</span></span>
+          <div class="pt-done"><span class="pt-done__icon"><mc-icon name="check" aria-hidden="true"></mc-icon></span>
             <p>Bienvenue {{ prenom() }}. Vous pouvez déjà prendre rendez-vous.</p></div>
-          <div class="pt-note"><span class="material-symbols-outlined" aria-hidden="true">badge</span>
+          <div class="pt-note"><mc-icon name="badge" aria-hidden="true"></mc-icon>
             <span>Pour voir vos résultats, faites vérifier votre identité au guichet. On vous remettra un code d'activation.</span></div>
         }
       }

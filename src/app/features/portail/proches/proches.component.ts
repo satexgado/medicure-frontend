@@ -3,6 +3,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { FamilyMember, PortalFamily } from '../data/portal-v2.model';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const RIGHTS: { key: 'appointments' | 'results' | 'bills'; label: string; icon: string }[] = [
   { key: 'appointments', label: 'Rendez-vous', icon: 'event' },
@@ -12,6 +13,7 @@ const RIGHTS: { key: 'appointments' | 'results' | 'bills'; label: string; icon: 
 
 /** Mes proches : enfants (lien confirmé au guichet) et accompagnants invités avec des droits par domaine ; jamais de droit « résultats » pour un accompagnant. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-portail-proches',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -21,7 +23,7 @@ const RIGHTS: { key: 'appointments' | 'results' | 'bills'; label: string; icon: 
           <div class="pt-person"><span class="pt-avatar">{{ initials(m.name) }}</span><span class="pt-row__txt"><strong>{{ m.name }}</strong><span class="pt-muted">{{ m.relation }}</span></span>
             <span class="pt-badge" [class]="'pt-badge pt-badge--' + (m.status === 'Actif' ? 'success' : 'warning')">{{ m.status }}</span></div>
           <div class="pt-rights">
-            @for (r of rights; track r.key) { <span class="pt-right" [class.pt-right--off]="!m.rights[r.key]"><span class="material-symbols-outlined" aria-hidden="true">{{ m.rights[r.key] ? r.icon : 'block' }}</span>{{ r.label }}</span> }
+            @for (r of rights; track r.key) { <span class="pt-right" [class.pt-right--off]="!m.rights[r.key]"><mc-icon [name]="m.rights[r.key] ? r.icon : 'block'" aria-hidden="true"></mc-icon>{{ r.label }}</span> }
           </div>
           <span class="pt-muted">{{ m.rule }}</span>
           @if (m.kind === 'companion') { <button type="button" class="pt-btn pt-btn--ghost" (click)="remove(m)">Retirer cet accès</button> }
@@ -29,7 +31,7 @@ const RIGHTS: { key: 'appointments' | 'results' | 'bills'; label: string; icon: 
       }
 
       @if (!form()) {
-        <button type="button" class="pt-btn pt-btn--dashed" (click)="form.set(true)"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Donner accès à un accompagnant</button>
+        <button type="button" class="pt-btn pt-btn--dashed" (click)="form.set(true)"><mc-icon name="person_add" aria-hidden="true"></mc-icon>Donner accès à un accompagnant</button>
       } @else {
         <section class="pt-card" aria-label="Inviter un accompagnant">
           <label class="pt-field"><span>Nom et prénom</span><input class="pt-input" [value]="name()" (input)="name.set($any($event.target).value)" /></label>

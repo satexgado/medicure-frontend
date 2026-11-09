@@ -18,9 +18,9 @@
           <span class="dr-legend"><span><i class="dr-key dr-key--all"></i>Toutes</span><span><i class="dr-key dr-key--urg"></i>Urgentes</span><span><i class="dr-key dr-key--goal"></i>Objectif {{ store.data()?.medical?.lab_goal_hours }} h</span></span>
         </div>
         <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" width="100%" [attr.height]="height" preserveAspectRatio="none" role="img" aria-label="Courbes du délai de rendu des analyses">
-          <line x1="0" [attr.y1]="goalY()" [attr.x2]="width" [attr.y2]="goalY()" stroke="#C8862A" stroke-width="2" stroke-dasharray="6 5"></line>
-          @for (p of all(); track $index) { <polyline [attr.points]="p" fill="none" stroke="#0F6B5C" stroke-width="3"></polyline> }
-          @for (p of urgent(); track $index) { <polyline [attr.points]="p" fill="none" stroke="#C0262D" stroke-width="3"></polyline> }
+          <line x1="0" [attr.y1]="goalY()" [attr.x2]="width" [attr.y2]="goalY()" stroke="var(--color-warning)" stroke-width="2" stroke-dasharray="6 5"></line>
+          @for (p of all(); track $index) { <polyline [attr.points]="p" fill="none" stroke="var(--color-accent)" stroke-width="3"></polyline> }
+          @for (p of urgent(); track $index) { <polyline [attr.points]="p" fill="none" stroke="var(--color-danger)" stroke-width="3"></polyline> }
         </svg>
         <div class="dr-bars__labels">@for (l of lab().labels; track $index) { <span>{{ l }}</span> }</div>
         @if (!all().length) { <span class="adm-muted">Aucune analyse validée sur ces jours.</span> }

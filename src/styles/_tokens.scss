@@ -1,107 +1,129 @@
-// Design tokens Medicure — valeurs de « Medicure Design System.dc.html ».
-// Les NOMS suivent ceux du kit statistiques (les composants du kit les utilisent) ;
-// seules les VALEURS changent. Pas de mode sombre (hors périmètre des maquettes).
-// Le rouge est réservé aux urgences, résultats critiques et allergies ; une couleur
-// s'accompagne toujours d'un texte ou d'une icône (WCAG AA).
+// Design tokens Medicure — redesign d'après le design system « Suivi Carburant » (malamine) :
+// neutres, sémantiques, rayons, ombres, typographie, mouvement et thème sombre sont ceux de cette application ;
+// SEUL le bleu marine primaire est remplacé par le vert Medicure (#0F6B5C).
+//
+// Propriétés CSS personnalisées (pas des variables Sass) : lisibles depuis n'importe quelle feuille de composant,
+// et un conteneur peut passer au thème sombre localement par [data-theme="dark"] (mur des urgences) ;
+// le thème de l'application se pose sur <html data-theme> (ThemeService).
+//
+// Rouge = danger, urgences, résultats critiques, allergies. Une couleur s'accompagne toujours d'un texte ou d'une icône.
 
-:root {
+// `[data-theme="light"]` : un conteneur peut rester clair quand l'application est sombre (carte de connexion, impression).
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
   // ---- Surfaces ----
-  --color-bg: #F6F7F5;
+  --color-bg: #F1F4F8;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F6F7F5;
-  --color-sunken: #EEF0EE;
+  --color-surface-2: #F7F9FC;
+  --color-sunken: #EAEEF4;
 
   // ---- Bordures ----
-  --color-border: #DDE2DE;
-  --color-border-strong: #B9C2BD;
-  --color-divider: #EEF0EE;
+  --color-border: #E4E9F0;
+  --color-border-strong: #D2DAE4;
 
   // ---- Texte ----
-  --color-text-primary: #1A1F1D;
-  --color-text-secondary: #56605C;
-  --color-text-tertiary: #7A8480;
-  --color-text-mid: #3E4744;
+  --color-text-primary: #0E1B2A;
+  --color-text-secondary: #4A5C72;
+  --color-text-tertiary: #5C6B7F;
 
-  // ---- Coque (barre latérale blanche dans les maquettes) ----
-  --color-sidebar-bg: #FFFFFF;
-  --color-sidebar-active-bg: #E3F0EC;
-  --color-sidebar-active-text: #0B5A4D;
-
-  // ---- Marque : vert ----
+  // ---- Marque : vert Medicure (remplace le bleu marine de l'autre application) ----
   --color-accent: #0F6B5C;
   --color-accent-hover: #0A4F44;
   --color-accent-tint: #E3F0EC;
-  --color-accent-text: #0B5A4D;
-  --color-accent-2: #0F6B5C;
-  --color-ocre: #C8862A;
-  --color-ocre-tint: #F7EDDD;
-  --color-ocre-text: #7A4E10;
+  --color-accent-text: #0B5A4D; // texte vert sur fond blanc ou teinte
+  --color-accent-2: #0F6B5C; // liens, icônes actives
+  --color-accent-border: #9CC9BD; // contour vert clair (lit libre, étape faite)
+  --color-accent-strong-tint: #CFE5DF; // teinte verte soutenue (cartes thermiques)
 
-  --focus-ring: #CFE5DF;
+  --focus-ring: color-mix(in srgb, var(--color-accent) 30%, transparent);
 
+  // Texte et icônes posés sur un fond plein (accent, succès, avertissement, danger).
   --color-on-accent: #fff;
-  --color-on-success: #fff;
-  --color-on-warning: #fff;
-  --color-on-danger: #fff;
 
-  // ---- Statuts sémantiques ----
-  --color-success: #1F6B3F;
-  --color-success-tint: #E2F1E7;
-  --color-success-text: #1F6B3F;
+  // ---- Fond profond (écran de connexion) : vert presque noir ----
+  --color-deep: #06231E;
+  --color-deep-2: #0A3A31;
+  --color-on-deep: #E6F2EF;
+  --focus-ring-on-deep: rgba(255, 255, 255, .55);
+  --color-on-deep-overlay: rgba(255, 255, 255, .12);
 
-  --color-warning: #8A5200;
-  --color-warning-tint: #FCEFD8;
-  --color-warning-text: #8A5200;
+  // ---- Statuts sémantiques : plein / teinte / texte ----
+  --color-success: #15A34A;
+  --color-success-tint: #DCFCE7;
+  --color-success-text: #12793A;
 
-  --color-danger: #C0262D;
-  --color-danger-tint: #FBE4E4;
-  --color-danger-text: #A51E25;
+  --color-warning: #D97706;
+  --color-warning-tint: #FDF0D5;
+  --color-warning-text: #9A5804;
 
-  --color-info: #1B5396;
-  --color-info-tint: #E4ECF7;
-  --color-info-text: #1B5396;
+  --color-danger: #DC2626;
+  --color-danger-tint: #FCE4E4;
+  --color-danger-text: #B4211D;
 
+  --color-info: #2563EB;
+  --color-info-tint: #DDE6FD;
+  --color-info-text: #1D4ED8;
+
+  // Niveaux de triage des urgences (code clinique : mêmes couleurs en clair et en sombre, texte à fort contraste).
+  --triage-1-bg: #C0262D; --triage-1-fg: #FFFFFF;
+  --triage-2-bg: #C2560F; --triage-2-fg: #FFFFFF;
+  --triage-3-bg: #E8B830; --triage-3-fg: #1A1F1D;
+  --triage-4-bg: #2E7D4F; --triage-4-fg: #FFFFFF;
+  --triage-5-bg: #1F5FA8; --triage-5-fg: #FFFFFF;
+
+  // Hors ligne (neutre) et gravité « Grave » du module Qualité.
   --color-offline: #46566A;
   --color-offline-tint: #E7EBEF;
-
-  // Gravité « Grave » (module Qualité uniquement).
-  --color-severe-text: #C2560F;
+  --color-severe-text: #B4500F;
   --color-severe-tint: #F9E1D2;
 
   // ---- Élévation ----
-  --shadow-sm: 0 1px 2px rgba(10, 30, 25, .06);
-  --shadow: 0 6px 18px rgba(0, 0, 0, .15);
-  --shadow-lg: 0 12px 32px rgba(10, 30, 25, .25);
-  --color-backdrop: rgba(10, 30, 25, .5);
+  --shadow-sm: 0 1px 2px rgba(15, 27, 42, .06);
+  --shadow: 0 4px 14px -4px rgba(15, 27, 42, .10);
+  --shadow-lg: 0 24px 48px -18px rgba(15, 27, 42, .24);
+  --color-backdrop: rgba(10, 18, 26, .5);
 
   // ---- Typographie ----
-  --font-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  --font-weight-regular: 400;
   --font-weight-normal: 400;
-  --font-weight-medium: 600;
+  --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --font-weight-extrabold: 700;
+  --font-weight-extrabold: 800;
 
+  --text-2xs: 10px;
   --text-xs: 12px;
   --text-xs-lh: 16px;
-  --text-sm: 14px;
-  --text-sm-lh: 20px;
-  --text-base: 16px; // corps : 16 px minimum
-  --text-base-lh: 24px;
-  --text-lg: 18px;
+  --text-sm: 13px;
+  --text-sm-lh: 18px;
+  --text-base: 14px;
+  --text-base-lh: 21px;
+  --text-lg: 16px;
   --text-lg-lh: 24px;
-  --text-xl: 24px;
-  --text-xl-lh: 32px;
+  --text-xl: 20px;
+  --text-xl-lh: 28px;
   --text-2xl: 24px;
   --text-2xl-lh: 32px;
   --text-3xl: 32px;
-  --text-3xl-lh: 40px;
+  --text-3xl-lh: 38px;
 
-  // ---- Espacements (grille de 8) ----
+  // Interlignes sans unité pour ce qui n'est pas sur l'échelle (titres, badges, texte long).
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.6;
+
+  // ---- Espacements : grille de 8 avec demi-pas 2 / 6 / 10 ----
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
@@ -111,18 +133,141 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  // ---- Rayons : 6 champs/badges, 8 boutons, 12 cartes, 14 connexion/mobile ----
+  // ---- Rayons ----
+  --radius-xs: 2px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-xl: 14px;
   --radius-full: 999px;
 
-  // ---- Tailles de contrôles ----
-  --control-h: 40px;
-  --control-h-touch: 56px;
-  --touch-min: 48px;
-  --sidebar-w: 256px;
-  --sidebar-w-collapsed: 92px;
-  --header-h: 68px;
+  // ---- Tailles de contrôles et de coque ----
+  // Bureau : 38 px. Au toucher ou sous 768 px : 44 px (voir le bloc @media plus bas).
+  --control-h: 38px;
+  --control-h-touch: 44px;
+  --touch-min: 38px;
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 56px;
+  --header-h: 64px;
+
+  // ---- Ordre d'empilement : une seule échelle ----
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 20;
+  --z-popover: 40;
+  --z-topbar: 50;
+  --z-topbar-menu: 60;
+  --z-sidebar: 100;
+  --z-sidebar-flyout: 110;
+  --z-nav-backdrop: 199;
+  --z-nav: 200;
+  --z-drawer-backdrop: 250;
+  --z-drawer: 251;
+  --z-modal-backdrop: 300;
+  --z-modal: 301;
+  --z-progress: 400;
+  --z-toast: 1100;
+  --z-skip-link: 1200;
+  --z-loader: 1300;
+
+  // ---- Mouvement ----
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: ease;
+  --ease-out: ease-out;
+  --ease-decel: cubic-bezier(0, 0, 0.2, 1);
+
+  // ---- Alias de compatibilité : anciens noms de Medicure → valeurs du nouveau système.
+  // À supprimer quand plus aucune feuille ne les lit (voir CLAUDE.md « Design system »). ----
+  --color-divider: var(--color-border);
+  --color-text-mid: var(--color-text-secondary);
+  --color-sidebar-bg: var(--color-surface);
+  --color-sidebar-active-bg: var(--color-accent);
+  --color-sidebar-active-text: var(--color-on-accent);
+  // L'ocre n'est plus une couleur de marque : ses usages (à traiter, attente) deviennent l'avertissement.
+  --color-ocre: var(--color-warning);
+  --color-ocre-tint: var(--color-warning-tint);
+  --color-ocre-text: var(--color-warning-text);
+}
+
+// Au toucher ou sur écran étroit : cibles de 44 px (comme l'autre application).
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --control-h: 44px;
+    --touch-min: 44px;
+  }
+}
+
+// Thème sombre : se pose sur <html data-theme="dark"> (ThemeService) ou sur un conteneur (mur des urgences).
+// Jamais à l'impression (étiquettes, reçu) : le papier reste clair.
+@media not print {
+[data-theme="dark"] {
+  --color-bg: #0A121B;
+  --color-surface: #101C29;
+  --color-surface-2: #172636;
+  --color-sunken: #0C1521;
+
+  --color-border: #243748;
+  --color-border-strong: #31485D;
+
+  --color-text-primary: #EAF1F8;
+  --color-text-secondary: #9FB2C6;
+  --color-text-tertiary: #7C8EA1;
+
+  // Le vert de marque, éclairci pour se lire sur fond sombre ; l'encre est sombre sur les fonds pleins.
+  --color-accent: #3DB89F;
+  --color-accent-hover: #5FCDB6;
+  --color-accent-tint: rgba(61, 184, 159, .16);
+  --color-accent-text: #6FD6C2;
+  --color-accent-2: #5FCDB6;
+  --color-accent-border: #2A6B5E;
+  --color-accent-strong-tint: rgba(61, 184, 159, .3);
+  --color-on-accent: #07201B;
+
+  --color-deep: #04100E;
+  --color-deep-2: #082A24;
+
+  --color-success: #34D07A;
+  --color-success-tint: rgba(34, 197, 94, .15);
+  --color-success-text: #5FE39A;
+
+  --color-warning: #F0A83A;
+  --color-warning-tint: rgba(217, 119, 6, .17);
+  --color-warning-text: #F4BE6A;
+
+  --color-danger: #F1665F;
+  --color-danger-tint: rgba(220, 38, 38, .17);
+  --color-danger-text: #F58A85;
+
+  --color-info: #5A8CF5;
+  --color-info-tint: rgba(37, 99, 235, .18);
+  --color-info-text: #8AAEF9;
+
+  --color-offline: #9FB2C6;
+  --color-offline-tint: rgba(159, 178, 198, .14);
+  --color-severe-text: #F2A06B;
+  --color-severe-tint: rgba(242, 160, 107, .16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 6px 18px -6px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 28px 56px -20px rgba(0, 0, 0, .65);
+
+  // Champs natifs, barres de défilement et menus suivent le thème.
+  color-scheme: dark;
+}
+}
+
+// Jetons composés avec var() : résolus là où ils sont DÉCLARÉS, donc dans une règle qui vaut pour :root ET pour
+// tout conteneur [data-theme], après les deux blocs ci-dessus (chaque portée compose avec ses propres valeurs).
+:root,
+[data-theme] {
+  --focus-ring: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --shadow-focus: 0 0 0 3px var(--focus-ring);
+  --shadow-focus-thin: 0 0 0 2px var(--focus-ring);
+  --shadow-focus-inset: inset 0 0 0 2px var(--focus-ring);
+  --shadow-toast: var(--shadow-lg), 0 0 0 1px rgb(0 0 0 / .04), 0 12px 32px rgb(0 0 0 / .28);
+  --color-on-success: var(--color-on-accent);
+  --color-on-warning: var(--color-on-accent);
+  --color-on-danger: var(--color-on-accent);
 }

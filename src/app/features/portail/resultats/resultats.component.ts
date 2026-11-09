@@ -4,6 +4,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { PortalImagingItem, PortalResultItem, PortalSummary } from '../data/portal-v2.model';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const STEPS = [
   "Venez au guichet avec une pièce d'identité (ou l'acte de naissance pour un enfant).",
@@ -14,13 +15,13 @@ const STEPS = [
 /** Mes résultats : activation par code remis au guichet (une fois), puis liste des résultats validés et transmis à votre médecin. */
 @Component({
   selector: 'app-portail-resultats',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (summary(); as s) {
       @if (!s.results_active) {
         <div class="pt-stack">
-          <div class="pt-center"><span class="pt-badge-icon"><span class="material-symbols-outlined" aria-hidden="true">badge</span></span>
+          <div class="pt-center"><span class="pt-badge-icon"><mc-icon name="badge" aria-hidden="true"></mc-icon></span>
             <h2 class="pt-title">Activez l'accès à vos résultats</h2>
             <p>Pour protéger vos informations, nous devons vérifier votre identité une fois.</p></div>
           @for (t of steps; track $index) { <div class="pt-step"><span class="pt-step__n">{{ $index + 1 }}</span><span>{{ t }}</span></div> }
@@ -33,9 +34,9 @@ const STEPS = [
           <p class="pt-muted">Seuls les résultats validés par le biologiste et transmis à votre médecin apparaissent ici.</p>
           @for (r of results(); track r.id) {
             <a class="pt-row" [routerLink]="['/portail/resultats', r.id]">
-              <span class="material-symbols-outlined pt-row__icon" aria-hidden="true">lab_profile</span>
+              <mc-icon name="lab_profile" class="pt-row__icon" aria-hidden="true"></mc-icon>
               <span class="pt-row__txt"><strong>{{ r.title }}</strong><span class="pt-muted">{{ r.date }} · {{ r.prescriber }}</span>@if (r.is_new) { <span class="pt-new">Nouveau</span> }</span>
-              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              <mc-icon name="chevron_right" aria-hidden="true"></mc-icon>
             </a>
           } @empty {
             @if (results() !== null && !imaging().length) { <div class="pt-empty">Aucun résultat pour le moment.</div> }
@@ -45,7 +46,7 @@ const STEPS = [
             <p class="pt-muted">Conclusion des examens d'imagerie validés par le radiologue.</p>
             @for (m of imaging(); track m.id) {
               <div class="pt-row pt-row--static">
-                <span class="material-symbols-outlined pt-row__icon" aria-hidden="true">radiology</span>
+                <mc-icon name="radiology" class="pt-row__icon" aria-hidden="true"></mc-icon>
                 <span class="pt-row__txt"><strong>{{ m.exam }}</strong><span class="pt-muted">{{ m.date }} · {{ m.prescriber ?? 'Médecin' }}@if (m.validated_by) { · {{ m.validated_by }} }</span>
                   <span>{{ m.conclusion }}</span>@if (m.corrected) { <span class="pt-muted">Compte rendu corrigé.</span> }</span>
               </div>

@@ -6,17 +6,18 @@ import { fcfa } from '../../caisse/data/cash.util';
 import { BlocOptions } from '../data/bloc.model';
 import { BlocService } from '../data/bloc.service';
 import { SurgeryState } from './surgery-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Compte rendu opératoire (modèles, texte libre, signature qui le verse à la chronologie du dossier) et consommables (sortie du stock du bloc + acte à facturer). */
 @Component({
   selector: 'app-bloc-compte-rendu',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   template: `
     @if (s(); as op) {
       <div class="bl-two">
         <section class="bl-stack" aria-label="Compte rendu opératoire">
           @if (op.report.signed; as sg) {
-            <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Signé par {{ sg.by }} le {{ sg.at }} et versé au dossier. Il ne se modifie plus.</div>
+            <div class="bl-note bl-note--ok" role="status"><mc-icon name="verified" aria-hidden="true"></mc-icon>Signé par {{ sg.by }} le {{ sg.at }} et versé au dossier. Il ne se modifie plus.</div>
           } @else {
             <div class="bl-models"><span class="adm-muted">Modèle</span>
               @for (m of options()?.report_models; track m.name) { <button type="button" class="chip chip--sm" [class.chip--on]="model() === m.name" [disabled]="!writable()" (click)="applyModel(m.name)">{{ m.name }}</button> }
@@ -24,7 +25,7 @@ import { SurgeryState } from './surgery-state';
           }
           <textarea class="adm-input bl-text" rows="14" aria-label="Texte du compte rendu" [value]="text()" [disabled]="!writable()" (input)="text.set($any($event.target).value)"></textarea>
           @if (op.report.signed) {
-            <div class="bl-row-end"><button type="button" class="btn btn--outline btn--lg" [disabled]="state.busy()" (click)="pdf()"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Compte rendu en PDF</button></div>
+            <div class="bl-row-end"><button type="button" class="btn btn--outline btn--lg" [disabled]="state.busy()" (click)="pdf()"><mc-icon name="picture_as_pdf" aria-hidden="true"></mc-icon>Compte rendu en PDF</button></div>
           }
           @if (writable()) {
             <div class="bl-row-end">
@@ -48,7 +49,7 @@ import { SurgeryState } from './surgery-state';
           }
           <div class="bl-total"><span>Total facturé</span><strong>{{ fcfa(total()) }}</strong></div>
           @if (op.supplies.sent_at; as at) {
-            <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Stock décrémenté et facturé le {{ at }}.</div>
+            <div class="bl-note bl-note--ok" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Stock décrémenté et facturé le {{ at }}.</div>
           } @else {
             <button type="button" class="btn btn--primary btn--lg bl-wide" [class.btn--off]="!canSend()" [disabled]="!canSend()" (click)="send()">Décrémenter le stock et facturer</button>
             @if (!suppliesOpen()) { <span class="adm-muted">Les consommables se saisissent une fois l'intervention commencée.</span> }

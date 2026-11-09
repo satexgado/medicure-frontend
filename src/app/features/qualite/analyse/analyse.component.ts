@@ -7,14 +7,15 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { Observable } from 'rxjs';
 import { GRAVITY_TONE, IncidentStatus, IncidentView, QualityOptions, STATUS_ICON } from '../data/quality.model';
 import { QualityService } from '../data/quality.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Analyse d'un incident : description, causes, actions correctives avec avancement, statut. La clôture exige toutes les actions à 100 % et le droit de validation. */
 @Component({
   selector: 'app-qlt-analyse',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   template: `
     <div class="page page--wide">
-      <a class="bl-back" routerLink="/qualite/suivi"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Suivi</a>
+      <a class="bl-back" routerLink="/qualite/suivi"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Suivi</a>
       @if (inc(); as i) {
         <div class="qlt-two">
           <section class="bl-stack" aria-label="Analyse">
@@ -53,7 +54,7 @@ import { QualityService } from '../data/quality.service';
             <strong class="bl-h2">Statut</strong>
             @for (s of statuses(); track s) {
               <button type="button" class="bl-check" [class.bl-check--on]="i.status === s" [attr.aria-pressed]="i.status === s" [disabled]="!canSet(s) || busy()" (click)="setStatus(s)">
-                <span class="material-symbols-outlined bl-check__icon" aria-hidden="true">{{ icon[s] }}</span><span class="bl-check__txt"><strong>{{ s }}</strong></span></button>
+                <mc-icon [name]="icon[s]" class="bl-check__icon" aria-hidden="true"></mc-icon><span class="bl-check__txt"><strong>{{ s }}</strong></span></button>
             }
             <small class="adm-muted">La clôture exige que toutes les actions soient à 100 %{{ i.closed ? '. Clôturé par ' + i.closed.by + ' le ' + i.closed.at + '.' : '.' }}</small>
           </section>

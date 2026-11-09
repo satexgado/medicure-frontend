@@ -6,6 +6,7 @@ import { formatDate, formatDateTime } from '../../../core/utils/date.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { DuplicateReport, MergePicks, Patient } from '../data/patient.model';
 import { PatientsService } from '../data/patients.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface MergeRow {
   key: string;
@@ -22,7 +23,7 @@ const couverture = (p: Patient) => (p.couverture.type === 'Aucune' ? 'Aucune' : 
 /** Écran « Fusion de deux dossiers » : A est conservé, B est rattaché ; on choisit la valeur à garder champ par champ. */
 @Component({
   selector: 'app-patient-merge',
-  imports: [RouterLink, ConfirmModalComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent],
   templateUrl: './patient-merge.component.html',
   styleUrl: './patient-merge.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

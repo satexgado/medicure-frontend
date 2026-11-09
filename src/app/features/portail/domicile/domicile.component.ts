@@ -4,11 +4,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa } from '../../caisse/data/cash.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Demande de visite à domicile : motif (sans détail médical), adresse ou position ; la coordination rappelle pour le prix et l'heure. */
 @Component({
   selector: 'app-portail-domicile',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pt-stack">
@@ -30,11 +31,11 @@ import { PortalService } from '../data/portal.service';
         <label class="pt-field"><span>Repère</span>
           <input class="pt-input" placeholder="Ex. près de la mosquée verte" [value]="landmark()" (input)="landmark.set($any($event.target).value)" /></label>
         <button type="button" class="pt-btn pt-btn--outline" [class.pt-btn--on]="gps()" [attr.aria-pressed]="gps()" (click)="gps.set(!gps())">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ gps() ? 'my_location' : 'location_on' }}</span>{{ gps() ? 'Position partagée' : 'Partager ma position' }}
+          <mc-icon [name]="gps() ? 'my_location' : 'location_on'" aria-hidden="true"></mc-icon>{{ gps() ? 'Position partagée' : 'Partager ma position' }}
         </button>
         <button type="button" class="pt-btn pt-btn--primary" [disabled]="!ready() || busy()" (click)="send()">Envoyer la demande</button>
       } @else {
-        <div class="pt-done"><span class="pt-done__icon"><span class="material-symbols-outlined" aria-hidden="true">check</span></span>
+        <div class="pt-done"><span class="pt-done__icon"><mc-icon name="check" aria-hidden="true"></mc-icon></span>
           <h2 class="pt-title">Demande enregistrée</h2><p>{{ message() }}</p></div>
         <a class="pt-btn pt-btn--primary" routerLink="/portail">Retour à l'accueil</a>
       }

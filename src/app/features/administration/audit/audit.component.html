@@ -6,14 +6,14 @@
     </div>
     @if (canExport()) {
       <button type="button" class="btn btn--secondary btn--lg" (click)="exportCsv()">
-        <span class="material-symbols-outlined" aria-hidden="true">download</span>Exporter (CSV)
+        <mc-icon name="download" aria-hidden="true"></mc-icon>Exporter (CSV)
       </button>
     }
   </div>
 
   <div class="adm-filters">
     <label class="adm-search">
-      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <mc-icon name="search" aria-hidden="true"></mc-icon>
       <input type="search" placeholder="Utilisateur ou patient" aria-label="Utilisateur ou patient" [value]="q()" (input)="onSearch($any($event.target).value)" />
     </label>
     <div class="chips" role="group" aria-label="Type d'action">

@@ -5,11 +5,12 @@ import { PortalSummary } from '../data/portal-v2.model';
 import { STATUS_TONE } from '../data/portal.model';
 import { portalDayLong } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Accueil : prochain rendez-vous, prise de rendez-vous, demande de visite à domicile. */
 @Component({
   selector: 'app-portail-accueil',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (home(); as h) {
@@ -24,16 +25,16 @@ import { PortalService } from '../data/portal.service';
             <span class="pt-badge" [class]="'pt-badge pt-badge--' + tone[n.status]">{{ n.status }}</span>
           </a>
         }
-        <a class="pt-big pt-big--primary" routerLink="/portail/rdv/nouveau"><span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span>Prendre rendez-vous</a>
-        <a class="pt-big pt-big--outline" routerLink="/portail/domicile"><span class="material-symbols-outlined" aria-hidden="true">home_health</span>Demander une visite à domicile</a>
+        <a class="pt-big pt-big--primary" routerLink="/portail/rdv/nouveau"><mc-icon name="calendar_add_on" aria-hidden="true"></mc-icon>Prendre rendez-vous</a>
+        <a class="pt-big pt-big--outline" routerLink="/portail/domicile"><mc-icon name="home_health" aria-hidden="true"></mc-icon>Demander une visite à domicile</a>
         @if (summary(); as s) {
           <div class="pt-tiles" aria-label="Mon espace">
-            <a class="pt-tile" routerLink="/portail/resultats"><span class="material-symbols-outlined" aria-hidden="true">lab_profile</span><strong>Mes résultats</strong><small [class.pt-warn]="!s.results_active">{{ s.results_active ? (s.new_results ? s.new_results + ' nouveau' + (s.new_results > 1 ? 'x' : '') : 'À jour') : 'À activer' }}</small></a>
-            <a class="pt-tile" routerLink="/portail/documents"><span class="material-symbols-outlined" aria-hidden="true">description</span><strong>Mes documents</strong><small>{{ s.results_active ? s.documents + ' document' + (s.documents > 1 ? 's' : '') : 'À activer' }}</small></a>
-            <a class="pt-tile" routerLink="/portail/factures"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><strong>Mes factures</strong><small [class.pt-bad]="s.unpaid_bills > 0">{{ s.unpaid_bills ? s.unpaid_bills + ' à payer' : 'À jour' }}</small></a>
-            <a class="pt-tile" routerLink="/portail/proches"><span class="material-symbols-outlined" aria-hidden="true">group</span><strong>Mes proches</strong><small>{{ s.relatives }} personne{{ s.relatives > 1 ? 's' : '' }}</small></a>
-            <a class="pt-tile" routerLink="/portail/profil"><span class="material-symbols-outlined" aria-hidden="true">person</span><strong>Mon profil</strong><small>Mes informations</small></a>
-            <a class="pt-tile" routerLink="/portail/infos"><span class="material-symbols-outlined" aria-hidden="true">info</span><strong>Infos pratiques</strong><small>Horaires, contacts</small></a>
+            <a class="pt-tile" routerLink="/portail/resultats"><mc-icon name="lab_profile" aria-hidden="true"></mc-icon><strong>Mes résultats</strong><small [class.pt-warn]="!s.results_active">{{ s.results_active ? (s.new_results ? s.new_results + ' nouveau' + (s.new_results > 1 ? 'x' : '') : 'À jour') : 'À activer' }}</small></a>
+            <a class="pt-tile" routerLink="/portail/documents"><mc-icon name="description" aria-hidden="true"></mc-icon><strong>Mes documents</strong><small>{{ s.results_active ? s.documents + ' document' + (s.documents > 1 ? 's' : '') : 'À activer' }}</small></a>
+            <a class="pt-tile" routerLink="/portail/factures"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon><strong>Mes factures</strong><small [class.pt-bad]="s.unpaid_bills > 0">{{ s.unpaid_bills ? s.unpaid_bills + ' à payer' : 'À jour' }}</small></a>
+            <a class="pt-tile" routerLink="/portail/proches"><mc-icon name="group" aria-hidden="true"></mc-icon><strong>Mes proches</strong><small>{{ s.relatives }} personne{{ s.relatives > 1 ? 's' : '' }}</small></a>
+            <a class="pt-tile" routerLink="/portail/profil"><mc-icon name="person" aria-hidden="true"></mc-icon><strong>Mon profil</strong><small>Mes informations</small></a>
+            <a class="pt-tile" routerLink="/portail/infos"><mc-icon name="info" aria-hidden="true"></mc-icon><strong>Infos pratiques</strong><small>Horaires, contacts</small></a>
           </div>
         }
       </div>

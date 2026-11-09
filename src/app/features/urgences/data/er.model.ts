@@ -72,13 +72,13 @@ export interface Registration {
 
 /** Couleurs des niveaux de gravité (maquette) : fond et texte. */
 export const LEVEL_STYLE: Record<number, { bg: string; fg: string }> = {
-  1: { bg: '#C0262D', fg: '#fff' },
-  2: { bg: '#C2560F', fg: '#fff' },
-  3: { bg: '#E8B830', fg: '#1A1F1D' },
-  4: { bg: '#2E7D4F', fg: '#fff' },
-  5: { bg: '#1F5FA8', fg: '#fff' },
+  1: { bg: 'var(--triage-1-bg)', fg: 'var(--triage-1-fg)' },
+  2: { bg: 'var(--triage-2-bg)', fg: 'var(--triage-2-fg)' },
+  3: { bg: 'var(--triage-3-bg)', fg: 'var(--triage-3-fg)' },
+  4: { bg: 'var(--triage-4-bg)', fg: 'var(--triage-4-fg)' },
+  5: { bg: 'var(--triage-5-bg)', fg: 'var(--triage-5-fg)' },
 };
-export const UNTRIAGED_STYLE = { bg: '#DDE2DE', fg: '#1A1F1D' };
+export const UNTRIAGED_STYLE = { bg: 'var(--color-border)', fg: 'var(--color-text-primary)' };
 
 export const STATUS_TONE: Record<ErStatus, string> = {
   'Attente triage': '',

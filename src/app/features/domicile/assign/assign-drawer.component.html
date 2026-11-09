@@ -4,14 +4,14 @@
       <strong>Affecter la visite</strong>
       <span class="adm-muted">{{ row().patient.nom_complet }} · {{ row().zone?.name }} · {{ fcfa(row().fee ?? 0) }}</span>
     </div>
-    <button type="button" class="btn btn--ghost" (click)="close()"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+    <button type="button" class="btn btn--ghost" (click)="close()"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button>
   </div>
 
   <div class="adm-drawer__body">
     @if (row().needs_call) {
       <div class="home-warn">
-        <span><span class="material-symbols-outlined" aria-hidden="true">no_accounts</span>Sans compte portail</span>
-        <button type="button" class="btn btn--primary" (click)="callPatient()"><span class="material-symbols-outlined" aria-hidden="true">call</span>Appeler {{ row().patient.phone }}</button>
+        <span><mc-icon name="no_accounts" aria-hidden="true"></mc-icon>Sans compte portail</span>
+        <button type="button" class="btn btn--primary" (click)="callPatient()"><mc-icon name="call" aria-hidden="true"></mc-icon>Appeler {{ row().patient.phone }}</button>
       </div>
     }
 
@@ -41,8 +41,8 @@
             <span class="home-tour__who"><span [class.home-bold]="l.isNew">{{ l.patient }}{{ l.isNew ? ' (nouvelle)' : '' }}</span><small class="adm-muted">{{ l.place }}</small></span>
             <strong>{{ l.eta }}</strong>
             <span class="home-tour__move">
-              <button type="button" class="home-icon-btn" [attr.aria-label]="'Monter ' + l.patient" [disabled]="i === 0" (click)="move(i, -1)"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
-              <button type="button" class="home-icon-btn" [attr.aria-label]="'Descendre ' + l.patient" [disabled]="i === lines().length - 1" (click)="move(i, 1)"><span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></button>
+              <button type="button" class="home-icon-btn" [attr.aria-label]="'Monter ' + l.patient" [disabled]="i === 0" (click)="move(i, -1)"><mc-icon name="arrow_upward" aria-hidden="true"></mc-icon></button>
+              <button type="button" class="home-icon-btn" [attr.aria-label]="'Descendre ' + l.patient" [disabled]="i === lines().length - 1" (click)="move(i, 1)"><mc-icon name="arrow_downward" aria-hidden="true"></mc-icon></button>
             </span>
           </div>
         }

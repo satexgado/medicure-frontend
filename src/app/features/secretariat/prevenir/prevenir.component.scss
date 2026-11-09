@@ -20,7 +20,7 @@
   &__who span,
   &__muted {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--text-base);
   }
 
   &__tel {
@@ -33,7 +33,7 @@
     justify-content: flex-end;
   }
 
-  .status .material-symbols-outlined {
+  .status mc-icon {
     font-size: 16px;
   }
 }

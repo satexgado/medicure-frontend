@@ -1,7 +1,7 @@
 @if (cur(); as v) {
   @if (v.report_done) {
     <div class="sg-stack">
-      <div class="sg-card sg-card--ok"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><strong>Fiche de {{ v.patient.name }} terminée.</strong>
+      <div class="sg-card sg-card--ok"><mc-icon name="task_alt" aria-hidden="true"></mc-icon><strong>Fiche de {{ v.patient.name }} terminée.</strong>
         @if (v.unsynced) { <span>Elle part dès le retour du réseau.</span> }
       </div>
       <a class="sg-btn sg-btn--primary" routerLink="/soignant/encaisser">Encaisser</a>
@@ -13,7 +13,7 @@
         <strong class="sg-h">{{ v.patient.name }}</strong>
         <span>{{ v.patient.age ?? '?' }} ans · {{ v.patient.sex === 'F' ? 'Femme' : v.patient.sex === 'M' ? 'Homme' : '—' }} · {{ v.patient.code }}</span>
         <span class="sg-allergy" [class.sg-allergy--on]="v.allergies.length">
-          <span class="material-symbols-outlined" aria-hidden="true">allergy</span>{{ v.allergies.length ? 'Allergie : ' + v.allergies.join(', ') : 'Aucune allergie connue' }}
+          <mc-icon name="allergy" aria-hidden="true"></mc-icon>{{ v.allergies.length ? 'Allergie : ' + v.allergies.join(', ') : 'Aucune allergie connue' }}
         </span>
       </div>
       <strong>Motif : {{ v.motif }}</strong>
@@ -30,7 +30,7 @@
       <div class="sg-stack sg-stack--tight">
         @for (a of store.acts(); track a.code) {
           <button type="button" class="sg-check" [class.sg-check--on]="d.acts.includes(a.code)" [attr.aria-pressed]="d.acts.includes(a.code)" (click)="toggleAct(a.code)">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ d.acts.includes(a.code) ? 'check_box' : 'check_box_outline_blank' }}</span>{{ a.label }}
+            <mc-icon [name]="d.acts.includes(a.code) ? 'check_box' : 'check_box_outline_blank'" aria-hidden="true"></mc-icon>{{ a.label }}
           </button>
         }
       </div>
@@ -40,11 +40,11 @@
 
       <div class="sg-grid2">
         <label class="sg-btn sg-btn--dark">
-          <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>{{ d.photo ? 'Photo ajoutée' : 'Photo (plaie)' }}
+          <mc-icon name="photo_camera" aria-hidden="true"></mc-icon>{{ d.photo ? 'Photo ajoutée' : 'Photo (plaie)' }}
           <input #file class="sg-file" type="file" accept="image/*" capture="environment" (change)="photo(file)" />
         </label>
         <button type="button" class="sg-btn sg-btn--dark" [attr.aria-expanded]="ordonnance()" (click)="ordonnance.set(!ordonnance())">
-          <span class="material-symbols-outlined" aria-hidden="true">medication</span>{{ d.prescription ? 'Ordonnance saisie' : 'Ordonnance' }}
+          <mc-icon name="medication" aria-hidden="true"></mc-icon>{{ d.prescription ? 'Ordonnance saisie' : 'Ordonnance' }}
         </button>
       </div>
       @if (ordonnance()) {

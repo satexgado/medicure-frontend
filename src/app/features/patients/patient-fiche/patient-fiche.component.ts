@@ -8,13 +8,14 @@ import { statusClass } from '../../secretariat/data/appointment.util';
 import { DeskCompanion, Patient, PatientAppointment } from '../data/patient.model';
 import { PatientsService } from '../data/patients.service';
 import { sexLabel } from '../data/sexe.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Tab = 'coord' | 'cover' | 'rdv' | 'fact';
 
 /** Fiche administrative : coordonnées, couverture, rendez-vous, factures. Aucun contenu médical. */
 @Component({
   selector: 'app-patient-fiche',
-  imports: [TabsScrollDirective],
+  imports: [IconComponent, TabsScrollDirective],
   templateUrl: './patient-fiche.component.html',
   styleUrl: './patient-fiche.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

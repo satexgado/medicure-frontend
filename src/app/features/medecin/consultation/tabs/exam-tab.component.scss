@@ -18,7 +18,7 @@
 
   &__muted {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--text-base);
   }
 
   &__label {
@@ -86,7 +86,7 @@
   padding: 6px 12px;
   border: 2px solid var(--color-accent);
   border-radius: var(--radius-sm);
-  background: #f3f8f6;
+  background: var(--color-surface-2);
   box-sizing: border-box;
 
   &__code {
@@ -136,7 +136,7 @@
     cursor: pointer;
 
     &:hover {
-      background: #f3f8f6;
+      background: var(--color-surface-2);
     }
 
     &:last-child {

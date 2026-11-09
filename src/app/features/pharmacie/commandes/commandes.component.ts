@@ -6,11 +6,13 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa, toAmount } from '../../caisse/data/cash.util';
 import { OrdersView, PharmacyReport, Suggestion } from '../data/pharmacy.model';
 import { PharmacyService } from '../data/pharmacy.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 /** Commande suggérée (produits sous leur seuil) et rapport mensuel : consommation, pertes valorisées, export. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-ph-commandes',
   templateUrl: './commandes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

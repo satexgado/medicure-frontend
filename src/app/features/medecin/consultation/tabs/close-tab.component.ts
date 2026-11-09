@@ -8,6 +8,7 @@ import { MedicalService } from '../../data/medical.service';
 import { PatientFileStore } from '../../data/patient-file.store';
 import { ConsultationStore } from '../consultation.store';
 import { fcfa } from './lab-tab.component';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 interface RecapLine {
   icon: string;
@@ -17,6 +18,7 @@ interface RecapLine {
 
 /** Onglet « Clôture » : actes envoyés en facturation, récapitulatif (jamais bloquant), impression, clôture. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-close-tab',
   templateUrl: './close-tab.component.html',
   styleUrl: './close-tab.component.scss',

@@ -8,6 +8,7 @@ import { AgendaResponse, Appointment, Practitioner, ScheduleBlock } from '../dat
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
 import { isLocked, notifyOutcome, statusTone } from '../data/appointment.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Hauteur d'une case de 15 minutes (px), identique à la maquette. */
 const ROW = 30;
@@ -27,6 +28,7 @@ interface Column {
 
 /** Écran « Agenda » : grille par médecin (jour) ou par jour (semaine), réservation par clic, déplacement par glisser-déposer. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-agenda',
   templateUrl: './agenda.component.html',
   styleUrl: './agenda.component.scss',

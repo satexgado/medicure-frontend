@@ -5,9 +5,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { ACTIONS, Action, MatrixRow, RoleView } from '../data/admin.model';
 import { AdminService } from '../data/admin.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Rôles et droits : un profil à la fois, matrice module × action. Le serveur reste seul juge des règles (profils administratifs, accès complet, dernier administrateur). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-admin-roles',
   templateUrl: './roles.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

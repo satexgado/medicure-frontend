@@ -37,7 +37,7 @@
           <span>{{ fmt(r.pain) }}</span>
           <span class="inf-trow__by">
             {{ r.by }}
-            @if (r.unsynced) { <span class="material-symbols-outlined" title="Non synchronisé" aria-label="Non synchronisé">cloud_upload</span> }
+            @if (r.unsynced) { <mc-icon name="cloud_upload" title="Non synchronisé" aria-label="Non synchronisé"></mc-icon> }
             @if (r.status === 'superseded') { <small>version non retenue</small> }
             @if (r.status === 'pending') { <small>en attente d'arbitrage</small> }
           </span>

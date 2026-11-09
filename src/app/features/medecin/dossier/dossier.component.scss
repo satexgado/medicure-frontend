@@ -64,7 +64,7 @@
 
   &__label {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--text-base);
   }
 
   &__value {
@@ -115,7 +115,7 @@
     background: var(--color-sunken);
     color: var(--color-text-mid);
 
-    .material-symbols-outlined {
+    mc-icon {
       font-size: 20px;
     }
 

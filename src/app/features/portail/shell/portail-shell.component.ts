@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Need = 'owner' | 'appointments' | 'bills';
 const TABS: { path: string; label: string; icon: string; exact: boolean; need: Need }[] = [
@@ -17,24 +18,24 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const;
 /** Coque du portail patient : en-tête vert (titre, retour, cloche), contenu, barre d'onglets du bas. Pensée pour le téléphone. */
 @Component({
   selector: 'app-portail-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [IconComponent, RouterOutlet, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pt-app">
       <header class="pt-header">
         @if (back()) {
-          <a class="pt-header__btn" [routerLink]="back()" aria-label="Retour"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+          <a class="pt-header__btn" [routerLink]="back()" aria-label="Retour"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon></a>
         }
         <h1 class="pt-header__title">{{ title() }}</h1>
         <a class="pt-header__btn pt-header__bell" routerLink="/portail/notifications" [attr.aria-label]="'Notifications, ' + portal.unread() + ' non lue(s)'">
-          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>{{ portal.unread() }}
+          <mc-icon name="notifications" aria-hidden="true"></mc-icon>{{ portal.unread() }}
         </a>
       </header>
       <main class="pt-main"><router-outlet /></main>
       @if (portal.locked()) {
         <div class="pt-lock" role="dialog" aria-modal="true" aria-label="Session verrouillée">
           <form class="pt-lock__card" (submit)="$event.preventDefault(); unlock()">
-            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            <mc-icon name="lock" aria-hidden="true"></mc-icon>
             <h2>Session verrouillée</h2>
             <p>Par sécurité, saisissez votre mot de passe pour continuer.</p>
             <input class="pt-input" type="password" autocomplete="current-password" aria-label="Mot de passe" [value]="lockPassword()" (input)="lockPassword.set($any($event.target).value)" />
@@ -47,7 +48,7 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const;
       <nav class="pt-tabs" aria-label="Navigation du portail">
         @for (t of tabs(); track t.path) {
           <a class="pt-tab" [routerLink]="t.path" routerLinkActive="pt-tab--on" [routerLinkActiveOptions]="{ exact: t.exact }">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span><span>{{ t.label }}</span>
+            <mc-icon [name]="t.icon" aria-hidden="true"></mc-icon><span>{{ t.label }}</span>
           </a>
         }
       </nav>

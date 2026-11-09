@@ -8,12 +8,14 @@ import { Appointment, AppointmentStatus, Practitioner } from '../data/agenda.mod
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
 import { statusClass } from '../data/appointment.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const STATUS_FILTERS: ('Tous' | AppointmentStatus)[] = ['Tous', 'Prévu', 'Arrivé', 'En attente', 'En consultation', 'Terminé', 'Absent'];
 const REFRESH_MS = 60_000;
 
 /** Écran « Ma journée » : file des patients du jour, arrivées, absences et priorités. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-journee',
   templateUrl: './journee.component.html',
   styleUrl: './journee.component.scss',

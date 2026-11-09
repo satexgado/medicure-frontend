@@ -6,14 +6,14 @@
   <div class="page page--wide">
     @if (p.redirected_from) {
       <p class="notice notice--warning" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">merge</span>
+        <mc-icon name="merge" aria-hidden="true"></mc-icon>
         L'identifiant {{ p.redirected_from }} correspond à un dossier fusionné : voici le dossier conservé, {{ p.code }}.
       </p>
     }
 
     @if (!p.identite_verifiee) {
       <p class="notice notice--warning" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+        <mc-icon name="badge" aria-hidden="true"></mc-icon>
         <span><strong>Dossier ouvert depuis le portail : identité à vérifier.</strong> Contrôlez une pièce d'identité au guichet, complétez le sexe si besoin, puis confirmez.</span>
         @if (auth.hasPermission(Permission.DossierAdminModifier)) {
           <button type="button" class="btn btn--secondary" [disabled]="verifying()" (click)="verify()">Identité vérifiée</button>
@@ -22,7 +22,7 @@
     }
     @if (p.identite_verifiee && auth.hasPermission(Permission.DossierAdminModifier)) {
       <p class="notice" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">key</span>
+        <mc-icon name="key" aria-hidden="true"></mc-icon>
         @if (issuedCode(); as c) {
           <span><strong>Code d'activation du portail : {{ c.code }}</strong> (valable {{ c.valid_hours }} h, affiché une seule fois). Remettez-le au patient en main propre.</span>
         } @else {
@@ -32,7 +32,7 @@
       </p>
       @if (p.compte_portail) {
         <p class="notice" role="status">
-          <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+          <mc-icon name="lock_reset" aria-hidden="true"></mc-icon>
           @if (resetCode(); as r) {
             <span><strong>Code de nouveau mot de passe : {{ r.code }}</strong> (valable {{ r.valid_hours }} h, affiché une seule fois). Remettez-le au patient en main propre.</span>
           } @else {
@@ -47,7 +47,7 @@
         <strong>Accompagnants invités depuis le portail</strong>
         @for (c of companions(); track c.id) {
           <p class="notice" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ c.status === 'Actif' ? 'verified_user' : 'group_add' }}</span>
+            <mc-icon [name]="c.status === 'Actif' ? 'verified_user' : 'group_add'" aria-hidden="true"></mc-icon>
             <span><strong>{{ c.name }}</strong> · {{ c.relation }}@if (c.phone) { · {{ c.phone }} } — droits : rendez-vous {{ c.rights.appointments ? 'oui' : 'non' }}, factures {{ c.rights.bills ? 'oui' : 'non' }} (jamais les résultats) ·
               @if (companionCodes()[c.id]; as code) { <strong>code d'accès : {{ code }}</strong> (valable 72 h, affiché une seule fois ; remettez-le en main propre) }
               @else if (c.status === 'Actif') { confirmé{{ c.confirmed_at ? ' le ' + c.confirmed_at : '' }}{{ c.activated ? ', accès activé' : ', accès pas encore activé' }} }
@@ -71,10 +71,10 @@
       </div>
       <div class="fiche__actions">
         <button class="btn btn--secondary btn--lg" type="button" [disabled]="printing() !== null" (click)="print('fiche')">
-          <span class="material-symbols-outlined" aria-hidden="true">print</span>Fiche patient
+          <mc-icon name="print" aria-hidden="true"></mc-icon>Fiche patient
         </button>
         <button class="btn btn--secondary btn--lg" type="button" [disabled]="printing() !== null" (click)="print('admission')">
-          <span class="material-symbols-outlined" aria-hidden="true">description</span>Document d'admission
+          <mc-icon name="description" aria-hidden="true"></mc-icon>Document d'admission
         </button>
       </div>
     </section>
@@ -112,7 +112,7 @@
               <div class="skeleton fiche__skeleton" aria-busy="true"></div>
             } @else if (appointments()!.length === 0) {
               <div class="panel empty">
-                <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">event</span></span>
+                <span class="empty__icon"><mc-icon name="event" aria-hidden="true"></mc-icon></span>
                 <strong>Aucun rendez-vous</strong>
                 <span>Ce patient n'a encore aucun rendez-vous enregistré.</span>
               </div>
@@ -131,7 +131,7 @@
           }
           @case ('fact') {
             <div class="panel empty">
-              <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+              <span class="empty__icon"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon></span>
               <strong>Aucune facture à afficher</strong>
               <span>Les factures du patient apparaîtront ici avec le module Caisse.</span>
             </div>
@@ -141,7 +141,7 @@
 
       @if (medicalLocked()) {
         <aside class="lock" aria-label="Dossier médical">
-          <div class="lock__title"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Dossier médical</div>
+          <div class="lock__title"><mc-icon name="lock" aria-hidden="true"></mc-icon>Dossier médical</div>
           <span>Non accessible depuis l'accueil. Antécédents, allergies, consultations et résultats sont réservés aux soignants.</span>
         </aside>
       }

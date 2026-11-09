@@ -4,6 +4,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa } from '../../caisse/data/cash.util';
 import { Summary } from '../data/accounting.model';
 import { AccountingService } from '../data/accounting.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Mois « AAAA-MM » décalé de n mois (calcul de calendrier local, jamais via une chaîne ISO UTC). */
 export function shiftMonth(code: string, delta: number): string {
@@ -19,15 +20,16 @@ export function currentMonth(): string {
 
 /** Synthèse : recettes, dépenses, trésorerie, créances, dettes fournisseurs du mois (mêmes sources que les autres écrans) et six mois d'historique. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-acc-synthese',
   template: `
     <div class="page page--wide">
       <div class="page__head">
         <div><span class="page__eyebrow">{{ data()?.period?.label }}</span><h1 class="page__title">Synthèse</h1></div>
         <div class="ac-nav" role="group" aria-label="Mois">
-          <button type="button" class="btn btn--ghost" aria-label="Mois précédent" (click)="shift(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+          <button type="button" class="btn btn--ghost" aria-label="Mois précédent" (click)="shift(-1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
           <button type="button" class="btn btn--ghost" (click)="period.set(now)">Ce mois</button>
-          <button type="button" class="btn btn--ghost" aria-label="Mois suivant" [disabled]="period() >= now" (click)="shift(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+          <button type="button" class="btn btn--ghost" aria-label="Mois suivant" [disabled]="period() >= now" (click)="shift(1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
         </div>
       </div>
       @if (data(); as d) {

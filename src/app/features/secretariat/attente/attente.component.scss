@@ -4,7 +4,7 @@
   gap: 12px;
   padding: var(--space-4) var(--space-5);
   background: var(--color-accent-tint);
-  border: 1px solid #9cc9bd;
+  border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-lg);
 
   &__title {
@@ -15,7 +15,7 @@
     font-size: var(--text-lg);
     font-weight: var(--font-weight-bold);
 
-    .material-symbols-outlined {
+    mc-icon {
       font-size: 24px;
     }
   }
@@ -58,9 +58,9 @@
   &--head {
     min-height: 0;
     padding: 10px 20px;
-    background: var(--color-bg);
+    background: var(--color-surface-2);
     border-bottom-color: var(--color-border);
-    color: var(--color-text-secondary);
+    color: var(--color-text-tertiary);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
   }
@@ -71,7 +71,7 @@
 
     span {
       color: var(--color-text-secondary);
-      font-size: 15px;
+      font-size: var(--text-base);
     }
   }
 

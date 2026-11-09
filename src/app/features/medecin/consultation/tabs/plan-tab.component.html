@@ -3,7 +3,7 @@
     <span class="plan__muted">Modèles</span>
     @for (m of models; track m.label) {
       <button type="button" class="btn btn--secondary" [disabled]="!canCreate()" (click)="applyModel(m)">
-        <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>{{ m.label }}
+        <mc-icon name="content_copy" aria-hidden="true"></mc-icon>{{ m.label }}
       </button>
     }
   </div>
@@ -82,7 +82,7 @@
     </div>
     <div class="plan__add">
       <button type="button" class="btn btn--primary btn--lg" [disabled]="!canAdd() || store.busy()" (click)="add()">
-        <span class="material-symbols-outlined" aria-hidden="true">add</span>Ajouter au plan
+        <mc-icon name="add" aria-hidden="true"></mc-icon>Ajouter au plan
       </button>
     </div>
   </section>
@@ -126,7 +126,7 @@
             </div>
           }
           @for (h of i.history; track $index) {
-            <span class="preview__history"><span class="material-symbols-outlined" aria-hidden="true">history</span>{{ h }}</span>
+            <span class="preview__history"><mc-icon name="history" aria-hidden="true"></mc-icon>{{ h }}</span>
           }
         </div>
         <div class="preview__track" [style.--step.%]="gridStep()">

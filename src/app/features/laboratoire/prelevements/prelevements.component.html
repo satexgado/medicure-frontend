@@ -25,7 +25,7 @@
         </div>
         <div class="lab-actions">
           <button type="button" class="btn btn--ghost" (click)="printLabels(c); $event.stopPropagation()">
-            <span class="material-symbols-outlined" aria-hidden="true">print</span>Étiquettes
+            <mc-icon name="print" aria-hidden="true"></mc-icon>Étiquettes
           </button>
           @if (canModify()) {
             @if (c.stage === 0) {

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 export interface StaffNotificationItem {
   id: number;
@@ -20,11 +21,12 @@ interface NotificationList {
 
 /** Cloche du personnel : notifications de l'application (jamais de donnée médicale). Rafraîchie toutes les minutes. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-notification-bell',
   template: `
     <div class="bell">
       <button type="button" class="bell__btn" [attr.aria-expanded]="open()" aria-label="Notifications" (click)="toggle()">
-        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        <mc-icon name="notifications" aria-hidden="true"></mc-icon>
         @if (unread() > 0) { <span class="bell__count" aria-live="polite">{{ unread() }}</span> }
       </button>
       @if (open()) {
@@ -43,17 +45,20 @@ interface NotificationList {
   `,
   styles: `
     .bell { position: relative; }
-    .bell__btn { position: relative; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; color: var(--color-text-primary); display: inline-flex; align-items: center; justify-content: center; }
-    .bell__btn:hover { background: var(--color-surface-2); }
-    .bell__btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-    .bell__count { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-danger); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-    .bell__panel { position: absolute; right: 0; top: 50px; width: 360px; max-width: 92vw; max-height: 70vh; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 8px 24px rgba(10, 30, 25, 0.16); z-index: 20; }
-    .bell__head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--color-divider); }
-    .bell__all { border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }
-    .bell__item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--color-divider); background: var(--color-surface); font: inherit; text-align: left; color: var(--color-text-primary); cursor: pointer; }
+    .bell { position: relative; }
+    .bell__btn { position: relative; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; color: var(--color-text-secondary); font-size: var(--text-lg); display: inline-flex; align-items: center; justify-content: center; }
+    .bell__btn:hover { background: var(--color-sunken); color: var(--color-text-primary); }
+    .bell__btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    .bell__count { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full); background: var(--color-danger); color: var(--color-on-danger); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-weight-bold); line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+    .bell__panel { position: absolute; right: 0; top: calc(100% + var(--space-2)); width: 360px; max-width: 92vw; max-height: 70vh; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: var(--z-topbar-menu); }
+    .bell__head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
+    .bell__all { border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: var(--text-xs); font-weight: var(--font-weight-semibold); cursor: pointer; }
+    .bell__all:hover { text-decoration: underline; }
+    .bell__item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-3) var(--space-4); border: 0; border-bottom: 1px solid var(--color-border); background: var(--color-surface); font: inherit; font-size: var(--text-sm); text-align: left; color: var(--color-text-primary); cursor: pointer; }
+    .bell__item:hover { background: var(--color-surface-2); }
     .bell__item--new { background: var(--color-accent-tint); }
-    .bell__item small { color: var(--color-text-secondary); }
-    .bell__empty { margin: 0; padding: 18px 16px; color: var(--color-text-secondary); }
+    .bell__item small { color: var(--color-text-tertiary); font-size: var(--text-xs); }
+    .bell__empty { margin: 0; padding: var(--space-4); color: var(--color-text-tertiary); font-size: var(--text-sm); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

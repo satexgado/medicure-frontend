@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Section {
   path: string;
@@ -21,14 +22,14 @@ const SECTIONS: Section[] = [
 /** Coque de l'écran Référentiels : menu des sections à gauche, page de la section à droite. */
 @Component({
   selector: 'app-referentiels',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [IconComponent, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <div class="page page--wide">
       <div class="page__head"><div><span class="page__eyebrow">Administration</span><h1 class="page__title">Référentiels</h1></div></div>
       <div class="ref-layout">
         <nav class="ref-nav" aria-label="Sections des référentiels">
           @for (s of sections; track s.path) {
-            <a class="ref-nav__link" [routerLink]="s.path" routerLinkActive="ref-nav__link--on"><span class="material-symbols-outlined" aria-hidden="true">{{ s.icon }}</span>{{ s.label }}</a>
+            <a class="ref-nav__link" [routerLink]="s.path" routerLinkActive="ref-nav__link--on"><mc-icon [name]="s.icon" aria-hidden="true"></mc-icon>{{ s.label }}</a>
           }
         </nav>
         <div class="ref-body"><router-outlet /></div>

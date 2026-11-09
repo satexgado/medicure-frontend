@@ -3,10 +3,10 @@ export type IncidentStatus = 'Déclaré' | 'En analyse' | 'Action en cours' | 'C
 
 /** Couleurs de gravité (fond, texte) : une seule définition pour le suivi, l'analyse et les indicateurs. */
 export const GRAVITY_TONE: Record<Gravity, { bg: string; fg: string }> = {
-  Mineure: { bg: '#E7EBEF', fg: '#46566A' },
-  Modérée: { bg: '#FCEFD8', fg: '#8A5200' },
-  Grave: { bg: '#F9E1D2', fg: '#C2560F' },
-  Critique: { bg: '#C0262D', fg: '#FFFFFF' },
+  Mineure: { bg: 'var(--color-offline-tint)', fg: 'var(--color-offline)' },
+  Modérée: { bg: 'var(--color-warning-tint)', fg: 'var(--color-warning-text)' },
+  Grave: { bg: 'var(--color-severe-tint)', fg: 'var(--color-severe-text)' },
+  Critique: { bg: 'var(--color-danger)', fg: 'var(--color-on-danger)' },
 };
 
 export const STATUS_ICON: Record<IncidentStatus, string> = { Déclaré: 'flag', 'En analyse': 'troubleshoot', 'Action en cours': 'construction', Clôturé: 'task_alt' };

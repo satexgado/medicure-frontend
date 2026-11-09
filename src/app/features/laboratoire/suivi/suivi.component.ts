@@ -7,11 +7,13 @@ import { dayLong, localToday } from '../../../core/utils/time.util';
 import { BOARD_ACTIONS, LabBoard, LabCard } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText, screenFor } from '../data/lab.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const REFRESH_MS = 60_000;
 
 /** Tableau de suivi des demandes : 7 colonnes (une par statut), urgentes en tête, accès direct à l'étape suivante. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-suivi',
   templateUrl: './suivi.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

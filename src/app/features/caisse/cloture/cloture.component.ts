@@ -7,9 +7,11 @@ import { dayLong, localToday } from '../../../core/utils/time.util';
 import { Closing } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa, signed, toAmount } from '../data/cash.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Clôture de caisse : totaux par mode, fond de caisse, espèces comptées, écart justifié ; la clôture verrouille la journée. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-cash-cloture',
   templateUrl: './cloture.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

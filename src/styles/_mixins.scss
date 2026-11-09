@@ -1,0 +1,52 @@
+// Mixins partagés. Chaque module a sa famille de « lignes en grille » (aucun <table> dans l'application) :
+// ces mixins donnent à toutes la même enveloppe, le même entête et les mêmes lignes ; chaque famille garde son `grid-template-columns`.
+
+// Enveloppe : rayon 14, bordure fine, ombre douce.
+@mixin dg-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+// Entête de colonnes : fond « surface-2 », 13 px / 600, gris tertiaire, PAS de capitales.
+@mixin dg-head {
+  padding: var(--space-2-5) var(--space-4);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Ligne de données : filet entre deux lignes, pas de zèbre.
+@mixin dg-row {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+// Ligne cliquable : survol surface-2 (la même teinte au focus clavier).
+@mixin dg-hover {
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-surface-2);
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-focus-inset);
+  }
+}
+
+// Ligne d'anomalie : liseré gauche ambre de 3 px.
+@mixin dg-flag($color: var(--color-warning)) {
+  box-shadow: inset 3px 0 0 $color;
+}

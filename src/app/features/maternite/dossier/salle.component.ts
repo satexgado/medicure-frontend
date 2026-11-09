@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, sig
 import { Router } from '@angular/router';
 import { MaternityService } from '../data/maternity.service';
 import { DossierState } from './dossier-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface ExamForm {
   dilation: string;
@@ -18,6 +19,7 @@ const Y = (cm: number): number => 310 - cm * 30;
 
 /** Salle de naissance : partogramme (lignes d'alerte et d'action calculées par le serveur, l'interface ne fait que dessiner), examens horodatés, nouvel examen, passage à l'accouchement. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-mat-salle',
   template: `
     @if (file(); as f) {
@@ -39,18 +41,18 @@ const Y = (cm: number): number => 310 - cm * 30;
               <span class="ac-legend"><span><i class="ac-dot ac-dot--out"></i>Alerte</span><span><i class="mat-dot mat-dot--danger"></i>Action</span></span></div>
             @if (l.chart; as c) {
               <svg class="mat-chart" viewBox="0 0 640 320" preserveAspectRatio="none" role="img" [attr.aria-label]="chartLabel()">
-                @for (g of gridY; track g) { <line x1="40" x2="640" [attr.y1]="y(g)" [attr.y2]="y(g)" stroke="#EEF0EE" stroke-width="1" /><text x="30" [attr.y]="y(g) + 4" text-anchor="end" class="mat-chart__label">{{ g }}</text> }
-                @for (h of gridX(c.hours_shown); track h) { <line [attr.x1]="x(h)" [attr.x2]="x(h)" y1="10" y2="310" stroke="#F3F5F3" stroke-width="1" />
+                @for (g of gridY; track g) { <line x1="40" x2="640" [attr.y1]="y(g)" [attr.y2]="y(g)" stroke="var(--color-border)" stroke-width="1" /><text x="30" [attr.y]="y(g) + 4" text-anchor="end" class="mat-chart__label">{{ g }}</text> }
+                @for (h of gridX(c.hours_shown); track h) { <line [attr.x1]="x(h)" [attr.x2]="x(h)" y1="10" y2="310" stroke="var(--color-border)" stroke-width="1" />
                   @if (h % 2 === 0) { <text [attr.x]="x(h)" y="318" text-anchor="middle" class="mat-chart__label">{{ clock(c.start, h) }}</text> } }
-                <line [attr.x1]="x(c.alert[0][0])" [attr.y1]="y(c.alert[0][1])" [attr.x2]="x(c.alert[1][0])" [attr.y2]="y(c.alert[1][1])" stroke="#C8862A" stroke-width="2.5" stroke-dasharray="7 5" />
-                <line [attr.x1]="x(c.action[0][0])" [attr.y1]="y(c.action[0][1])" [attr.x2]="x(c.action[1][0])" [attr.y2]="y(c.action[1][1])" stroke="#C0262D" stroke-width="2.5" />
-                <polyline [attr.points]="polyline()" fill="none" stroke="#0F6B5C" stroke-width="3" />
-                @for (p of c.points; track p.time) { <circle [attr.cx]="x(p.h)" [attr.cy]="y(p.dilation)" r="6" [attr.fill]="p.past_action ? '#C0262D' : p.behind_alert ? '#C8862A' : '#0F6B5C'" stroke="#fff" stroke-width="2" /> }
+                <line [attr.x1]="x(c.alert[0][0])" [attr.y1]="y(c.alert[0][1])" [attr.x2]="x(c.alert[1][0])" [attr.y2]="y(c.alert[1][1])" stroke="var(--color-warning)" stroke-width="2.5" stroke-dasharray="7 5" />
+                <line [attr.x1]="x(c.action[0][0])" [attr.y1]="y(c.action[0][1])" [attr.x2]="x(c.action[1][0])" [attr.y2]="y(c.action[1][1])" stroke="var(--color-danger)" stroke-width="2.5" />
+                <polyline [attr.points]="polyline()" fill="none" stroke="var(--color-accent)" stroke-width="3" />
+                @for (p of c.points; track p.time) { <circle [attr.cx]="x(p.h)" [attr.cy]="y(p.dilation)" r="6" [attr.fill]="p.past_action ? 'var(--color-danger)' : p.behind_alert ? 'var(--color-warning)' : 'var(--color-accent)'" stroke="var(--color-surface)" stroke-width="2" /> }
               </svg>
             } @else {
               <p class="bl-empty adm-muted">{{ l.phase === 'attente' ? 'Aucun examen : le partogramme apparaît dès le premier.' : 'Phase de latence : les lignes d’alerte et d’action commencent à 4 cm.' }}</p>
             }
-            @if (l.alert) { <div class="bl-note" [class.bl-note--warn]="!l.action_crossed" [class.mat-note--danger]="l.action_crossed" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span>{{ l.alert }}</div> }
+            @if (l.alert) { <div class="bl-note" [class.bl-note--warn]="!l.action_crossed" [class.mat-note--danger]="l.action_crossed" role="alert"><mc-icon name="warning" aria-hidden="true"></mc-icon>{{ l.alert }}</div> }
           </section>
 
           <section class="panel panel--flush" role="table" aria-label="Examens">

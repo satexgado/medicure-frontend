@@ -8,10 +8,28 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="theme-color" content="#0F6B5C">
+  <meta name="color-scheme" content="light dark">
+  <!-- Icônes Font Awesome auto-hébergées (solide + régulier) : aucune ressource externe, l'application reste utilisable hors ligne. -->
+  <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/regular.min.css">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <!-- Une application installable par espace : personnel, portail patient, soignant à domicile (chacun a sa portée et son démarrage). -->
   <link rel="manifest" id="app-manifest" href="manifest.webmanifest">
+  <script>
+    // Thème choisi (clair par défaut) posé avant le premier affichage : pas de flash. Même clé que ThemeService.
+    (function () {
+      try {
+        var t = localStorage.getItem('medicure.theme.v1');
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#101C29');
+        }
+      } catch (e) { /* stockage indisponible : thème clair */ }
+    })();
+  </script>
   <script>
     (function () {
       var p = location.pathname;

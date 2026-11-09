@@ -4,6 +4,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { LabGroup } from '../../data/medical.model';
 import { MedicalService } from '../../data/medical.service';
 import { ConsultationStore } from '../consultation.store';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 /** « 7 500 FCFA » : séparateur de milliers à l'espace, comme dans toutes les maquettes. */
 export function fcfa(n: number): string {
@@ -12,6 +13,7 @@ export function fcfa(n: number): string {
 
 /** Onglet « Analyses » : sélection par famille, total, urgence ; la demande est visible du laboratoire dès sa création. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-tab',
   templateUrl: './lab-tab.component.html',
   styleUrl: './lab-tab.component.scss',

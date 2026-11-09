@@ -5,12 +5,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { Planning, ShiftCode } from '../data/hr.model';
 import { HrService, currentMonth, shiftMonth } from '../data/hr.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Ordre du clic : vide → C → G → V → A → vide. */
 const CYCLE: ShiftCode[] = ['', 'C', 'G', 'V', 'A'];
 
 /** Planning mensuel. Les conflits (gardes de suite, garde puis consultation, habilitation expirée, jour sans garde) sont calculés par le serveur, qui refuse aussi la publication tant qu'il en reste. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-hr-plannings',
   template: `
     <div class="page page--wide">
@@ -18,9 +20,9 @@ const CYCLE: ShiftCode[] = ['', 'C', 'G', 'V', 'A'];
         <div>
           <span class="page__eyebrow">Cliquez une case pour changer : vide → C → G → V → A</span>
           <h1 class="page__title hr-month">
-            <button type="button" class="icon-btn" aria-label="Mois précédent" (click)="go(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="icon-btn" aria-label="Mois précédent" (click)="go(-1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
             {{ plan()?.label ?? '…' }}
-            <button type="button" class="icon-btn" aria-label="Mois suivant" (click)="go(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="icon-btn" aria-label="Mois suivant" (click)="go(1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
           </h1>
         </div>
         <div class="hr-pub">
@@ -39,7 +41,7 @@ const CYCLE: ShiftCode[] = ['', 'C', 'G', 'V', 'A'];
         </div>
         @if (p.conflicts.length) {
           <section class="hr-conflicts" role="alert">
-            <strong><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ p.conflicts.length }} conflit(s) à résoudre avant de publier</strong>
+            <strong><mc-icon name="error" aria-hidden="true"></mc-icon>{{ p.conflicts.length }} conflit(s) à résoudre avant de publier</strong>
             @for (c of p.conflicts; track c) { <span>{{ c }}</span> }
           </section>
         }

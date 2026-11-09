@@ -104,7 +104,7 @@
       }
       @case ('zones') {
         <div class="notice notice--plain adm-narrow">
-          <span class="material-symbols-outlined" aria-hidden="true">map</span>
+          <mc-icon name="map" aria-hidden="true"></mc-icon>
           <span>Les zones, forfaits et délais se gèrent dans l'espace de coordination domicile. Les forfaits de déplacement se règlent dans « Tarifs ».</span>
         </div>
       }
@@ -116,7 +116,7 @@
               <textarea #area class="adm-input adm-input--area" rows="2" maxlength="300" [attr.aria-label]="'Modèle ' + t.name" [value]="t.body" [disabled]="!canEdit()" (change)="setTemplate(t.key, area.value, area)"></textarea>
             </div>
           }
-          <div class="notice"><span class="material-symbols-outlined" aria-hidden="true">info</span><span>Variables disponibles : {{ d.variables.join(', ') }}. Aucun détail médical n'est autorisé dans les modèles : toute autre variable est refusée.</span></div>
+          <div class="notice"><mc-icon name="info" aria-hidden="true"></mc-icon><span>Variables disponibles : {{ d.variables.join(', ') }}. Aucun détail médical n'est autorisé dans les modèles : toute autre variable est refusée.</span></div>
         </div>
       }
     }

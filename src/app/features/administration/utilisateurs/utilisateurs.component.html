@@ -6,7 +6,7 @@
     </div>
     @if (canCreate()) {
       <button type="button" class="btn btn--primary btn--lg" (click)="openCreate()">
-        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Créer un compte
+        <mc-icon name="person_add" aria-hidden="true"></mc-icon>Créer un compte
       </button>
     }
   </div>
@@ -25,7 +25,7 @@
         <span>{{ u.service }}</span>
         <div class="adm-tags">@for (r of u.roles; track r.id) { <span class="adm-tag">{{ r.name }}</span> }</div>
         <span class="adm-mfa" [class.adm-mfa--on]="u.mfa" [class.adm-mfa--warn]="!u.mfa && sensitive(u)">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ u.mfa ? 'verified_user' : 'remove_moderator' }}</span>{{ u.mfa ? 'Activée' : 'Non' }}
+          <mc-icon [name]="u.mfa ? 'verified_user' : 'remove_moderator'" aria-hidden="true"></mc-icon>{{ u.mfa ? 'Activée' : 'Non' }}
         </span>
         <span><span class="status" [class]="u.active ? 'status status--success' : 'status status--neutral'">{{ u.active ? 'Actif' : 'Désactivé' }}</span></span>
         <div class="adm-users__act">
@@ -48,7 +48,7 @@
   <aside class="adm-drawer" role="dialog" aria-label="{{ d.editing ? 'Modifier le compte' : 'Créer un compte' }}">
     <div class="adm-drawer__head">
       <strong>{{ d.editing ? 'Modifier le compte' : 'Créer un compte' }}</strong>
-      <button type="button" class="btn btn--ghost" (click)="drawer.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+      <button type="button" class="btn btn--ghost" (click)="drawer.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button>
     </div>
     <div class="adm-drawer__body">
       <label class="adm-field"><span>Nom et prénom</span><input class="adm-input" placeholder="Ex. Awa Sangaré" [value]="form().name" (input)="field('name', $any($event.target).value)" /></label>
@@ -69,7 +69,7 @@
       </div>
 
       <button type="button" class="adm-mfa-toggle" [class.adm-mfa-toggle--on]="form().mfa || mfaForced()" [attr.aria-pressed]="form().mfa || mfaForced()" [disabled]="mfaForced()" (click)="toggleMfa()">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ form().mfa || mfaForced() ? 'toggle_on' : 'toggle_off' }}</span>
+        <mc-icon [name]="form().mfa || mfaForced() ? 'toggle_on' : 'toggle_off'" aria-hidden="true"></mc-icon>
         <span><strong>Double authentification</strong><small>{{ mfaForced() ? 'Obligatoire pour ce profil sensible' : 'Obligatoire pour les profils sensibles (médecin, biologiste, caisse, administration)' }}</small></span>
       </button>
       @if (!d.editing) { <span>Un mot de passe provisoire est généré ; il devra être changé à la première connexion.</span> }

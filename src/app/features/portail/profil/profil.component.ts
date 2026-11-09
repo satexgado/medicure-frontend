@@ -5,11 +5,12 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { PortalProfile, Relative } from '../data/portal.model';
 import { parseFrenchDate } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Profil et proches : coordonnées en lecture, ajout d'un enfant (lien confirmé au guichet), déconnexion. */
 @Component({
   selector: 'app-portail-profil',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (profile(); as p) {
@@ -22,7 +23,7 @@ import { PortalService } from '../data/portal.service';
           <div><span>Identité</span><strong>{{ p.identity_verified ? 'Vérifiée' : 'À vérifier au guichet' }}</strong></div>
         </section>
 
-        <a class="pt-btn pt-btn--secondary" routerLink="/portail/appareils"><span class="material-symbols-outlined" aria-hidden="true">devices</span>Mes appareils enregistrés</a>
+        <a class="pt-btn pt-btn--secondary" routerLink="/portail/appareils"><mc-icon name="devices" aria-hidden="true"></mc-icon>Mes appareils enregistrés</a>
 
         <h2 class="pt-title">Mes proches</h2>
         @for (r of p.relatives; track r.id) {
@@ -45,9 +46,9 @@ import { PortalService } from '../data/portal.service';
             </div>
           </form>
         } @else {
-          <button type="button" class="pt-btn pt-btn--dashed" (click)="adding.set(true)"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Ajouter un enfant</button>
+          <button type="button" class="pt-btn pt-btn--dashed" (click)="adding.set(true)"><mc-icon name="person_add" aria-hidden="true"></mc-icon>Ajouter un enfant</button>
         }
-        <button type="button" class="pt-btn pt-btn--ghost" (click)="portal.logout()"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Se déconnecter</button>
+        <button type="button" class="pt-btn pt-btn--ghost" (click)="portal.logout()"><mc-icon name="logout" aria-hidden="true"></mc-icon>Se déconnecter</button>
       </div>
     }
   `,

@@ -40,7 +40,7 @@
     </section>
 
     @for (l of log(); track l) {
-      <div class="notice"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span>{{ l }}</span></div>
+      <div class="notice"><mc-icon name="notifications" aria-hidden="true"></mc-icon><span>{{ l }}</span></div>
     }
   } @else if (rows() !== null) {
     <div class="empty"><strong>Aucun résultat publié à corriger</strong></div>

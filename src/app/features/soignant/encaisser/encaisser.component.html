@@ -12,13 +12,13 @@
         }
         <div class="sg-sum__total"><span>{{ estimated() ? 'Total estimé' : 'À payer' }}</span><span>{{ fcfa(due()) }}</span></div>
         @if (waitingQuote()) {
-          <span class="sg-warn"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Patient couvert ({{ v.coverage_label }}) : la part à payer est calculée par la caisse. Encaissez après l'envoi de la fiche, au retour du réseau.</span>
+          <span class="sg-warn"><mc-icon name="shield" aria-hidden="true"></mc-icon>Patient couvert ({{ v.coverage_label }}) : la part à payer est calculée par la caisse. Encaissez après l'envoi de la fiche, au retour du réseau.</span>
         } @else if (estimated()) { <span class="sg-muted">La part du patient est calculée par la caisse à l'envoi de la fiche.</span> }
       </div>
 
       @if (v.payment; as p) {
         <div class="sg-card" [class.sg-card--ok]="p.status === 'Validée'" [class.sg-card--wait]="p.status !== 'Validée'" role="status">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ p.status === 'Validée' ? 'receipt_long' : 'hourglass_top' }}</span>
+          <mc-icon [name]="p.status === 'Validée' ? 'receipt_long' : 'hourglass_top'" aria-hidden="true"></mc-icon>
           <strong>{{ v.unsynced ? 'Paiement noté sur le téléphone' : p.status === 'Validée' ? 'Paiement enregistré' : 'En attente de confirmation sur le téléphone du patient' }}</strong>
           <span>{{ p.mode }} · {{ fcfa(p.amount) }}{{ v.unsynced ? ' · part dès le retour du réseau' : '' }}</span>
         </div>

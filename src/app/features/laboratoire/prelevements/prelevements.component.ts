@@ -5,9 +5,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LabCard, LabLabel } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Prélèvements : demandes à prélever puis à réceptionner, aperçu des étiquettes de tube. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-prelevements',
   templateUrl: './prelevements.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

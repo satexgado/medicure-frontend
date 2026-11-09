@@ -8,13 +8,13 @@
   <div class="shell__body" [attr.inert]="sidebar.overlay() ? '' : null">
     @if (!conn.online()) {
       <div class="net-banner" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <mc-icon name="cloud_off" aria-hidden="true"></mc-icon>
         Hors ligne : vos saisies sont enregistrées sur cette tablette
         <span class="net-banner__count">{{ pending() }} élément{{ pending() > 1 ? 's' : '' }} en attente</span>
       </div>
     } @else if (syncing()) {
       <div class="net-banner net-banner--sync" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+        <mc-icon name="sync" aria-hidden="true"></mc-icon>
         Synchronisation… {{ pending() }} élément{{ pending() > 1 ? 's' : '' }} à envoyer
       </div>
     }
@@ -22,26 +22,57 @@
       @if (sidebar.mode() === 'drawer') {
         <button type="button" class="shell__icon-btn" (click)="sidebar.openDrawer()" aria-label="Ouvrir le menu"
                 [attr.aria-expanded]="sidebar.drawerOpen()">
-          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          <mc-icon name="menu" aria-hidden="true"></mc-icon>
         </button>
       }
       @if (canSearchPatients()) {
         <a class="shell__search" routerLink="/patients" aria-label="Rechercher un patient">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <mc-icon name="search" aria-hidden="true"></mc-icon>
           <span class="shell__search-text">Rechercher un patient : nom, téléphone, identifiant</span>
         </a>
       }
       <span class="shell__spacer"></span>
       <button type="button" class="shell__jump" (click)="jumpOpen.set(true)" aria-label="Aller à un écran (Ctrl K)" title="Aller à un écran (Ctrl K)">
-        <span class="material-symbols-outlined" aria-hidden="true">explore</span>
+        <mc-icon name="explore" aria-hidden="true"></mc-icon>
         <span class="shell__jump-text">Aller à…</span>
         <kbd class="shell__kbd" aria-hidden="true">Ctrl K</kbd>
       </button>
-      <app-notification-bell />
       <button type="button" class="net-pill" [class]="'net-pill ' + net().cls" role="status" [attr.aria-label]="'Réseau : ' + net().label" [disabled]="!conn.canSimulate"
               [attr.title]="conn.canSimulate ? 'Développement : toucher pour simuler le réseau' : null" (click)="conn.toggleSimulation()">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ net().icon }}</span><span class="shell__net-label">{{ net().label }}</span>
+        <mc-icon [name]="net().icon" aria-hidden="true"></mc-icon><span class="shell__net-label">{{ net().label }}</span>
       </button>
+      <a class="shell__icon-btn shell__help" routerLink="/aide" title="Centre d’aide" aria-label="Centre d’aide">
+        <mc-icon name="help" aria-hidden="true"></mc-icon>
+      </a>
+      <button type="button" class="shell__icon-btn" (click)="theme.toggle()" [attr.title]="theme.effective() === 'dark' ? 'Mode clair' : 'Mode sombre'"
+              [attr.aria-label]="theme.effective() === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'">
+        <mc-icon [name]="theme.effective() === 'dark' ? 'light_mode' : 'bedtime'" aria-hidden="true"></mc-icon>
+      </button>
+      <app-notification-bell />
+      <div class="shell__user">
+        <button type="button" class="shell__avatar" (click)="userOpen.set(!userOpen())" [attr.aria-expanded]="userOpen()"
+                aria-haspopup="menu" [attr.aria-label]="'Menu du compte — ' + (auth.user()?.name ?? '')">{{ initials() }}</button>
+        @if (userOpen()) {
+          <div class="shell__menu" role="menu" aria-label="Compte">
+            <div class="shell__menu-head">
+              <strong>{{ auth.user()?.name }}</strong>
+              <small>{{ roles() }}</small>
+            </div>
+            <a class="shell__menu-item" role="menuitem" routerLink="/compte" (click)="userOpen.set(false)">
+              <mc-icon name="manage_accounts" aria-hidden="true"></mc-icon>Mon compte
+            </a>
+            <a class="shell__menu-item" role="menuitem" routerLink="/aide" (click)="userOpen.set(false)">
+              <mc-icon name="help" aria-hidden="true"></mc-icon>Aide
+            </a>
+            <button type="button" class="shell__menu-item" role="menuitem" (click)="theme.toggle(); userOpen.set(false)">
+              <mc-icon [name]="theme.effective() === 'dark' ? 'light_mode' : 'bedtime'" aria-hidden="true"></mc-icon>{{ theme.effective() === 'dark' ? 'Mode clair' : 'Mode sombre' }}
+            </button>
+            <button type="button" class="shell__menu-item shell__menu-item--danger" role="menuitem" (click)="logout()">
+              <mc-icon name="logout" aria-hidden="true"></mc-icon>Quitter
+            </button>
+          </div>
+        }
+      </div>
     </header>
 
     <main class="shell__main" id="contenu" tabindex="-1">

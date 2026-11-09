@@ -4,6 +4,7 @@ import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-
 import { SURGERY_TONE, SurgeryStatus } from '../data/bloc.model';
 import { BlocService } from '../data/bloc.service';
 import { SurgeryState } from './surgery-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Écran à ouvrir selon l'avancement (maquette) : programmée → préparation, préparée → check-list, terminée → compte rendu, sinon anesthésie. */
 function entryTab(status: SurgeryStatus): string {
@@ -13,11 +14,11 @@ function entryTab(status: SurgeryStatus): string {
 /** Enveloppe d'une intervention : identité du patient, allergie en évidence, équipe, salle et horaire, onglets des quatre temps, annulation avant le début. */
 @Component({
   selector: 'app-bloc-intervention',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ConfirmModalComponent],
+  imports: [IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ConfirmModalComponent],
   providers: [SurgeryState],
   template: `
     <div class="page page--wide">
-      <a class="bl-back" routerLink="/bloc/planning"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Planning</a>
+      <a class="bl-back" routerLink="/bloc/planning"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Planning</a>
       @if (s(); as op) {
         <header class="bl-head">
           <div class="bl-head__id">
@@ -29,14 +30,14 @@ function entryTab(status: SurgeryStatus): string {
             <small class="adm-muted">{{ op.surgeon }}{{ op.anesthetist ? ' · ' + op.anesthetist + ' (anesth.)' : '' }} · Anesthésie : {{ op.anesthesia_type.toLowerCase() }}{{ op.equipment ? ' · ' + op.equipment : '' }}</small>
           </div>
           <span class="bl-allergy" [class.bl-allergy--on]="op.allergies.length" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">allergy</span>{{ op.allergies.length ? 'Allergie : ' + op.allergies.join(', ') : 'Aucune allergie connue' }}
+            <mc-icon name="allergy" aria-hidden="true"></mc-icon>{{ op.allergies.length ? 'Allergie : ' + op.allergies.join(', ') : 'Aucune allergie connue' }}
           </span>
           <span class="bl-status" [style.background]="tone(op.status).bg" [style.color]="tone(op.status).fg">{{ op.status }}</span>
           @if (canCancel()) { <button type="button" class="btn btn--ghost" (click)="cancelling.set(true)">Annuler l'intervention</button> }
         </header>
-        @if (op.status === 'Annulée') { <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">event_busy</span>Intervention annulée : {{ op.cancel_reason }}</div> }
+        @if (op.status === 'Annulée') { <div class="bl-note bl-note--warn" role="status"><mc-icon name="event_busy" aria-hidden="true"></mc-icon>Intervention annulée : {{ op.cancel_reason }}</div> }
         <nav class="bl-tabs" aria-label="Temps de l'intervention">
-          @for (t of tabs; track t.path) { <a [routerLink]="t.path" routerLinkActive="bl-tab--on" class="bl-tab"><span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span>{{ t.label }}</a> }
+          @for (t of tabs; track t.path) { <a [routerLink]="t.path" routerLinkActive="bl-tab--on" class="bl-tab"><mc-icon [name]="t.icon" aria-hidden="true"></mc-icon>{{ t.label }}</a> }
         </nav>
         <router-outlet />
       }

@@ -15,6 +15,7 @@ import { PatientsService } from '../../features/patients/data/patients.service';
 import { PharmacyService } from '../../features/pharmacie/data/pharmacy.service';
 import { AgendaService } from '../../features/secretariat/data/agenda.service';
 import { SidebarState } from './sidebar-state.service';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
@@ -24,7 +25,7 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [IconComponent, RouterLink, NgTemplateOutlet],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

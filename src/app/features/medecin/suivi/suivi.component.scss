@@ -13,9 +13,9 @@
 
   &--head {
     padding: 10px 20px;
-    background: var(--color-bg);
+    background: var(--color-surface-2);
     border-bottom-color: var(--color-border);
-    color: var(--color-text-secondary);
+    color: var(--color-text-tertiary);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
   }
@@ -30,7 +30,7 @@
 
     span {
       color: var(--color-text-secondary);
-      font-size: 15px;
+      font-size: var(--text-base);
     }
   }
 
@@ -39,7 +39,7 @@
     font-size: var(--text-base) !important;
   }
 
-  .status .material-symbols-outlined {
+  .status mc-icon {
     font-size: 16px;
   }
 }

@@ -5,6 +5,7 @@ import { fcfa } from '../../caisse/data/cash.util';
 import { HomeStaff, TourSlot, VisitRow } from '../data/home.model';
 import { HomeCareService } from '../data/home.service';
 import { HomeCareStore } from '../data/home.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface TourLine {
   id: number;
@@ -17,6 +18,7 @@ interface TourLine {
 
 /** Tiroir d'affectation : soignant disponible, ordre de passage de sa tournée, créneau annoncé au patient (calculé par le serveur). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-assign-drawer',
   templateUrl: './assign-drawer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

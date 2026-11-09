@@ -7,9 +7,11 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { UnpaidRow } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa } from '../data/cash.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Impayés des jours précédents : reste dû, dernière relance, relance tracée (portail ou téléphone). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-cash-impayes',
   templateUrl: './impayes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

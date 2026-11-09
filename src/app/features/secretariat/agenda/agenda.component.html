@@ -11,7 +11,7 @@
       </div>
       @if (auth.hasPermission(Permission.AgendaCreer)) {
         <button class="btn btn--primary btn--lg" type="button" (click)="newAppointment()">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>Nouveau RDV
+          <mc-icon name="add" aria-hidden="true"></mc-icon>Nouveau RDV
         </button>
       }
     </div>
@@ -35,7 +35,7 @@
       <span><i class="lg lg--free"></i>Libre</span>
       <span><i class="lg lg--busy"></i>Occupé</span>
       <span><i class="lg lg--blocked"></i>Bloqué</span>
-      <span><span class="material-symbols-outlined" aria-hidden="true">drag_pan</span>Glisser un RDV pour le déplacer</span>
+      <span><mc-icon name="drag_pan" aria-hidden="true"></mc-icon>Glisser un RDV pour le déplacer</span>
     </div>
   </div>
 
@@ -65,7 +65,7 @@
             }
             @for (b of col.blocks; track $index) {
               <div class="grid__block" [style.top.px]="b.top" [style.height.px]="b.height">
-                <span class="material-symbols-outlined" aria-hidden="true">block</span>{{ b.label }}
+                <mc-icon name="block" aria-hidden="true"></mc-icon>{{ b.label }}
               </div>
             }
             @if (col.nowTop !== null) {

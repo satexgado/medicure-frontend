@@ -6,11 +6,13 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa, toAmount } from '../../caisse/data/cash.util';
 import { PrescriptionDetail, PrescriptionHead, PrescriptionLineView } from '../data/pharmacy.model';
 import { PharmacyService } from '../data/pharmacy.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const STATUS_TONE: Record<string, string> = { 'En attente': '', Partielle: 'warning', Délivrée: 'success' };
 
 /** Dispensation : ordonnances validées, lot proposé en FEFO (premier périmé, premier sorti), quantité bornée par la prescription, envoi à la caisse. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-ph-dispensation',
   templateUrl: './dispensation.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

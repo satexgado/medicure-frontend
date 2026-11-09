@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { fcfa } from '../../caisse/data/cash.util';
 import { VisitRow } from '../data/home.model';
 import { HomeCareStore } from '../data/home.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Pin {
   id: number;
@@ -21,6 +22,7 @@ const GOLDEN_ANGLE = (137.5 * Math.PI) / 180;
  * enregistrée (un fond de carte réel et le géocodage des adresses restent à décider).
  */
 @Component({
+  imports: [IconComponent],
   selector: 'app-home-map',
   templateUrl: './carte.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

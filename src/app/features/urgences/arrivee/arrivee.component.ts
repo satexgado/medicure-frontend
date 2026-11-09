@@ -4,9 +4,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { ErOptions, Registration } from '../data/er.model';
 import { ErService } from '../data/er.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Enregistrement rapide : aucun champ obligatoire, gros boutons ; l'identité se complète plus tard. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-er-arrival',
   templateUrl: './arrivee.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

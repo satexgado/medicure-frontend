@@ -15,7 +15,7 @@
     <div class="band__cell"><small>Couverture</small><strong>{{ coverage() }}</strong></div>
     @if (f.allergies.length) {
       <div class="band__allergy" role="alert">
-        <span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergies : {{ store.allergies().join(', ') }}
+        <mc-icon name="allergy" aria-hidden="true"></mc-icon>Allergies : {{ store.allergies().join(', ') }}
       </div>
     } @else {
       <div class="band__none">Aucune allergie connue</div>

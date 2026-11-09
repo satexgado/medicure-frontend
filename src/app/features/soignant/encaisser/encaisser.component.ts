@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { Router, RouterLink } from '@angular/router';
 import { toAmount, fcfa } from '../../caisse/data/cash.util';
 import { FieldStore } from '../data/field.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Encaissement sur place de la part du patient : espèces (monnaie à rendre) ou paiement mobile (confirmé ensuite par la caisse). */
 @Component({
   selector: 'app-encaisser',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './encaisser.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

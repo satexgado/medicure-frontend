@@ -8,14 +8,15 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IMAGING_TONE, ImagingOptions, ImagingRequestView } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Compte rendu et images : modèles par appareil, résultats et conclusion, brouillon, validation (figée), images de l'examen. Un compte rendu validé se lit, en PDF aussi. */
 @Component({
   selector: 'app-img-compte-rendu',
-  imports: [RouterLink, ConfirmModalComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent],
   template: `
     <div class="page page--wide">
-      <a class="bl-back" routerLink="/imagerie/demandes"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Demandes</a>
+      <a class="bl-back" routerLink="/imagerie/demandes"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>Demandes</a>
       @if (req(); as r) {
         <header class="bl-head">
           <div class="bl-head__id"><strong class="bl-head__name">{{ r.patient }}</strong><span class="adm-muted">{{ r.sub }}</span></div>
@@ -25,7 +26,7 @@ import { ImagingService } from '../data/imaging.service';
         <div class="bl-two">
           <section class="bl-stack" aria-label="Compte rendu">
             @if (r.validated; as v) {
-              <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Validé par {{ v.by }} le {{ v.at }}@if (r.corrected_at) { , corrigé le {{ r.corrected_at }} }. Une correction exige un motif et l'ancienne version est conservée.</div>
+              <div class="bl-note bl-note--ok" role="status"><mc-icon name="verified" aria-hidden="true"></mc-icon>Validé par {{ v.by }} le {{ v.at }}@if (r.corrected_at) { , corrigé le {{ r.corrected_at }} }. Une correction exige un motif et l'ancienne version est conservée.</div>
               @for (c of r.corrections; track c.at) {
                 <details class="bl-note"><summary>Version précédente · corrigée par {{ c.by }} le {{ c.at }} ({{ c.reason }})</summary><p class="bl-text">{{ c.previous_findings }}</p><p><strong>{{ c.previous_conclusion }}</strong></p></details>
               }
@@ -33,19 +34,19 @@ import { ImagingService } from '../data/imaging.service';
               <div class="bl-models"><span class="adm-muted">Modèle</span>
                 @for (m of models(); track m.name) { <button type="button" class="chip chip--sm" [class.chip--on]="model() === m.name" (click)="applyModel(m.name)">{{ m.name }}</button> }</div>
             } @else if (r.report === null) {
-              <div class="bl-note" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Le compte rendu n'est lisible qu'une fois validé.</div>
+              <div class="bl-note" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>Le compte rendu n'est lisible qu'une fois validé.</div>
             }
             @if (r.report) {
               <label class="adm-field"><span>Résultats</span><textarea class="adm-input bl-text" rows="9" [value]="findings()" [disabled]="!editable() && !correcting()" (input)="findings.set($any($event.target).value)"></textarea></label>
               <label class="adm-field"><span>Conclusion</span><textarea class="adm-input" rows="3" [value]="conclusion()" [disabled]="!editable() && !correcting()" (input)="conclusion.set($any($event.target).value)"></textarea></label>
             }
             <div class="bl-row-end">
-              @if (r.validated && canValidate() && !correcting()) { <button type="button" class="btn btn--secondary btn--lg" [disabled]="busy()" (click)="correcting.set(true)"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Corriger</button> }
+              @if (r.validated && canValidate() && !correcting()) { <button type="button" class="btn btn--secondary btn--lg" [disabled]="busy()" (click)="correcting.set(true)"><mc-icon name="edit_note" aria-hidden="true"></mc-icon>Corriger</button> }
               @if (correcting()) {
                 <button type="button" class="btn btn--ghost btn--lg" [disabled]="busy()" (click)="cancelCorrection()">Abandonner</button>
                 <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!complete()" [disabled]="!complete() || busy()" (click)="askReason.set(true)">Enregistrer la correction</button>
               }
-              @if (r.validated) { <button type="button" class="btn btn--outline btn--lg" [disabled]="busy()" (click)="pdf()"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Compte rendu en PDF</button> }
+              @if (r.validated) { <button type="button" class="btn btn--outline btn--lg" [disabled]="busy()" (click)="pdf()"><mc-icon name="picture_as_pdf" aria-hidden="true"></mc-icon>Compte rendu en PDF</button> }
               @if (editable()) {
                 <button type="button" class="btn btn--outline btn--lg" [disabled]="busy()" (click)="save()">Enregistrer le brouillon</button>
                 @if (canValidate()) { <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!complete()" [disabled]="!complete() || busy()" (click)="confirming.set(true)">Valider le compte rendu</button> }
@@ -59,14 +60,14 @@ import { ImagingService } from '../data/imaging.service';
               <div class="img-thumbs">
                 @for (i of r.images; track i.id) {
                   <figure class="img-thumb"><a [href]="url(i.id)" target="_blank" rel="noopener"><img [src]="url(i.id)" [alt]="'Image ' + i.name" loading="lazy" /></a>
-                    <figcaption>{{ i.name }}@if (editable()) { <button type="button" class="img-del" [attr.aria-label]="'Retirer ' + i.name" (click)="remove(i.id)"><span class="material-symbols-outlined" aria-hidden="true">close</span></button> }</figcaption></figure>
+                    <figcaption>{{ i.name }}@if (editable()) { <button type="button" class="img-del" [attr.aria-label]="'Retirer ' + i.name" (click)="remove(i.id)"><mc-icon name="close" aria-hidden="true"></mc-icon></button> }</figcaption></figure>
                 }
               </div>
             } @else if (r.report !== null || r.status === 'Validé') { <span class="adm-muted">Aucune image versée.</span> }
             @else { <span class="adm-muted">Les images sont visibles une fois le compte rendu validé.</span> }
             @if (editable()) {
               <input #file type="file" multiple accept="image/jpeg,image/png" class="ac-file" aria-label="Verser des images" (change)="upload($any($event.target))" />
-              <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="file.click()"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>Verser des images (JPEG, PNG)</button>
+              <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="file.click()"><mc-icon name="add_photo_alternate" aria-hidden="true"></mc-icon>Verser des images (JPEG, PNG)</button>
             }
             <div class="hp-field"><span class="adm-muted">Renseignements cliniques</span><span>{{ r.clinical ?? '—' }}</span></div>
           </section>

@@ -6,9 +6,11 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { errorText } from '../../../../core/utils/http-error.util';
 import { ReferenceListRow } from '../data/reference.model';
 import { ReferenceService } from '../data/reference.service';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 /** Listes de choix et textes d'identité : chaque liste s'édite puis s'enregistre d'un coup (tracé) ; « Rétablir » revient à la valeur de départ. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-ref-listes',
   template: `
     <div class="bl-stack">
@@ -28,7 +30,7 @@ import { ReferenceService } from '../data/reference.service';
                       <select class="adm-input ref-short" [attr.aria-label]="'Nature de ' + e[0]" [disabled]="!canEdit() || isKept(r, e[0])" (change)="setNature(r, e[0], $any($event.target).value)">
                         @for (o of natureOptions(r); track o[0]) { <option [value]="o[0]" [selected]="o[0] === e[1]">{{ o[1] }}</option> }
                       </select>
-                      @if (isKept(r, e[0])) { <span class="material-symbols-outlined" aria-label="Utilisé par l’application" title="Utilisé par l’application">lock</span> }
+                      @if (isKept(r, e[0])) { <mc-icon name="lock" aria-label="Utilisé par l’application" title="Utilisé par l’application"></mc-icon> }
                       @else if (canEdit()) { <button type="button" class="ref-x" [attr.aria-label]="'Retirer ' + e[0]" (click)="remove(r, e[0])">×</button> }
                     </div>
                   }
@@ -48,7 +50,7 @@ import { ReferenceService } from '../data/reference.service';
                   <div class="adm-tags">
                     @for (item of draft(r); track item) {
                       <span class="adm-tag">{{ item }}
-                        @if (isKept(r, item)) { <span class="material-symbols-outlined" aria-label="Utilisé par l’application" title="Utilisé par l’application">lock</span> }
+                        @if (isKept(r, item)) { <mc-icon name="lock" aria-label="Utilisé par l’application" title="Utilisé par l’application"></mc-icon> }
                         @else if (canEdit()) { <button type="button" class="ref-x" [attr.aria-label]="'Retirer ' + item" (click)="remove(r, item)">×</button> }
                       </span>
                     }

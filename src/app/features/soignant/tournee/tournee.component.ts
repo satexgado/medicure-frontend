@@ -3,9 +3,11 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { FieldVisit } from '../data/field.model';
 import { FieldStore } from '../data/field.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Ma tournée : visites du jour dans l'ordre de passage ; la visite touchée devient la visite courante (appeler, itinéraire, arrivée). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-tournee',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -17,11 +19,11 @@ import { FieldStore } from '../data/field.store';
         <div class="sg-card sg-card--strong">
           <strong class="sg-h">Avant de partir</strong>
           <span>Téléchargez la tournée pour travailler sans réseau : dossiers, allergies, adresses.</span>
-          <button type="button" class="sg-btn sg-btn--primary" [disabled]="!store.online()" (click)="store.download()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Télécharger la tournée</button>
+          <button type="button" class="sg-btn sg-btn--primary" [disabled]="!store.online()" (click)="store.download()"><mc-icon name="download" aria-hidden="true"></mc-icon>Télécharger la tournée</button>
         </div>
       }
       @if (store.downloadedAt(); as at) {
-        <span class="sg-note"><span class="material-symbols-outlined" aria-hidden="true">offline_pin</span>Tournée téléchargée à {{ at }} · {{ store.visits().length }} visite{{ store.visits().length > 1 ? 's' : '' }}</span>
+        <span class="sg-note"><mc-icon name="offline_pin" aria-hidden="true"></mc-icon>Tournée téléchargée à {{ at }} · {{ store.visits().length }} visite{{ store.visits().length > 1 ? 's' : '' }}</span>
       }
 
       @for (v of store.visits(); track v.id) {
@@ -33,12 +35,12 @@ import { FieldStore } from '../data/field.store';
             <strong class="sg-visit__name">{{ v.patient.name }}</strong>
             <span>{{ v.address }}</span>
             <span class="sg-muted">Repère : {{ v.landmark || '—' }} · {{ v.motif }}</span>
-            @if (v.unsynced) { <span class="sg-unsynced"><span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>Non synchronisé</span> }
+            @if (v.unsynced) { <span class="sg-unsynced"><mc-icon name="cloud_upload" aria-hidden="true"></mc-icon>Non synchronisé</span> }
           </button>
           @if (active) {
             <div class="sg-visit__act">
-              <a class="sg-btn sg-btn--outline" [href]="'tel:' + phone(v)"><span class="material-symbols-outlined" aria-hidden="true">call</span>Appeler</a>
-              <button type="button" class="sg-btn sg-btn--outline" (click)="route(v)"><span class="material-symbols-outlined" aria-hidden="true">directions</span>Itinéraire</button>
+              <a class="sg-btn sg-btn--outline" [href]="'tel:' + phone(v)"><mc-icon name="call" aria-hidden="true"></mc-icon>Appeler</a>
+              <button type="button" class="sg-btn sg-btn--outline" (click)="route(v)"><mc-icon name="directions" aria-hidden="true"></mc-icon>Itinéraire</button>
               <button type="button" class="sg-btn sg-btn--primary sg-btn--wide" [disabled]="busy()" (click)="open(v)">{{ v.status === 'Sur place' ? 'Reprendre la fiche' : 'Je suis arrivé(e)' }}</button>
             </div>
           }

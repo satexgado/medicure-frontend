@@ -6,6 +6,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { TabsScrollDirective } from '../../../shared/ui/tabs-scroll/tabs-scroll.directive';
 import { PractitionerHour, RuleRow, SettingsData } from '../data/admin.model';
 import { AdminService } from '../data/admin.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Tab = 'docs' | 'tarifs' | 'conv' | 'zones' | 'notif' | 'regles';
 const TABS: { key: Tab; label: string }[] = [
@@ -16,7 +17,7 @@ const TABS: { key: Tab; label: string }[] = [
 /** Paramétrage : créneau par médecin, tarifs, conventions, modèles de notification. Chaque champ s'enregistre à la validation et est tracé. */
 @Component({
   selector: 'app-admin-parametrage',
-  imports: [TabsScrollDirective],
+  imports: [IconComponent, TabsScrollDirective],
   templateUrl: './parametrage.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { VitalRow } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface ChartDef {
   key: 'systolic' | 'pulse' | 'temperature';
@@ -20,6 +21,7 @@ const HEIGHT = 80;
 
 /** Courbes de constantes (zone verte = normes) et tableau du plus récent au plus ancien. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-courbes',
   templateUrl: './courbes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -13,11 +13,11 @@
         <div class="row__action">
           @if (!r.done && auth.hasPermission(Permission.AgendaModifier)) {
             <button type="button" class="btn btn--primary" (click)="done(r)">
-              <span class="material-symbols-outlined" aria-hidden="true">call</span>Marquer prévenu
+              <mc-icon name="call" aria-hidden="true"></mc-icon>Marquer prévenu
             </button>
           }
           @if (r.done) {
-            <span class="status status--success"><span class="material-symbols-outlined" aria-hidden="true">check</span>Prévenu à {{ r.done_at }}</span>
+            <span class="status status--success"><mc-icon name="check" aria-hidden="true"></mc-icon>Prévenu à {{ r.done_at }}</span>
           }
         </div>
       </div>

@@ -3,7 +3,7 @@
     <div class="skeleton merge__skeleton" aria-busy="true"></div>
   } @else if (!report() && !done()) {
     <div class="panel empty">
-      <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">merge</span></span>
+      <span class="empty__icon"><mc-icon name="merge" aria-hidden="true"></mc-icon></span>
       <strong>Aucun doublon à fusionner</strong>
       <span>Les doublons signalés par le secrétariat ou la caisse apparaissent ici.</span>
     </div>
@@ -15,7 +15,7 @@
         </span>
         <h1 class="page__title">Fusion de deux dossiers</h1>
       </div>
-      <span class="pill"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Réservé aux utilisateurs habilités</span>
+      <span class="pill"><mc-icon name="lock" aria-hidden="true"></mc-icon>Réservé aux utilisateurs habilités</span>
     </div>
 
     @if (reports() && reports()!.length > 1) {
@@ -28,7 +28,7 @@
 
     @if (mergedInto(); as kept) {
       <div class="notice notice--success" role="status">
-        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <mc-icon name="check_circle" aria-hidden="true"></mc-icon>
         <div>
           <strong>Dossiers fusionnés</strong><br />
           Le dossier rattaché est maintenant fusionné dans {{ kept.code }}. Les rendez-vous et factures ont été regroupés.
@@ -50,11 +50,11 @@
           <div class="merge__row">
             <div class="merge__label"><strong>{{ row.label }}</strong>@if (row.diff) { <small>Différent</small> }</div>
             <button type="button" class="merge__cell" [class.merge__cell--on]="!row.diff || chosen(row.key) === 'A'" [disabled]="done()" (click)="pick(row.key, 'A')">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ !row.diff || chosen(row.key) === 'A' ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>{{ row.a }}
+              <mc-icon [name]="!row.diff || chosen(row.key) === 'A' ? 'radio_button_checked' : 'radio_button_unchecked'" aria-hidden="true"></mc-icon>{{ row.a }}
             </button>
             <button type="button" class="merge__cell" [class.merge__cell--on]="row.diff && chosen(row.key) === 'B'" [class.merge__cell--same]="!row.diff"
                     [disabled]="done() || !row.diff" (click)="pick(row.key, 'B')">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ !row.diff ? 'check' : chosen(row.key) === 'B' ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>{{ row.b }}
+              <mc-icon [name]="!row.diff ? 'check' : chosen(row.key) === 'B' ? 'radio_button_checked' : 'radio_button_unchecked'" aria-hidden="true"></mc-icon>{{ row.b }}
             </button>
           </div>
         }

@@ -4,13 +4,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { QrCodeComponent } from '../../../shared/ui/qr-code/qr-code.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { ThemeService } from '../../../core/theme/theme.service';
 
 type Step = 'credentials' | 'code' | 'setup' | 'recovery';
 
 /** Connexion du personnel : mot de passe, puis (profils sensibles) code de l'application d'authentification, sauf appareil enregistré. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, QrCodeComponent],
+  imports: [IconComponent, ReactiveFormsModule, QrCodeComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +28,8 @@ export class LoginComponent {
     remember: [false],
     code: [''],
   });
+  protected readonly theme = inject(ThemeService);
+  protected readonly passwordVisible = signal(false);
   protected readonly step = signal<Step>('credentials');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

@@ -6,18 +6,19 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { AbsenceRow, AbsenceStatus, HrOptions } from '../data/hr.model';
 import { HrService } from '../data/hr.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const TONE: Record<AbsenceStatus, string> = { 'En attente': 'warning', Validée: 'success', Refusée: 'offline' };
 
 /** Absences et congés. Valider une absence bloque l'agenda du praticien ; le nombre de rendez-vous touchés est celui de l'agenda réel. */
 @Component({
   selector: 'app-hr-absences',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   template: `
     <div class="page">
       <div class="page__head">
         <div><span class="page__eyebrow">{{ pending() }} demande(s) en attente</span><h1 class="page__title">Absences et congés</h1></div>
-        @if (canCreate()) { <button type="button" class="btn btn--primary" (click)="openForm()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Enregistrer une absence</button> }
+        @if (canCreate()) { <button type="button" class="btn btn--primary" (click)="openForm()"><mc-icon name="add" aria-hidden="true"></mc-icon>Enregistrer une absence</button> }
       </div>
       <div class="bl-stack">
         @for (a of rows(); track a.id) {
@@ -25,7 +26,7 @@ const TONE: Record<AbsenceStatus, string> = { 'En attente': 'warning', Validée:
             <span class="hr-cell"><strong>{{ a.who }}</strong><small class="adm-muted">{{ a.type }} · demandé le {{ a.asked }}</small></span>
             <strong class="hr-abs__when">{{ a.when }}</strong>
             <span class="hr-impact" [class.hr-impact--warn]="a.impact > 0">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ a.impact > 0 ? 'event_busy' : 'event_available' }}</span>
+              <mc-icon [name]="a.impact > 0 ? 'event_busy' : 'event_available'" aria-hidden="true"></mc-icon>
               {{ impact(a) }}
             </span>
             <span class="hr-abs__act">

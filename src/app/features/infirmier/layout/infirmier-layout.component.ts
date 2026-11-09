@@ -1,24 +1,25 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NursingStore } from '../data/nursing.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Cadre de l'espace Infirmier : conflits de synchronisation à vérifier et journal des saisies refusées, au-dessus de l'écran courant. */
 @Component({
   selector: 'app-infirmier-layout',
-  imports: [RouterOutlet, RouterLink],
+  imports: [IconComponent, RouterOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="inf">
       @if (store.conflicts().length) {
         <a class="notice notice--warning inf-notice" routerLink="conflits" role="status">
-          <span class="material-symbols-outlined" aria-hidden="true">merge_type</span>
+          <mc-icon name="merge_type" aria-hidden="true"></mc-icon>
           <strong>{{ store.conflicts().length }} conflit{{ store.conflicts().length > 1 ? 's' : '' }} de synchronisation à vérifier</strong>
           <span class="inf-notice__go">Vérifier</span>
         </a>
       }
       @if (store.failures().length) {
         <div class="notice notice--danger inf-notice" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <mc-icon name="error" aria-hidden="true"></mc-icon>
           <div class="inf-notice__body">
             <strong>{{ store.failures().length }} saisie{{ store.failures().length > 1 ? 's' : '' }} refusée{{ store.failures().length > 1 ? 's' : '' }} à la synchronisation</strong>
             @for (f of store.failures(); track f.uuid) {

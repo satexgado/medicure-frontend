@@ -27,11 +27,11 @@
         <span class="cash-muted">Justification : {{ c.justification }}</span>
       }
       @if (c.pending > 0 && !locked()) {
-        <div class="notice notice--warning" role="status"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>{{ c.pending }} paiement(s) mobile en attente : confirmez ou abandonnez-les avant de clôturer.</div>
+        <div class="notice notice--warning" role="status"><mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>{{ c.pending }} paiement(s) mobile en attente : confirmez ou abandonnez-les avant de clôturer.</div>
       }
       @if (canClose()) {
         <button type="button" class="btn btn--primary btn--lg" [disabled]="!ready()" (click)="close()">
-          <span class="material-symbols-outlined" aria-hidden="true">lock</span>{{ locked() ? 'Journée verrouillée' : 'Clôturer et verrouiller la journée' }}
+          <mc-icon name="lock" aria-hidden="true"></mc-icon>{{ locked() ? 'Journée verrouillée' : 'Clôturer et verrouiller la journée' }}
         </button>
       }
       <span class="cash-muted">La clôture verrouille la journée. Une erreur constatée ensuite se corrige par une opération datée du jour suivant.</span>

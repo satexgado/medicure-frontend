@@ -6,11 +6,13 @@ import { saveBlob } from '../../../core/utils/download.util';
 import { errorText } from '../../../core/utils/http-error.util';
 import { AUDIT_KINDS, AuditRow, KIND_TONE } from '../data/admin.model';
 import { AdminService } from '../data/admin.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const SEARCH_DELAY_MS = 300;
 
 /** Journal d'audit : lecture seule, recherche utilisateur / patient, filtre par type d'action, export CSV (lui-même tracé). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-admin-audit',
   templateUrl: './audit.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

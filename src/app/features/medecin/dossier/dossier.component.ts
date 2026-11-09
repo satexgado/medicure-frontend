@@ -9,6 +9,7 @@ import { ChronologyEvent } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
 import { PatientFileStore } from '../data/patient-file.store';
 import { sparkline } from '../data/sparkline.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const FILTERS = [
   { label: 'Tout', kind: null },
@@ -27,6 +28,7 @@ const KIND_VIEW: Record<ChronologyEvent['kind'], { icon: string; tone: string }>
 
 /** Dossier patient : antécédents, traitements, constantes, chronologie filtrable, démarrage de la consultation. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-dossier',
   templateUrl: './dossier.component.html',
   styleUrl: './dossier.component.scss',

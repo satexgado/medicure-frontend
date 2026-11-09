@@ -8,6 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { formatDate, parseFrDate } from '../../../core/utils/date.util';
 import { CouvertureType, Patient, PatientForm, Sexe } from '../data/patient.model';
 import { PatientsService } from '../data/patients.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const COVERS: CouvertureType[] = ['Aucune', 'Mutuelle', 'Assurance', 'Convention'];
 
@@ -25,7 +26,7 @@ interface CompareRow {
 /** Écran « Nouveau dossier patient » : saisie + alerte de doublon pendant la frappe. */
 @Component({
   selector: 'app-patient-create',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [IconComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './patient-create.component.html',
   styleUrl: './patient-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

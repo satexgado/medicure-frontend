@@ -4,11 +4,12 @@ import { filter } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConnectivityService } from '../../../core/services/connectivity.service';
 import { FieldStore } from '../data/field.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Coque de l'application du soignant à domicile : en-tête vert, état du réseau, contenu, barre d'onglets du bas. Pensée pour le téléphone, une main, plein soleil. */
 @Component({
   selector: 'app-soignant-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [IconComponent, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './soignant-shell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

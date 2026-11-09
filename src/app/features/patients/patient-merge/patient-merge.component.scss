@@ -28,11 +28,11 @@
 
     small {
       color: var(--color-text-secondary);
-      font-size: 15px;
+      font-size: var(--text-base);
     }
 
     &--kept {
-      background: #f3f8f6;
+      background: var(--color-surface-2);
     }
   }
 
@@ -44,7 +44,7 @@
 
     small {
       color: var(--color-warning-text);
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: var(--font-weight-bold);
     }
   }
@@ -63,14 +63,14 @@
     text-align: left;
     cursor: pointer;
 
-    .material-symbols-outlined {
+    mc-icon {
       font-size: 22px;
       color: var(--color-accent);
     }
 
     &--on {
       border: 2px solid var(--color-accent);
-      background: #f3f8f6;
+      background: var(--color-surface-2);
     }
 
     &--same {

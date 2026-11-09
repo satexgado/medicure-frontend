@@ -6,11 +6,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { ErMatch, ErVisitView, LEVEL_STYLE, ORIENTATION_ICONS, duration } from '../data/er.model';
 import { ErService } from '../data/er.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Fiche urgence : identité à compléter (dossiers possibles), actes, analyses urgentes, médecin, observations, orientation. */
 @Component({
   selector: 'app-er-sheet',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './fiche.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

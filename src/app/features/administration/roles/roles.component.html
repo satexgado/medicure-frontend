@@ -24,12 +24,12 @@
         <div class="adm-matrix adm-matrix--head" role="row"><span>Module</span>@for (a of actions; track a.key) { <span class="adm-center">{{ a.label }}</span> }</div>
         @for (m of draft(); track m.module) {
           <div class="adm-matrix" role="row">
-            <span class="adm-matrix__module">{{ m.label }}@if (m.locked) { <span class="material-symbols-outlined" title="Fermé aux profils administratifs" aria-label="Fermé aux profils administratifs">lock</span> }</span>
+            <span class="adm-matrix__module">{{ m.label }}@if (m.locked) { <mc-icon name="lock" title="Fermé aux profils administratifs" aria-label="Fermé aux profils administratifs"></mc-icon> }</span>
             @for (a of actions; track a.key) {
               <div class="adm-center" role="gridcell">
                 <button type="button" class="adm-cell" [class.adm-cell--on]="m.cells[a.key]" [disabled]="!editable() || m.locked"
                         [attr.aria-pressed]="m.cells[a.key]" [attr.aria-label]="m.label + ' : ' + a.label" [title]="m.locked ? 'Un profil administratif n’a jamais accès aux données médicales' : a.label" (click)="toggle(m, a.key)">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ m.locked ? 'lock' : m.cells[a.key] ? 'check' : 'remove' }}</span>
+                  <mc-icon [name]="m.locked ? 'lock' : m.cells[a.key] ? 'check' : 'remove'" aria-hidden="true"></mc-icon>
                 </button>
               </div>
             }

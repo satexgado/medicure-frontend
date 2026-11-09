@@ -6,6 +6,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { BlocOptions, PatientHit, Planning, PlanningItem, SURGERY_TONE, ScheduleBody, SlotRoom } from '../data/bloc.model';
 import { BlocService } from '../data/bloc.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Draft {
   patient: PatientHit | null;
@@ -28,6 +29,7 @@ export function isoDay(d: Date): string {
 
 /** Planning des salles : vue jour (grille horaire par salle) ou semaine, légende des statuts, programmation dans un tiroir avec créneaux libres. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-bloc-planning',
   templateUrl: './planning.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

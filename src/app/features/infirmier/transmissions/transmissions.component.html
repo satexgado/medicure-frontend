@@ -8,7 +8,7 @@
         <p>{{ t.text }}</p>
         <small>
           {{ t.by }}
-          @if (t.unsynced) { <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span> non synchronisé }
+          @if (t.unsynced) { <mc-icon name="cloud_upload" aria-hidden="true"></mc-icon> non synchronisé }
         </small>
       </article>
     } @empty {

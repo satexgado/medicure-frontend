@@ -8,7 +8,7 @@
 
     @if (v.unknown && !closed()) {
       <section class="er-unknown" aria-label="Identité à compléter">
-        <strong><span class="material-symbols-outlined" aria-hidden="true">person_search</span>Identité à compléter · dossiers existants possibles</strong>
+        <strong><mc-icon name="person_search" aria-hidden="true"></mc-icon>Identité à compléter · dossiers existants possibles</strong>
         @if (canEdit()) {
           <div class="er-unknown__row">
             <input class="adm-input" placeholder="Rechercher un dossier (nom, prénom, identifiant)" aria-label="Rechercher un dossier" (input)="search($any($event.target).value)" />
@@ -24,7 +24,7 @@
         <strong class="er-h">Actes réalisés</strong>
         <div class="er-chips">
           @for (a of v.options.acts; track a) {
-            <button type="button" class="er-act" [class.er-act--on]="has(v.acts, a)" [disabled]="!canEdit() || closed()" (click)="act(a)"><span class="material-symbols-outlined" aria-hidden="true">{{ has(v.acts, a) ? 'check' : 'add' }}</span>{{ a }}</button>
+            <button type="button" class="er-act" [class.er-act--on]="has(v.acts, a)" [disabled]="!canEdit() || closed()" (click)="act(a)"><mc-icon [name]="has(v.acts, a) ? 'check' : 'add'" aria-hidden="true"></mc-icon>{{ a }}</button>
           }
         </div>
         @for (l of v.acts; track l.label) { <span class="adm-muted">{{ l.at }} · {{ l.label }} · {{ l.by }}</span> }
@@ -56,12 +56,12 @@
     <div class="er-orient" role="group" aria-label="Orientation">
       @for (o of orientations(); track o.code) {
         <button type="button" class="er-or" [class.er-or--on]="v.orientation === o.code" [attr.aria-pressed]="v.orientation === o.code" [disabled]="!canOrient() || closed()" (click)="orient(o.code, o.label)">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ icons[o.code] }}</span>{{ o.label }}
+          <mc-icon [name]="icons[o.code]" aria-hidden="true"></mc-icon>{{ o.label }}
         </button>
       }
     </div>
     @if (v.orientation_note) {
-      <div class="er-note"><span class="material-symbols-outlined" aria-hidden="true">info</span><span>{{ v.orientation_note }}</span>
+      <div class="er-note"><mc-icon name="info" aria-hidden="true"></mc-icon><span>{{ v.orientation_note }}</span>
         @if (v.orientation === 'hosp') { <a routerLink="/hospitalisation/plan">Ouvrir le plan des lits</a> }
         <a routerLink="/urgences/tableau">Retour au tableau</a></div>
     }

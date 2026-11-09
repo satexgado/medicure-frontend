@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { MaternityService } from '../data/maternity.service';
 import { DossierState } from './dossier-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Nouveau-né : Apgar (rouge sous le seuil), biométrie, soins immédiats et vaccins horodatés avec leur auteur. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-mat-nouveau-ne',
   template: `
     @if (file(); as f) {
       @if (!f.birth || !f.newborn) {
-        <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Le dossier du nouveau-né se crée à l'enregistrement de l'accouchement.</div>
+        <div class="bl-note bl-note--warn" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>Le dossier du nouveau-né se crée à l'enregistrement de l'accouchement.</div>
       } @else {
         <section class="bl-stack" aria-label="Nouveau-né">
-          <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">link</span><span><strong>Dossier {{ f.baby?.code }} créé et lié à la mère</strong><br />{{ f.baby?.name }} · né(e) le {{ f.birth.date }} à {{ f.birth.time }} · {{ f.birth.sex_label.toLowerCase() }}</span></div>
+          <div class="bl-note bl-note--ok" role="status"><mc-icon name="link" aria-hidden="true"></mc-icon><span><strong>Dossier {{ f.baby?.code }} créé et lié à la mère</strong><br />{{ f.baby?.name }} · né(e) le {{ f.birth.date }} à {{ f.birth.time }} · {{ f.birth.sex_label.toLowerCase() }}</span></div>
 
           <strong class="bl-h2">Score d'Apgar</strong>
           <div class="mat-apgar">
@@ -32,7 +34,7 @@ import { DossierState } from './dossier-state';
           <div class="mat-care">
             @for (c of f.newborn.care; track c.label) {
               <button type="button" class="bl-check" [class.bl-check--on]="c.done" [disabled]="!state.canEdit() || state.busy()" [attr.aria-pressed]="c.done" (click)="toggle(c.label, !c.done)">
-                <span class="material-symbols-outlined bl-check__icon" aria-hidden="true">{{ c.done ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <mc-icon [name]="c.done ? 'check_circle' : 'radio_button_unchecked'" class="bl-check__icon" aria-hidden="true"></mc-icon>
                 <span class="bl-check__txt"><strong>{{ c.label }}</strong>@if (c.done) { <span class="adm-muted">{{ c.by }} · {{ c.at }}</span> }</span>
               </button>
             }

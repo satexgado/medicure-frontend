@@ -2,15 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import { BlocService } from '../data/bloc.service';
 import { SurgeryState } from './surgery-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Check-list de sécurité en trois temps : on coche chaque point (qui, quand), on valide le temps complet, dans l'ordre. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-bloc-checklist',
   template: `
     @if (s(); as op) {
       <section class="bl-stack" aria-label="Check-list de sécurité">
         @if (op.status === 'Programmée' || op.status === 'Annulée') {
-          <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>La check-list s'ouvre quand le patient est préparé.</div>
+          <div class="bl-note bl-note--warn" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>La check-list s'ouvre quand le patient est préparé.</div>
         }
         <div class="bl-phases" role="tablist" aria-label="Temps de la check-list">
           @for (p of op.checklist.phases; track p.index) {
@@ -22,7 +24,7 @@ import { SurgeryState } from './surgery-state';
         @if (phase(); as ph) {
           @for (i of ph.items; track i.index) {
             <button type="button" class="bl-check" [class.bl-check--on]="i.done" [disabled]="!ticking()" [attr.aria-pressed]="i.done" (click)="tick(ph.index, i.index, !i.done)">
-              <span class="material-symbols-outlined bl-check__icon" aria-hidden="true">{{ i.done ? 'check_box' : 'check_box_outline_blank' }}</span>
+              <mc-icon [name]="i.done ? 'check_box' : 'check_box_outline_blank'" class="bl-check__icon" aria-hidden="true"></mc-icon>
               <span class="bl-check__txt"><strong>{{ i.label }}</strong></span>
               <span class="adm-muted bl-check__who">{{ i.who }}</span>
             </button>

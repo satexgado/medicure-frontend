@@ -8,6 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { IMAGING_TONE, ImagingOptions, ImagingStatus, PatientHit, QueueRow } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const PAGE_SIZE = 25;
 
@@ -22,12 +23,13 @@ interface Draft {
 
 /** File des demandes d'imagerie : onglets par statut (avec effectifs), urgences en tête, action suivante par ligne, nouvelle demande dans un tiroir. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-img-demandes',
   template: `
     <div class="page page--wide">
       <div class="page__head">
         <div><span class="page__eyebrow">Radiographie, échographie</span><h1 class="page__title">Demandes d'imagerie</h1></div>
-        @if (canCreate()) { <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvelle demande</button> }
+        @if (canCreate()) { <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><mc-icon name="add" aria-hidden="true"></mc-icon>Nouvelle demande</button> }
       </div>
       <div class="img-tabs" role="tablist" aria-label="Statut">
         @for (t of tabs(); track t) {
@@ -55,7 +57,7 @@ interface Draft {
     @if (draft(); as d) {
       <aside class="adm-drawer" role="dialog" aria-label="Nouvelle demande d'imagerie">
         <div class="adm-drawer__head"><div class="hp-title"><strong>Nouvelle demande</strong></div>
-          <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button></div>
+          <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button></div>
         <div class="adm-drawer__body">
           <div class="hp-field"><span>Patient</span>
             @if (d.patient; as pt) { <div class="hp-picked"><span><strong>{{ pt.name }}</strong><small class="adm-muted"> {{ pt.code }}</small></span><button type="button" class="btn btn--ghost" (click)="edit({ patient: null })">Changer</button></div> }

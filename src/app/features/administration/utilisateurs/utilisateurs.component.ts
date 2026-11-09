@@ -6,6 +6,7 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { AdminUser, RoleRef, UserForm } from '../data/admin.model';
 import { AdminService } from '../data/admin.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Tab = 'actifs' | 'desactives' | 'tous';
 const TABS: { key: Tab; label: string }[] = [{ key: 'actifs', label: 'Actifs' }, { key: 'desactives', label: 'Désactivés' }, { key: 'tous', label: 'Tous' }];
@@ -14,7 +15,7 @@ const EMPTY: UserForm = { name: '', login: '', fonction: '', service: '', tel: '
 /** Comptes du personnel : création avec mot de passe provisoire, modification, désactivation (un compte n'est jamais supprimé). */
 @Component({
   selector: 'app-admin-utilisateurs',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   templateUrl: './utilisateurs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

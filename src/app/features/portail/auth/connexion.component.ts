@@ -3,11 +3,12 @@ import { Router, RouterLink } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { PortalService } from '../data/portal.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Connexion du patient : numéro de téléphone et mot de passe ; « mot de passe oublié » renvoie au guichet ou au secrétariat. */
 @Component({
   selector: 'app-portail-connexion',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="pt-auth">
@@ -25,7 +26,7 @@ import { PortalService } from '../data/portal.service';
       <button class="pt-link" type="button" [attr.aria-expanded]="forgot()" (click)="forgot.set(!forgot())">Mot de passe oublié ?</button>
       @if (forgot()) {
         <section class="pt-card pt-help">
-          <div><span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+          <div><mc-icon name="support_agent" aria-hidden="true"></mc-icon>
             <span>Venez au guichet avec une pièce d'identité : l'agent vous remet un code pour choisir un nouveau mot de passe.</span></div>
           <a class="pt-btn pt-btn--secondary" routerLink="/portail/mot-de-passe">J'ai un code</a>
         </section>

@@ -6,9 +6,11 @@ import { openBlob } from '../../../core/utils/download.util';
 import { LabDetail, LabReport } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Compte rendu d'analyses : aperçu A4 d'une demande validée, impression / PDF. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-compte-rendu',
   templateUrl: './compte-rendu.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

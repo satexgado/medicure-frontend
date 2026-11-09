@@ -30,11 +30,11 @@
           @if (!l.in_catalog) {
             <div class="ph-alert">Ce médicament n'est pas au catalogue de la pharmacie : il ne peut pas être délivré ici.</div>
           } @else if (l.allergy; as a) {
-            <div class="ph-alert" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Allergie déclarée ({{ a.substance }}) : à revoir avec le prescripteur avant toute délivrance.</div>
+            <div class="ph-alert" role="alert"><mc-icon name="warning" aria-hidden="true"></mc-icon>Allergie déclarée ({{ a.substance }}) : à revoir avec le prescripteur avant toute délivrance.</div>
           } @else if (!l.open) {
-            <div class="ph-ok"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Prescription complète.</div>
+            <div class="ph-ok"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Prescription complète.</div>
           } @else if (l.no_stock) {
-            <div class="ph-alert"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>Rupture au magasin central.
+            <div class="ph-alert"><mc-icon name="inventory_2" aria-hidden="true"></mc-icon>Rupture au magasin central.
               {{ l.other_stock ? 'Stock urgences : ' + l.other_stock + '. Faire un transfert ou délivrer partiellement.' : 'Commande en cours.' }}</div>
           } @else {
             <span class="ph-label">Lot</span>

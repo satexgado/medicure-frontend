@@ -8,6 +8,7 @@ import { fcfa, signed, toAmount } from '../../caisse/data/cash.util';
 import { AccountCode, Reconciliation } from '../data/accounting.model';
 import { AccountingService } from '../data/accounting.service';
 import { currentMonth, shiftMonth } from '../synthese/synthese.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const TABS: { code: AccountCode; label: string }[] = [
   { code: 'caisse', label: 'Caisse (clôtures)' },
@@ -18,15 +19,15 @@ const TABS: { code: AccountCode; label: string }[] = [
 /** Rapprochements : opérations de Medicure face au relevé (caisse = clôtures, banque et mobile money = relevé CSV importé). Tout écart se justifie ; un dépôt ou un retrait se saisit comme transfert. */
 @Component({
   selector: 'app-acc-rapprochements',
-  imports: [ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   template: `
     <div class="page page--wide">
       <div class="page__head">
         <div><span class="page__eyebrow">{{ data()?.period?.label }} · solde {{ data()?.balance === null ? '—' : fcfa(data()?.balance ?? 0) }}</span><h1 class="page__title">Rapprochements</h1></div>
         <div class="ac-nav" role="group" aria-label="Mois">
-          <button type="button" class="btn btn--ghost" aria-label="Mois précédent" (click)="shift(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+          <button type="button" class="btn btn--ghost" aria-label="Mois précédent" (click)="shift(-1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
           <button type="button" class="btn btn--ghost" (click)="period.set(now)">Ce mois</button>
-          <button type="button" class="btn btn--ghost" aria-label="Mois suivant" [disabled]="period() >= now" (click)="shift(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+          <button type="button" class="btn btn--ghost" aria-label="Mois suivant" [disabled]="period() >= now" (click)="shift(1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
         </div>
       </div>
       <div class="ac-tabs">
@@ -34,13 +35,13 @@ const TABS: { code: AccountCode; label: string }[] = [
         <span class="ac-grow"></span>
         @if (account() !== 'caisse' && canCreate()) {
           <input #file type="file" accept=".csv,text/csv,text/plain" class="ac-file" aria-label="Importer un relevé" (change)="importFile($any($event.target))" />
-          <button type="button" class="btn btn--outline" (click)="file.click()"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>Importer un relevé</button>
+          <button type="button" class="btn btn--outline" (click)="file.click()"><mc-icon name="upload_file" aria-hidden="true"></mc-icon>Importer un relevé</button>
         }
-        @if (canCreate()) { <button type="button" class="btn btn--outline" (click)="openTransfer()"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>Enregistrer un transfert</button> }
+        @if (canCreate()) { <button type="button" class="btn btn--outline" (click)="openTransfer()"><mc-icon name="swap_horiz" aria-hidden="true"></mc-icon>Enregistrer un transfert</button> }
       </div>
 
       @if (data(); as d) {
-        @if (d.summary.to_justify > 0) { <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">rule</span>{{ d.summary.to_justify }} écart(s) à justifier sur {{ d.summary.lines }} ligne(s).</div> }
+        @if (d.summary.to_justify > 0) { <div class="bl-note bl-note--warn" role="status"><mc-icon name="rule" aria-hidden="true"></mc-icon>{{ d.summary.to_justify }} écart(s) à justifier sur {{ d.summary.lines }} ligne(s).</div> }
         <section class="panel panel--flush" role="table" aria-label="Rapprochement">
           <div class="ac-row ac-row--rec ac-row--head" role="row"><span>Date</span><span>Opération</span><span class="ac-num">Medicure</span><span class="ac-num">Relevé</span><span class="ac-num">Écart</span><span>Justification</span></div>
           @for (r of d.rows; track r.key) {
@@ -48,8 +49,8 @@ const TABS: { code: AccountCode; label: string }[] = [
               <span>{{ r.date.slice(8, 10) }}/{{ r.date.slice(5, 7) }}</span><span>{{ r.label }}</span>
               <span class="ac-num">{{ r.medicure === null ? '—' : fcfa(r.medicure) }}</span><span class="ac-num">{{ r.statement === null ? '—' : fcfa(r.statement) }}</span>
               <span class="ac-num" [class.ac-late]="r.gap !== 0">{{ r.gap === 0 ? '0' : signed(r.gap) }}</span>
-              @if (r.gap === 0) { <span class="ac-ok"><span class="material-symbols-outlined" aria-hidden="true">check</span>Rapproché</span> }
-              @else if (r.note) { <span class="ac-ok"><span class="material-symbols-outlined" aria-hidden="true">check</span>{{ r.note }}</span> }
+              @if (r.gap === 0) { <span class="ac-ok"><mc-icon name="check" aria-hidden="true"></mc-icon>Rapproché</span> }
+              @else if (r.note) { <span class="ac-ok"><mc-icon name="check" aria-hidden="true"></mc-icon>{{ r.note }}</span> }
               @else if (r.editable && canEdit()) { <input class="adm-input" placeholder="À justifier" aria-label="Justification de l'écart" (keydown.enter)="justify(r.key, $any($event.target).value)" (blur)="justify(r.key, $any($event.target).value)" /> }
               @else { <span class="adm-muted">{{ r.editable ? 'À justifier' : 'Justifiée à la clôture de la caisse' }}</span> }
             </div>

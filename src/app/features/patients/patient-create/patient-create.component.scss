@@ -84,7 +84,7 @@
     &--head {
       padding: 6px 0;
       border-bottom-color: var(--color-border);
-      color: var(--color-text-secondary);
+      color: var(--color-text-tertiary);
       font-size: var(--text-sm);
       font-weight: var(--font-weight-semibold);
     }
@@ -92,7 +92,7 @@
 
   &__label {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--text-base);
   }
 
   &__same {
@@ -102,7 +102,7 @@
     color: var(--color-success-text);
     font-weight: var(--font-weight-bold);
 
-    .material-symbols-outlined {
+    mc-icon {
       font-size: 17px;
     }
   }

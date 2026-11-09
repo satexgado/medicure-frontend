@@ -5,13 +5,14 @@ import { AuthService } from '../../../core/services/auth.service';
 import { TabsScrollDirective } from '../../../shared/ui/tabs-scroll/tabs-scroll.directive';
 import { CLINICAL_TABS, ClinicalRow, StayView } from '../data/hospital.model';
 import { HospitalService } from '../data/hospital.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const TONE: Record<string, string> = { primary: 'primary', success: 'success', warning: 'warning', critical: 'danger', neutral: '' };
 
 /** Dossier de séjour : identité, lit, jour, responsable, allergie ; onglets cliniques (droit « dossier médical » requis) ; accès à la sortie. */
 @Component({
   selector: 'app-hospital-stay',
-  imports: [RouterLink, TabsScrollDirective],
+  imports: [IconComponent, RouterLink, TabsScrollDirective],
   templateUrl: './sejour.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

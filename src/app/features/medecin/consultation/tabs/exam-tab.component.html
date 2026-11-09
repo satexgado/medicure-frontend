@@ -66,7 +66,7 @@
           </div>
         } @else if (!store.readOnly()) {
           <div class="dx__search">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <mc-icon name="search" aria-hidden="true"></mc-icon>
             <input [value]="dxQuery()" (input)="dxQuery.set($any($event.target).value)" placeholder="Code ou libellé (ex. palu, B50)" aria-label="Rechercher un diagnostic" />
           </div>
           <div class="dx__results">

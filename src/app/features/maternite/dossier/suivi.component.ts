@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MaternityService } from '../data/maternity.service';
 import { DossierState } from './dossier-state';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 function today(): string {
   const d = new Date();
@@ -9,6 +10,7 @@ function today(): string {
 
 /** Suivi obstétrical : terme calculé, consultations prénatales et échographies, facteurs de risque (les allergies du dossier remontent d'elles-mêmes). */
 @Component({
+  imports: [IconComponent],
   selector: 'app-mat-suivi',
   template: `
     @if (file(); as f) {
@@ -17,7 +19,7 @@ function today(): string {
           <div class="mat-facts">
             @for (k of facts(); track k.k) { <div class="panel mat-fact"><span class="adm-muted">{{ k.k }}</span><strong>{{ k.v }}</strong></div> }
           </div>
-          @if (f.follow.next_visit) { <div class="bl-note bl-note--ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Prochaine consultation prénatale à l'agenda : {{ f.follow.next_visit }}.</div> }
+          @if (f.follow.next_visit) { <div class="bl-note bl-note--ok" role="status"><mc-icon name="event_available" aria-hidden="true"></mc-icon>Prochaine consultation prénatale à l'agenda : {{ f.follow.next_visit }}.</div> }
           <div class="panel panel--flush" role="table" aria-label="Consultations prénatales et échographies">
             <div class="mat-visit mat-visit--head" role="row"><span>Date</span><span>Terme</span><span>Résultat</span><span>Type</span></div>
             @for (v of f.follow.visits; track v.id) {
@@ -36,10 +38,10 @@ function today(): string {
         </section>
 
         <section class="panel bl-stack mat-risks" aria-label="Facteurs de risque">
-          <strong class="bl-h2"><span class="material-symbols-outlined" aria-hidden="true">warning</span> Facteurs de risque</strong>
+          <strong class="bl-h2"><mc-icon name="warning" aria-hidden="true"></mc-icon> Facteurs de risque</strong>
           @for (r of f.follow.risks; track $index) {
             <div class="mat-risk"><span class="mat-dot" [class.mat-dot--danger]="r.level === 'danger'" [class.mat-dot--warning]="r.level === 'warning'" aria-hidden="true"></span><span>{{ r.text }}</span>
-              @if (r.id !== null && state.canEdit() && f.status === 'En cours') { <button type="button" class="img-del" [attr.aria-label]="'Retirer ' + r.text" (click)="removeRisk(r.id)"><span class="material-symbols-outlined" aria-hidden="true">close</span></button> }</div>
+              @if (r.id !== null && state.canEdit() && f.status === 'En cours') { <button type="button" class="img-del" [attr.aria-label]="'Retirer ' + r.text" (click)="removeRisk(r.id)"><mc-icon name="close" aria-hidden="true"></mc-icon></button> }</div>
           } @empty { <span class="adm-muted">Aucun facteur de risque connu.</span> }
           @if (state.canEdit() && f.status === 'En cours') {
             <form class="bl-stack" (submit)="$event.preventDefault(); addRisk()">

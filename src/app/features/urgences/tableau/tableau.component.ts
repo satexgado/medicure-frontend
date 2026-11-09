@@ -4,13 +4,14 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ErBoard, ErRow, LEVEL_STYLE, STATUS_TONE, UNTRIAGED_STYLE, duration } from '../data/er.model';
 import { ErService } from '../data/er.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 const REFRESH_MS = 30000;
 
 /** Tableau des urgences (niveau, patient, motif, attente, box, soignant, statut) et affichage mural à identité minimale. */
 @Component({
   selector: 'app-er-board',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './tableau.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

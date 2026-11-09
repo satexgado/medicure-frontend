@@ -5,7 +5,7 @@
       <h1 class="page__title">Zones de visite</h1>
     </div>
     @if (canEdit()) {
-      <button type="button" class="btn btn--secondary" [disabled]="busy() === 'new'" (click)="add()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajouter une zone</button>
+      <button type="button" class="btn btn--secondary" [disabled]="busy() === 'new'" (click)="add()"><mc-icon name="add" aria-hidden="true"></mc-icon>Ajouter une zone</button>
     }
   </div>
 
@@ -25,7 +25,7 @@
         <input class="adm-input" inputmode="numeric" [attr.aria-label]="'Forfait de ' + z.name" [value]="d.fee" [disabled]="!canEdit()" (input)="edit(z, { fee: $any($event.target).value })" />
         <input class="adm-input" [attr.aria-label]="'Délai de ' + z.name" [value]="d.delay_label" [disabled]="!canEdit()" (input)="edit(z, { delay_label: $any($event.target).value })" />
         <button type="button" class="home-toggle" [class.home-toggle--on]="d.manual_validation" [disabled]="!canEdit()" [attr.aria-pressed]="d.manual_validation" (click)="edit(z, { manual_validation: !d.manual_validation })">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ d.manual_validation ? 'toggle_on' : 'toggle_off' }}</span>{{ d.manual_validation ? 'Oui' : 'Non' }}
+          <mc-icon [name]="d.manual_validation ? 'toggle_on' : 'toggle_off'" aria-hidden="true"></mc-icon>{{ d.manual_validation ? 'Oui' : 'Non' }}
         </button>
         <div class="home-act">
           @if (dirty(z)) { <button type="button" class="btn btn--primary" [disabled]="busy() === z.id" (click)="save(z)">Enregistrer</button> }

@@ -3,9 +3,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LabDetail, LabResultRow } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Correction d'un résultat publié : motif obligatoire, ancienne valeur barrée et conservée, prescripteur averti. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-lab-corrections',
   templateUrl: './corrections.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

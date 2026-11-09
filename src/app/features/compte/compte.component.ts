@@ -3,15 +3,17 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, SavedDevice } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { errorText } from '../../core/utils/http-error.util';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** Mon compte : changer son mot de passe (obligatoire s'il est provisoire) et gérer les appareils enregistrés. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-compte',
   template: `
     <div class="page">
       <div class="page__head"><div><span class="page__eyebrow">{{ auth.user()?.name }} · {{ auth.user()?.login }}</span><h1 class="page__title">Mon compte</h1></div></div>
       @if (mandatory) {
-        <div class="bl-note bl-note--warn" role="status"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Votre mot de passe est provisoire : choisissez-en un nouveau pour accéder à l'application.</div>
+        <div class="bl-note bl-note--warn" role="status"><mc-icon name="warning" aria-hidden="true"></mc-icon>Votre mot de passe est provisoire : choisissez-en un nouveau pour accéder à l'application.</div>
       }
       <section class="panel bl-stack" aria-label="Mot de passe">
         <strong class="bl-h2">Changer mon mot de passe</strong>
@@ -25,7 +27,7 @@ import { errorText } from '../../core/utils/http-error.util';
         <strong class="bl-h2">Appareils enregistrés</strong>
         @for (d of devices(); track d.id) {
           <div class="ac-report">
-            <span class="material-symbols-outlined" aria-hidden="true">devices</span>
+            <mc-icon name="devices" aria-hidden="true"></mc-icon>
             <span class="ac-grow"><strong>{{ d.label }}</strong>@if (d.current) { <small class="adm-muted"> · cet appareil</small> }<small class="adm-muted"> · utilisé le {{ d.last_used ?? '—' }} · expire le {{ d.expires }}</small></span>
             <button type="button" class="btn btn--secondary" (click)="revoke(d.id)">Révoquer</button>
           </div>

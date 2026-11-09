@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { SyncConflictView } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** Conflit de synchronisation : la saisie de la tablette et la version du serveur côte à côte, une seule est retenue, l'autre reste consignée. */
 @Component({
   selector: 'app-conflits',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './conflits.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

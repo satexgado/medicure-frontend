@@ -7,9 +7,11 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa } from '../../caisse/data/cash.util';
 import { FeeReport, FeeRow } from '../data/hr.model';
 import { HrService, currentMonth, shiftMonth } from '../data/hr.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** État des honoraires du mois, calculé par le serveur depuis les encaissements réels et les gardes du planning. Salariés : gardes seulement. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-hr-honoraires',
   template: `
     <div class="page page--wide">
@@ -17,12 +19,12 @@ import { HrService, currentMonth, shiftMonth } from '../data/hr.service';
         <div>
           <span class="page__eyebrow">Calcul selon la règle de répartition de chaque praticien</span>
           <h1 class="page__title hr-month">
-            <button type="button" class="icon-btn" aria-label="Mois précédent" (click)="go(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="icon-btn" aria-label="Mois précédent" (click)="go(-1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
             {{ report()?.label ?? '…' }}
-            <button type="button" class="icon-btn" aria-label="Mois suivant" (click)="go(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="icon-btn" aria-label="Mois suivant" (click)="go(1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
           </h1>
         </div>
-        <button type="button" class="btn btn--secondary" [disabled]="busy() || !report()" (click)="exportPay()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exporter vers la paie</button>
+        <button type="button" class="btn btn--secondary" [disabled]="busy() || !report()" (click)="exportPay()"><mc-icon name="download" aria-hidden="true"></mc-icon>Exporter vers la paie</button>
       </div>
       @if (report(); as r) {
         <section class="panel panel--flush" role="table" aria-label="Honoraires">

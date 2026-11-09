@@ -9,7 +9,7 @@
         <span class="er-count" [style.background]="style(c.level).bg" [style.color]="style(c.level).fg" [attr.aria-label]="'Niveau ' + c.level + ' : ' + c.count">{{ c.level }} · {{ c.count }}</span>
       }
       @if (canRegister()) {
-        <a class="btn er-new" routerLink="/urgences/arrivee"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvelle arrivée</a>
+        <a class="btn er-new" routerLink="/urgences/arrivee"><mc-icon name="add" aria-hidden="true"></mc-icon>Nouvelle arrivée</a>
       }
     </div>
   </div>
@@ -17,7 +17,7 @@
   @if (board(); as b) {
     <div class="er-bar">
       <span>{{ summary(b) }}@if (b.untriaged) { · <strong>{{ b.untriaged }} à trier</strong> }</span>
-      <button type="button" class="btn btn--secondary" (click)="wall.set(true)"><span class="material-symbols-outlined" aria-hidden="true">tv</span>Affichage mural</button>
+      <button type="button" class="btn btn--secondary" (click)="wall.set(true)"><mc-icon name="tv" aria-hidden="true"></mc-icon>Affichage mural</button>
     </div>
 
     <section class="panel panel--flush" aria-label="Patients présents">
@@ -40,7 +40,7 @@
 </div>
 
 @if (wall(); as _) {
-  <div class="er-wall" role="dialog" aria-label="Affichage mural des urgences">
+  <div class="er-wall" data-theme="dark" role="dialog" aria-label="Affichage mural des urgences">
     <div class="er-wall__head">
       <span class="er-wall__title">Urgences · {{ board()?.now }}</span>
       <div class="er-head">

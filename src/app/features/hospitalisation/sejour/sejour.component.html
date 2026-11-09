@@ -5,7 +5,7 @@
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Lit</span><strong>{{ s.bed ? s.bed.code + ' · ' + s.bed.service : 'Sorti' }}</strong></div>
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Séjour</span><strong>J{{ s.day }} · sortie prévue J{{ s.expected_days }}</strong></div>
       <div class="hp-cell hp-cell--sep"><span class="adm-muted">Responsable</span><strong>{{ s.doctor }}</strong></div>
-      <span class="hp-allergy" [class.hp-allergy--on]="s.patient.allergies.length"><span class="material-symbols-outlined" aria-hidden="true">allergy</span>{{ s.patient.allergies.length ? 'Allergie : ' + s.patient.allergies.join(', ') : 'Aucune allergie connue' }}</span>
+      <span class="hp-allergy" [class.hp-allergy--on]="s.patient.allergies.length"><mc-icon name="allergy" aria-hidden="true"></mc-icon>{{ s.patient.allergies.length ? 'Allergie : ' + s.patient.allergies.join(', ') : 'Aucune allergie connue' }}</span>
     </section>
     <span class="adm-muted">Motif : {{ s.motif }}</span>
 
@@ -16,10 +16,10 @@
         }
       </div>
       @if (s.status === 'En cours' && canPrescribe()) {
-        <button type="button" class="btn btn--outline" (click)="prescribe()"><span class="material-symbols-outlined" aria-hidden="true">medication</span>Prescrire</button>
+        <button type="button" class="btn btn--outline" (click)="prescribe()"><mc-icon name="medication" aria-hidden="true"></mc-icon>Prescrire</button>
       }
       @if (s.status === 'En cours' && canDischarge()) {
-        <a class="btn btn--primary" [routerLink]="['/hospitalisation/sortie', s.id]"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Préparer la sortie</a>
+        <a class="btn btn--primary" [routerLink]="['/hospitalisation/sortie', s.id]"><mc-icon name="logout" aria-hidden="true"></mc-icon>Préparer la sortie</a>
       }
     </div>
 

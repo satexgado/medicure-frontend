@@ -6,9 +6,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { CallBack } from '../data/agenda.model';
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** « À prévenir par téléphone » : patients sans compte portail dont le rendez-vous a été modifié ou annulé. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-prevenir',
   templateUrl: './prevenir.component.html',
   styleUrl: './prevenir.component.scss',

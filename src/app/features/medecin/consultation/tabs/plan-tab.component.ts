@@ -6,9 +6,10 @@ import { ChoicesService } from '../../../../core/services/choices.service';
 import { addDays } from '../../../../core/utils/time.util';
 import { PlanItem, PlanPayload } from '../../data/medical.model';
 import { ConsultationStore } from '../consultation.store';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 const ACT_COLORS: Record<string, string> = {
-  Médicament: '#0F6B5C', Pansement: '#8A5200', Perfusion: '#1B5396', Surveillance: '#7A4E10', Prélèvement: '#A51E25', Mobilisation: '#46566A', Autre: '#3E4744',
+  Médicament: 'var(--color-accent)', Pansement: 'var(--color-warning-text)', Perfusion: 'var(--color-info-text)', Surveillance: 'var(--color-severe-text)', Prélèvement: 'var(--color-danger-text)', Mobilisation: 'var(--color-offline)', Autre: 'var(--color-text-secondary)',
 };
 const EVERY = [2, 4, 6, 8, 12];
 const DURATIONS = [24, 48, 72];
@@ -33,6 +34,7 @@ export function nextOccurrence(time: string, now = new Date()): string {
 
 /** Onglet « Plan de soins » : consignes pour les infirmiers, modèles, aperçu des soins générés, arrêt et modification motivés. */
 @Component({
+  imports: [IconComponent],
   selector: 'app-plan-tab',
   templateUrl: './plan-tab.component.html',
   styleUrl: './plan-tab.component.scss',
@@ -49,7 +51,7 @@ export class PlanTabComponent {
   protected readonly durations = DURATIONS;
   protected readonly ranges = RANGES;
   protected readonly models = MODELS;
-  protected readonly colorOf = (type: string) => ACT_COLORS[type] ?? '#3E4744';
+  protected readonly colorOf = (type: string) => ACT_COLORS[type] ?? 'var(--color-text-secondary)';
 
   protected readonly type = linkedSignal(() => this.actTypes()[0] ?? '');
   protected readonly detail = signal('');

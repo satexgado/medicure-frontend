@@ -9,7 +9,7 @@
       @for (st of s.steps; track st.key) {
         <section class="panel hp-step" [class.hp-step--done]="st.done" [attr.aria-label]="st.label">
           <div class="hp-step__row">
-            <span class="material-symbols-outlined hp-step__icon" aria-hidden="true">{{ st.done ? 'check_circle' : icons[st.key] }}</span>
+            <mc-icon [name]="st.done ? 'check_circle' : icons[st.key]" class="hp-step__icon" aria-hidden="true"></mc-icon>
             <div class="hp-cell hp-grow"><strong class="hp-step__title">{{ st.label }}</strong><span class="adm-muted">{{ st.done && st.value ? st.value : hints[st.key] }}</span></div>
             @if (canEdit()) {
               <button type="button" class="btn" [class.btn--secondary]="!st.done" [class.btn--ghost]="st.done" (click)="start(st)">{{ st.done ? 'Modifier' : st.key === 'bill' ? 'Vérifier' : st.key === 'rdv' ? 'Proposer' : 'Rédiger' }}</button>

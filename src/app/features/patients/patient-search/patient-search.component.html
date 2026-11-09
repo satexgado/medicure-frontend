@@ -6,18 +6,18 @@
     </div>
     @if (auth.hasPermission(Permission.DossierAdminCreer)) {
       <a class="btn btn--secondary btn--lg" routerLink="/patients/nouveau" [queryParams]="createQuery()">
-        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Nouveau dossier
+        <mc-icon name="person_add" aria-hidden="true"></mc-icon>Nouveau dossier
       </a>
     }
   </div>
 
   <div class="search">
-    <span class="material-symbols-outlined search__icon" aria-hidden="true">search</span>
+    <mc-icon name="search" class="search__icon" aria-hidden="true"></mc-icon>
     <input class="search__input" type="search" [value]="q()" (input)="onInput($any($event.target).value)"
            placeholder="Nom, numéro de téléphone ou identifiant (MED-…)" aria-label="Rechercher un patient" autofocus />
     @if (q()) {
       <button class="btn btn--ghost" type="button" (click)="clear()">
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>Effacer
+        <mc-icon name="close" aria-hidden="true"></mc-icon>Effacer
       </button>
     }
   </div>
@@ -36,19 +36,19 @@
         <span>{{ p.telephone }}</span>
         <span class="row__muted">{{ p.quartier ?? '—' }}</span>
         <span>{{ formatDate(p.derniere_visite) }}</span>
-        <span class="row__open"><span class="row__open-label">Ouvrir la fiche</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
+        <span class="row__open"><span class="row__open-label">Ouvrir la fiche</span><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></span>
       </button>
     }
 
     @if (failed()) {
       <div class="empty" role="alert">
-        <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span></span>
+        <span class="empty__icon"><mc-icon name="cloud_off" aria-hidden="true"></mc-icon></span>
         <strong>La recherche n'a pas abouti</strong>
         <span>Vérifiez votre connexion puis réessayez.</span>
       </div>
     } @else if (!loading() && results().length === 0) {
       <div class="empty">
-        <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">person_search</span></span>
+        <span class="empty__icon"><mc-icon name="person_search" aria-hidden="true"></mc-icon></span>
         @if (q().trim()) {
           <strong>Aucun patient trouvé pour « {{ q() }} »</strong>
           <span>Vérifiez l'orthographe ou cherchez par téléphone avant de créer un dossier.</span>

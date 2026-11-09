@@ -16,7 +16,7 @@
         <div class="cash-unpaid__act">
           @if (canRemind()) {
             <button type="button" class="btn btn--secondary" [disabled]="busy() === u.code" (click)="remind(u)">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ u.channel === 'portail' ? 'notifications' : 'call' }}</span>Relancer
+              <mc-icon [name]="u.channel === 'portail' ? 'notifications' : 'call'" aria-hidden="true"></mc-icon>Relancer
             </button>
           }
           <button type="button" class="btn btn--ghost" (click)="collect(u)">Encaisser</button>

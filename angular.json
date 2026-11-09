@@ -30,10 +30,14 @@
               }
             ],
             "styles": [
-              "@fontsource/source-sans-3/400.css",
-              "@fontsource/source-sans-3/600.css",
-              "@fontsource/source-sans-3/700.css",
-              "material-symbols/outlined.css",
+              "@fontsource/plus-jakarta-sans/400.css",
+              "@fontsource/plus-jakarta-sans/500.css",
+              "@fontsource/plus-jakarta-sans/600.css",
+              "@fontsource/plus-jakarta-sans/700.css",
+              "@fontsource/plus-jakarta-sans/800.css",
+              "@fontsource/jetbrains-mono/400.css",
+              "@fontsource/jetbrains-mono/500.css",
+              "@fontsource/jetbrains-mono/600.css",
               "src/styles.scss"
             ],
             "allowedCommonJsDependencies": []
@@ -48,11 +52,16 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],
               "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
               "serviceWorker": "ngsw-config.json"
             },
             "development": {

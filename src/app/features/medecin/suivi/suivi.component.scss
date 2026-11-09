@@ -1,0 +1,57 @@
+.suivi__count {
+  margin-left: 4px;
+  opacity: 0.8;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.3fr) 150px minmax(0, 1.3fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-divider);
+
+  &--head {
+    padding: 10px 20px;
+    background: var(--color-bg);
+    border-bottom-color: var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__time {
+    font-size: var(--text-lg);
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+
+    span {
+      color: var(--color-text-secondary);
+      font-size: 15px;
+    }
+  }
+
+  &__by {
+    color: var(--color-text-primary) !important;
+    font-size: var(--text-base) !important;
+  }
+
+  .status .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .row {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+
+    &--head,
+    > :nth-child(3),
+    > :nth-child(5) {
+      display: none;
+    }
+  }
+}

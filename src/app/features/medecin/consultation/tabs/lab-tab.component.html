@@ -1,0 +1,38 @@
+<div class="lab">
+  <div class="lab__groups">
+    @for (g of groups(); track g.name) {
+      <section class="panel lab__group">
+        <span class="lab__title">{{ g.name }}</span>
+        <div class="lab__items">
+          @for (i of g.items; track i.code) {
+            <button type="button" class="lab__item" [class.lab__item--on]="isSelected(i.code)" [attr.aria-pressed]="isSelected(i.code)" [disabled]="!canEdit()" (click)="store.toggleTest(i.code)">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ isSelected(i.code) ? 'check_box' : 'check_box_outline_blank' }}</span>
+              <span class="lab__label">{{ i.label }}</span>
+              <span class="lab__price">{{ fcfa(i.price) }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <aside class="panel lab__summary" aria-label="Demande d'analyses">
+    <span class="panel__title">Demande d'analyses</span>
+    @for (s of selected(); track s.code) {
+      <div class="lab__line"><span>{{ s.label }}</span><span>{{ fcfa(s.price) }}</span></div>
+    } @empty {
+      <span class="lab__muted">Aucune analyse sélectionnée.</span>
+    }
+    <div class="lab__line lab__line--total"><span>Total</span><span>{{ fcfa(total()) }}</span></div>
+
+    <span class="lab__strong">Urgence</span>
+    <div class="chips">
+      <button type="button" class="chip chip--grow" [class.chip--on]="!store.urgent()" [disabled]="!canEdit()" (click)="store.setUrgent(false)">Non</button>
+      <button type="button" class="chip chip--grow" [class.chip--on]="store.urgent()" [class.lab__urgent]="store.urgent()" [disabled]="!canEdit()" (click)="store.setUrgent(true)">Oui, urgent</button>
+    </div>
+    @if (requestInfo(); as info) {
+      <span class="lab__muted">Demande {{ info }}.</span>
+    }
+    <span class="lab__muted">Statut après envoi : Demande créée. Le laboratoire voit la demande immédiatement.</span>
+  </aside>
+</div>

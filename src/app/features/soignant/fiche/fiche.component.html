@@ -1,0 +1,67 @@
+@if (cur(); as v) {
+  @if (v.report_done) {
+    <div class="sg-stack">
+      <div class="sg-card sg-card--ok"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><strong>Fiche de {{ v.patient.name }} terminée.</strong>
+        @if (v.unsynced) { <span>Elle part dès le retour du réseau.</span> }
+      </div>
+      <a class="sg-btn sg-btn--primary" routerLink="/soignant/encaisser">Encaisser</a>
+      <a class="sg-btn sg-btn--outline" routerLink="/soignant/tournee">Retour à la tournée</a>
+    </div>
+  } @else if (draft(); as d) {
+    <div class="sg-stack">
+      <div class="sg-card sg-card--strong sg-patient">
+        <strong class="sg-h">{{ v.patient.name }}</strong>
+        <span>{{ v.patient.age ?? '?' }} ans · {{ v.patient.sex === 'F' ? 'Femme' : v.patient.sex === 'M' ? 'Homme' : '—' }} · {{ v.patient.code }}</span>
+        <span class="sg-allergy" [class.sg-allergy--on]="v.allergies.length">
+          <span class="material-symbols-outlined" aria-hidden="true">allergy</span>{{ v.allergies.length ? 'Allergie : ' + v.allergies.join(', ') : 'Aucune allergie connue' }}
+        </span>
+      </div>
+      <strong>Motif : {{ v.motif }}</strong>
+
+      <h2 class="sg-h2">Constantes</h2>
+      <div class="sg-grid2">
+        @for (c of vitals; track c.key) {
+          <label class="sg-field"><span>{{ c.label }}</span>
+            <input inputmode="decimal" placeholder="—" [value]="d.vitals[c.key]" (input)="setVital(c.key, $any($event.target).value)" /></label>
+        }
+      </div>
+
+      <h2 class="sg-h2">Soins réalisés</h2>
+      <div class="sg-stack sg-stack--tight">
+        @for (a of store.acts(); track a.code) {
+          <button type="button" class="sg-check" [class.sg-check--on]="d.acts.includes(a.code)" [attr.aria-pressed]="d.acts.includes(a.code)" (click)="toggleAct(a.code)">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ d.acts.includes(a.code) ? 'check_box' : 'check_box_outline_blank' }}</span>{{ a.label }}
+          </button>
+        }
+      </div>
+
+      <h2 class="sg-h2">Examen et observations</h2>
+      <textarea class="sg-area" rows="3" placeholder="Quelques mots suffisent" [value]="d.observations" (input)="set('observations', $any($event.target).value)"></textarea>
+
+      <div class="sg-grid2">
+        <label class="sg-btn sg-btn--dark">
+          <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>{{ d.photo ? 'Photo ajoutée' : 'Photo (plaie)' }}
+          <input #file class="sg-file" type="file" accept="image/*" capture="environment" (change)="photo(file)" />
+        </label>
+        <button type="button" class="sg-btn sg-btn--dark" [attr.aria-expanded]="ordonnance()" (click)="ordonnance.set(!ordonnance())">
+          <span class="material-symbols-outlined" aria-hidden="true">medication</span>{{ d.prescription ? 'Ordonnance saisie' : 'Ordonnance' }}
+        </button>
+      </div>
+      @if (ordonnance()) {
+        <textarea class="sg-area" rows="3" placeholder="Médicaments et posologie" [value]="d.prescription" (input)="set('prescription', $any($event.target).value)"></textarea>
+      }
+
+      <h2 class="sg-h2">Signature du patient</h2>
+      <div class="sg-sign">
+        <canvas #pad width="338" height="126" aria-label="Zone de signature" (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointerleave)="up()"></canvas>
+        @if (!d.signature) { <span class="sg-sign__hint">Signez ici avec le doigt</span> }
+      </div>
+      @if (d.signature) { <button type="button" class="sg-link" (click)="clear()">Effacer la signature</button> }
+
+      <button type="button" class="sg-btn sg-btn--primary sg-btn--big" [class.sg-btn--off]="!canFinish()" [disabled]="busy()" (click)="finish()">Terminer et encaisser</button>
+    </div>
+  }
+} @else {
+  <div class="sg-card"><strong>Aucune visite sélectionnée</strong><span>Choisissez une visite dans la tournée, puis « Je suis arrivé(e) ».</span>
+    <a class="sg-btn sg-btn--primary" routerLink="/soignant/tournee">Ma tournée</a></div>
+}

@@ -1,0 +1,35 @@
+@if (store.failed()) {
+  <div class="panel empty" role="alert">
+    <strong>La consultation n'a pas pu être chargée</strong>
+    <span>Elle n'existe pas ou vous n'avez pas le droit de la lire.</span>
+    <a class="btn btn--secondary" routerLink="/medecin/journee">Retour à mes patients</a>
+  </div>
+} @else if (store.data()) {
+  <div class="consult">
+    @if (banner(); as text) {
+      <p class="notice notice--warning" role="status"><span class="material-symbols-outlined" aria-hidden="true">lock</span>{{ text }}</p>
+    }
+
+    <div class="tabs consult__tabs" role="tablist">
+      @for (t of tabs(); track t.key) {
+        <button class="tabs__tab consult__tab" type="button" role="tab" [class.tabs__tab--on]="store.tab() === t.key" [attr.aria-selected]="store.tab() === t.key" (click)="store.setTab(t.key)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span>{{ t.label }}
+          @if (t.count) {
+            <span class="consult__count">{{ t.count }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    @switch (store.tab()) {
+      @case ('exam') { <app-exam-tab /> }
+      @case ('ordo') { <app-ordo-tab /> }
+      @case ('lab') { <app-lab-tab /> }
+      @case ('plan') { <app-plan-tab /> }
+      @case ('courrier') { <app-courrier-tab /> }
+      @case ('close') { <app-close-tab /> }
+    }
+  </div>
+} @else {
+  <div class="skeleton consult__skeleton" aria-busy="true"></div>
+}

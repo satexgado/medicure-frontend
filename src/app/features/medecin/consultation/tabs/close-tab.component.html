@@ -1,0 +1,28 @@
+@if (c(); as c) {
+  <div class="close">
+    <section class="panel panel--flush">
+      <div class="close__head">Actes envoyés en facturation</div>
+      @for (a of c.acts; track $index) {
+        <div class="close__act">
+          <div class="close__label"><strong>{{ a.label }}</strong><span>{{ a.origin }}</span></div>
+          <strong class="close__price">{{ fcfa(a.amount) }}</strong>
+        </div>
+      }
+      <div class="close__act close__act--total"><span>Total</span><span class="close__price">{{ fcfa(c.acts_total) }}</span></div>
+      <p class="close__note">Les soins du plan sont facturés à leur réalisation par l'infirmier. Part patient et part mutuelle calculées à la caisse.</p>
+    </section>
+
+    <section class="panel">
+      <span class="panel__title">Récapitulatif</span>
+      @for (r of recap(); track r.text) {
+        <div class="close__recap" [class.close__recap--warn]="r.tone === 'warn'">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ r.icon }}</span>{{ r.text }}
+        </div>
+      }
+      <button type="button" class="btn btn--secondary btn--lg" (click)="print()">
+        <span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimer l'ordonnance
+      </button>
+      <button type="button" class="btn btn--primary close__submit" [disabled]="!canClose() || store.busy()" (click)="close()">Clôturer la consultation</button>
+    </section>
+  </div>
+}

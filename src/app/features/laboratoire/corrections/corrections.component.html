@@ -1,0 +1,48 @@
+<div class="page lab-narrow">
+  @if (current(); as d) {
+    <div class="lab-head">
+      <div>
+        <span class="page__eyebrow">{{ d.code }} · {{ d.patient.nom_complet }} · {{ d.tests.join(', ') }} · {{ d.status }}</span>
+        <h1 class="page__title">Corriger un résultat publié</h1>
+      </div>
+      <div class="lab-filters" role="group" aria-label="Demande publiée">
+        @for (c of rows(); track c.code) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="d.code === c.code" [attr.aria-pressed]="d.code === c.code" (click)="pick(c.code)">{{ c.patient.nom_complet }} · {{ c.code }}</button>
+        }
+      </div>
+    </div>
+
+    <section class="panel panel--flush">
+      @for (r of d.results; track r.id) {
+        <div class="lab-corr-row">
+          <strong>{{ r.label }}</strong>
+          <div class="lab-corr-value">
+            @if (r.corrected) { <s class="lab-muted">{{ r.old_value }}</s> }
+            <b [class.lab-crit]="r.flag === 'C'" [class.lab-out]="r.flag === 'H' || r.flag === 'B'">{{ r.value }}</b>
+            <span class="lab-muted">{{ r.unit }}</span>
+          </div>
+          <span class="lab-muted">{{ r.ref }}</span>
+          <div class="lab-corr-act">
+            @if (r.corrected) { <span class="lab-corrected">Corrigé {{ r.corrected_at }}</span> }
+            @else if (editing() !== r.id) { <button type="button" class="btn btn--ghost" (click)="edit(r)">Corriger</button> }
+          </div>
+        </div>
+        @if (editing() === r.id) {
+          <div class="lab-corr-edit">
+            <label><span>Nouvelle valeur</span>
+              <input class="lab-input" type="text" maxlength="40" [value]="value()" (input)="value.set($any($event.target).value)" /></label>
+            <label><span>Motif <span class="req">*</span> obligatoire</span>
+              <input class="lab-input" type="text" maxlength="200" placeholder="Ex. erreur de transcription" [value]="reason()" (input)="reason.set($any($event.target).value)" /></label>
+            <button type="button" class="btn btn--primary" [disabled]="!canPublish()" (click)="publish()">Publier la correction</button>
+          </div>
+        }
+      }
+    </section>
+
+    @for (l of log(); track l) {
+      <div class="notice"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span>{{ l }}</span></div>
+    }
+  } @else if (rows() !== null) {
+    <div class="empty"><strong>Aucun résultat publié à corriger</strong></div>
+  }
+</div>

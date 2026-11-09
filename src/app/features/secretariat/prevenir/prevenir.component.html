@@ -1,0 +1,31 @@
+<div class="page">
+  <div>
+    <span class="page__eyebrow">Patients sans compte portail dont le RDV a été modifié ou annulé</span>
+    <h1 class="page__title">À prévenir par téléphone</h1>
+  </div>
+
+  <div class="panel panel--flush">
+    @for (r of rows(); track r.id) {
+      <div class="row" [class.row--done]="r.done">
+        <div class="row__who"><strong>{{ r.patient.nom_complet }}</strong><span>{{ r.patient.code }}</span></div>
+        <div class="row__what"><span>{{ r.what }}</span><span class="row__muted">Motif : {{ r.reason }}</span></div>
+        <span class="row__tel">{{ r.patient.telephone }}</span>
+        <div class="row__action">
+          @if (!r.done && auth.hasPermission(Permission.AgendaModifier)) {
+            <button type="button" class="btn btn--primary" (click)="done(r)">
+              <span class="material-symbols-outlined" aria-hidden="true">call</span>Marquer prévenu
+            </button>
+          }
+          @if (r.done) {
+            <span class="status status--success"><span class="material-symbols-outlined" aria-hidden="true">check</span>Prévenu à {{ r.done_at }}</span>
+          }
+        </div>
+      </div>
+    }
+    @if (failed()) {
+      <div class="empty" role="alert"><strong>La liste n'a pas pu être chargée</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+    } @else if (rows() !== null && rows()!.length === 0) {
+      <div class="empty"><strong>Personne à prévenir.</strong></div>
+    }
+  </div>
+</div>

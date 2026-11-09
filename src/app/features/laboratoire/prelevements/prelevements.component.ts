@@ -1,0 +1,92 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Permission } from '../../../core/models/auth/permission.enum';
+import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { LabCard, LabLabel } from '../data/lab.model';
+import { LabService } from '../data/lab.service';
+import { errorText } from '../data/lab.util';
+
+/** Prélèvements : demandes à prélever puis à réceptionner, aperçu des étiquettes de tube. */
+@Component({
+  selector: 'app-lab-prelevements',
+  templateUrl: './prelevements.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LabPrelevementsComponent {
+  private readonly api = inject(LabService);
+  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+
+  /** Demande ouverte depuis le tableau ou une étiquette scannée (?code=DEM-…). */
+  readonly code = input<string>();
+
+  protected readonly cards = signal<LabCard[] | null>(null);
+  protected readonly picked = signal<string | null>(null);
+  protected readonly labels = signal<LabLabel[]>([]);
+  protected readonly busy = signal(false);
+  protected readonly canModify = computed(() => this.auth.hasPermission(Permission.LaboratoireModifier));
+
+  protected readonly current = computed<LabCard | null>(() => {
+    const list = this.cards() ?? [];
+    const wanted = this.picked() ?? this.code();
+    return list.find((c) => c.code === wanted) ?? list[0] ?? null;
+  });
+
+  constructor() {
+    this.load();
+    effect(() => {
+      const code = this.current()?.code;
+      untracked(() => {
+        if (code) this.api.labels(code).subscribe({ next: (l) => this.labels.set(l), error: () => this.labels.set([]) });
+        else this.labels.set([]);
+      });
+    });
+  }
+
+  private load(): void {
+    this.api.collections().subscribe({
+      next: (l) => {
+        this.cards.set(l);
+        this.api.refreshCounts();
+      },
+      error: () => this.cards.set([]),
+    });
+  }
+
+  protected select(card: LabCard): void {
+    this.picked.set(card.code);
+  }
+
+  protected printLabels(card: LabCard): void {
+    this.picked.set(card.code);
+    this.api.labelsPrinted(card.code).subscribe({ error: () => undefined });
+    // Le temps d'afficher l'aperçu de la bonne demande, puis boîte d'impression du navigateur (seules les étiquettes sortent).
+    setTimeout(() => window.print(), 250);
+  }
+
+  protected collected(card: LabCard): void {
+    this.step(this.api.collected(card.code), card, 'Prélèvement enregistré');
+  }
+
+  protected received(card: LabCard): void {
+    this.step(this.api.received(card.code), card, 'Échantillon reçu');
+  }
+
+  private step(call: ReturnType<LabService['collected']>, card: LabCard, message: string): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    call.subscribe({
+      next: (updated) => {
+        this.picked.set(card.code);
+        this.toast.success(`${message} à ${updated.status === 'Échantillon reçu' ? updated.received_at : updated.collected_at}.`);
+        this.busy.set(false);
+        this.load();
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.toast.error(errorText(e));
+        this.load();
+      },
+    });
+  }
+}

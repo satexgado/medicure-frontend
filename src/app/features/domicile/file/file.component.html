@@ -1,0 +1,40 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Demandes reçues par le portail et par téléphone</span>
+    <h1 class="page__title">Demandes de visite</h1>
+  </div>
+
+  <div class="chips" role="tablist" aria-label="Filtrer par statut">
+    @for (f of store.filters; track f) {
+      <button type="button" class="chip" role="tab" [class.chip--on]="store.filter() === f" [attr.aria-selected]="store.filter() === f" (click)="setFilter(f)">
+        {{ f }} <span class="home-count">{{ store.count(f) }}</span>
+      </button>
+    }
+  </div>
+
+  <section class="panel panel--flush" aria-label="Demandes de visite">
+    <div class="home-row home-row--head"><span>Patient · motif</span><span>Adresse · repère</span><span>Zone · forfait</span><span>Délai</span><span>Statut</span><span></span></div>
+    @for (r of store.rows(); track r.id) {
+      <div class="home-row" [class.home-row--on]="store.assigning()?.id === r.id">
+        <div class="home-cell"><strong>{{ r.patient.nom_complet }}</strong><span class="adm-muted">{{ r.motif }}</span></div>
+        <div class="home-cell"><span>{{ r.address }}</span><span class="adm-muted">{{ r.landmark }}</span></div>
+        <div class="home-cell">
+          <span class="home-zone"><span class="home-dot" [style.background]="r.zone?.color"></span>{{ r.zone?.name }}</span>
+          <span class="adm-muted">{{ fcfa(r.fee ?? 0) }}</span>
+        </div>
+        <div class="home-cell">
+          @if (r.eta) { <span>{{ r.eta.from }} – {{ r.eta.to }}</span> } @else { <span>{{ r.zone?.delay }}</span> }
+          <small class="adm-muted">{{ r.staff?.name }}</small>
+        </div>
+        <span><span class="status" [class]="'status status--' + tone[r.status]">{{ r.status }}</span></span>
+        <div class="home-act">
+          @if (action(r); as label) { <button type="button" class="btn btn--primary" (click)="act(r)">{{ label }}</button> }
+        </div>
+      </div>
+    } @empty {
+      @if (store.queue() !== null) {
+        <div class="empty"><strong>Aucune demande</strong><span>Les nouvelles demandes du portail et du téléphone apparaissent ici.</span></div>
+      }
+    }
+  </section>
+</div>

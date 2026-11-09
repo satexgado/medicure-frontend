@@ -1,0 +1,78 @@
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-bg);
+
+  &__card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-accent);
+
+    .material-symbols-outlined {
+      font-size: 40px;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: var(--text-xl-lh);
+    color: var(--color-text-primary);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  &__notice,
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+  }
+
+  &__notice {
+    background: var(--color-info-tint);
+    color: var(--color-info-text);
+  }
+
+  &__error {
+    background: var(--color-danger-tint);
+    color: var(--color-danger-text);
+  }
+
+  &__submit {
+    height: var(--control-h-touch);
+    font-size: var(--text-lg);
+  }
+}
+
+.login__check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 14px; color: var(--color-text-secondary); }
+.login__secret { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }
+.login__hint { color: var(--color-text-secondary); }
+.login__codes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-family: ui-monospace, Consolas, monospace; font-size: 17px; li { padding: 6px 10px; background: var(--color-sunken); border-radius: 6px; text-align: center; } }
+
+.login__qr { display: grid; justify-items: center; gap: 8px; text-align: center; }

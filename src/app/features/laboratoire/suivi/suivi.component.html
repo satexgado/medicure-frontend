@@ -1,0 +1,56 @@
+<div class="page page--wide">
+  <div class="lab-head">
+    <div>
+      <span class="page__eyebrow">{{ today }}</span>
+      <h1 class="page__title">Suivi des demandes</h1>
+    </div>
+    <div class="lab-filters">
+      <button type="button" class="chip chip--sm" [class.chip--on]="urgentOnly()" [attr.aria-pressed]="urgentOnly()" (click)="toggleUrgent()">Urgents seulement</button>
+      @if (board(); as b) {
+        <select class="lab-select" aria-label="Service" [value]="service()" (change)="setService($any($event.target).value)">
+          <option value="">Tous services</option>
+          @for (s of b.services; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+        <select class="lab-select" aria-label="Prescripteur" [value]="prescriber() ?? ''" (change)="setPrescriber($any($event.target).value)">
+          <option value="">Tous prescripteurs</option>
+          @for (p of b.prescribers; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      }
+    </div>
+  </div>
+
+  <form class="lab-scan" (submit)="$event.preventDefault(); open()">
+    <span class="material-symbols-outlined" aria-hidden="true">barcode_scanner</span>
+    <input type="text" placeholder="Scanner une étiquette ou rechercher une demande (numéro, patient)" aria-label="Scanner une étiquette ou rechercher une demande"
+           [value]="scan()" (input)="scan.set($any($event.target).value)" />
+  </form>
+
+  @if (failed()) {
+    <div class="empty" role="alert"><strong>Le tableau n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+  }
+
+  <div class="lab-board">
+    @for (c of board()?.columns ?? []; track c.title) {
+      <section class="lab-col" [attr.aria-label]="c.title">
+        <header><strong>{{ c.title }}</strong><span class="lab-col__count">{{ c.cards.length }}</span></header>
+        @for (d of c.cards; track d.code) {
+          <article class="lab-card" [class.lab-card--urgent]="d.urgent">
+            <div class="lab-card__top">
+              <span>{{ d.code }}</span>
+              @if (d.urgent) { <span class="lab-urgent"><span class="material-symbols-outlined" aria-hidden="true">emergency</span>URGENT</span> }
+            </div>
+            <strong>{{ d.patient.nom_complet }}</strong>
+            <span class="lab-card__tests">{{ d.tests.join(', ') }}</span>
+            <span class="lab-card__meta">{{ d.presc }} · {{ d.service }}</span>
+            @if (d.critical) {
+              <span class="lab-card__crit"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span>Résultat critique</span>
+            }
+            @if (action(d); as label) {
+              <button type="button" class="lab-card__action" (click)="run(d)">{{ label }}</button>
+            }
+          </article>
+        }
+      </section>
+    }
+  </div>
+</div>

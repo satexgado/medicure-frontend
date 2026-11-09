@@ -1,0 +1,64 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Urgences · {{ board()?.now }}</span>
+      <h1 class="page__title">Tableau des urgences</h1>
+    </div>
+    <div class="er-head">
+      @for (c of board()?.counts; track c.level) {
+        <span class="er-count" [style.background]="style(c.level).bg" [style.color]="style(c.level).fg" [attr.aria-label]="'Niveau ' + c.level + ' : ' + c.count">{{ c.level }} · {{ c.count }}</span>
+      }
+      @if (canRegister()) {
+        <a class="btn er-new" routerLink="/urgences/arrivee"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvelle arrivée</a>
+      }
+    </div>
+  </div>
+
+  @if (board(); as b) {
+    <div class="er-bar">
+      <span>{{ summary(b) }}@if (b.untriaged) { · <strong>{{ b.untriaged }} à trier</strong> }</span>
+      <button type="button" class="btn btn--secondary" (click)="wall.set(true)"><span class="material-symbols-outlined" aria-hidden="true">tv</span>Affichage mural</button>
+    </div>
+
+    <section class="panel panel--flush" aria-label="Patients présents">
+      <div class="er-row er-row--head"><span>Niveau</span><span>Patient</span><span>Motif</span><span>Depuis l'arrivée</span><span>Box</span><span>Soignant</span><span>Statut</span></div>
+      @for (r of b.rows; track r.id) {
+        <button type="button" class="er-row er-row--btn" (click)="open(r)">
+          <span class="er-level" [style.background]="style(r.level).bg" [style.color]="style(r.level).fg"><strong>{{ r.level ?? '?' }}</strong><small>{{ r.level_label ?? 'À trier' }}</small></span>
+          <span class="er-cell"><strong>{{ r.name }}</strong><small class="adm-muted">{{ r.sex === 'F' ? 'Femme' : r.sex === 'M' ? 'Homme' : 'Sexe ?' }} · {{ r.age ?? 'âge ?' }}</small></span>
+          <span>{{ r.motif ?? 'Motif à préciser' }}</span>
+          <span class="er-cell"><strong class="er-elapsed" [class.er-late]="r.overdue">{{ elapsed(r) }}</strong>@if (r.overdue) { <small class="er-late">Délai dépassé ({{ r.delay }} min)</small> }</span>
+          <strong>{{ r.box ?? '—' }}</strong>
+          <span>{{ r.staff ?? '—' }}</span>
+          <span><span class="status" [class]="'status status--' + tone[r.status]">{{ r.status }}</span></span>
+        </button>
+      } @empty {
+        <div class="empty"><strong>Aucun patient aux urgences</strong></div>
+      }
+    </section>
+  }
+</div>
+
+@if (wall(); as _) {
+  <div class="er-wall" role="dialog" aria-label="Affichage mural des urgences">
+    <div class="er-wall__head">
+      <span class="er-wall__title">Urgences · {{ board()?.now }}</span>
+      <div class="er-head">
+        @for (c of board()?.counts; track c.level) { <span class="er-count er-count--big" [style.background]="style(c.level).bg" [style.color]="style(c.level).fg">{{ c.level }} · {{ c.count }}</span> }
+        <button type="button" class="er-wall__quit" (click)="wall.set(false)">Quitter</button>
+      </div>
+    </div>
+    <div class="er-wall__list">
+      @for (r of board()?.rows; track r.id) {
+        <div class="er-wall__row">
+          <span class="er-wall__level" [style.background]="style(r.level).bg" [style.color]="style(r.level).fg">{{ r.level ?? '?' }}</span>
+          <span class="er-wall__name">{{ wallName(r) }}</span>
+          <span class="er-wall__motif">{{ r.motif ?? '' }}</span>
+          <span class="er-wall__time" [class.er-wall__time--late]="r.overdue">{{ elapsed(r) }}</span>
+          <span class="er-wall__box">{{ r.box ?? '—' }}</span>
+          <span>{{ r.status }}</span>
+        </div>
+      }
+    </div>
+  </div>
+}

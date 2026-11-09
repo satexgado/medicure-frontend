@@ -1,0 +1,90 @@
+@if (c(); as c) {
+  <div class="exam">
+    <div class="exam__models">
+      <span class="exam__muted">Modèle</span>
+      @for (m of c.models; track m) {
+        <button type="button" class="chip chip--sm chip--round" [class.chip--on]="c.model === m" [attr.aria-pressed]="c.model === m" [disabled]="store.readOnly()" (click)="setModel(m)">{{ m }}</button>
+      }
+    </div>
+
+    <section class="panel">
+      <div class="exam__head">
+        <span class="panel__title">Constantes du jour</span>
+        @if (c.today_vitals; as v) {
+          <span class="exam__muted">Saisies par {{ v.recorded_by }}, à {{ v.recorded_at }}</span>
+        }
+      </div>
+      @if (tiles().length) {
+        <div class="tiles">
+          @for (t of tiles(); track t.label) {
+            <div class="tile" [class.tile--warn]="t.warn">
+              <span class="tile__label">{{ t.label }}</span>
+              <span class="tile__value">{{ t.value }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="exam__muted">Aucune constante prise aujourd'hui pour ce patient.</p>
+      }
+    </section>
+
+    <section class="panel form-grid">
+      <div class="field form-grid__full">
+        <label for="motif">Motif</label>
+        <input id="motif" class="input exam__input" [value]="c.motif ?? ''" [disabled]="store.readOnly()" (change)="saveText('motif', $event)" />
+      </div>
+      <div class="field">
+        <label for="histoire">Histoire de la maladie</label>
+        <textarea id="histoire" class="exam__area" rows="4" [value]="c.histoire ?? ''" [disabled]="store.readOnly()" (change)="saveText('histoire', $event)"></textarea>
+      </div>
+      <div class="field">
+        <label for="examen">Examen clinique</label>
+        <textarea id="examen" class="exam__area" rows="4" [value]="c.examen ?? ''" [disabled]="store.readOnly()" (change)="saveText('examen', $event)"></textarea>
+      </div>
+
+      @for (label of extraFields(); track label) {
+        <div class="field">
+          <label [for]="'mf-' + label">{{ label }} <span class="exam__muted">· {{ c.model }}</span></label>
+          <input [id]="'mf-' + label" class="input exam__input" [value]="extra(label)" [disabled]="store.readOnly()" (change)="saveExtra(label, $event)" />
+        </div>
+      }
+
+      <div class="field">
+        <label for="hypotheses">Hypothèses</label>
+        <textarea id="hypotheses" class="exam__area" rows="2" [value]="c.hypotheses ?? ''" [disabled]="store.readOnly()" (change)="saveText('hypotheses', $event)"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="exam__label">Diagnostic · CIM-10</span>
+        @if (c.diagnosis; as dx) {
+          <div class="dx">
+            <span class="dx__code">{{ dx.code }}</span>
+            <span class="dx__label">{{ dx.label }}</span>
+            @if (!store.readOnly()) {
+              <button type="button" class="btn btn--ghost" (click)="clearDx()">Changer</button>
+            }
+          </div>
+        } @else if (!store.readOnly()) {
+          <div class="dx__search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input [value]="dxQuery()" (input)="dxQuery.set($any($event.target).value)" placeholder="Code ou libellé (ex. palu, B50)" aria-label="Rechercher un diagnostic" />
+          </div>
+          <div class="dx__results">
+            @for (d of dxResults(); track d.code) {
+              <button type="button" class="dx__result" (click)="pickDx(d)"><span class="dx__code">{{ d.code }}</span><span>{{ d.label }}</span></button>
+            } @empty {
+              <span class="exam__muted dx__empty">Aucun code trouvé.</span>
+            }
+          </div>
+        } @else {
+          <span class="exam__muted">Non renseigné</span>
+        }
+      </div>
+
+      <div class="field form-grid__full">
+        <label for="conclusion">Conclusion</label>
+        <textarea id="conclusion" class="exam__area" rows="2" placeholder="Synthèse et conduite à tenir" [value]="c.conclusion ?? ''" [disabled]="store.readOnly()" (change)="saveText('conclusion', $event)"></textarea>
+      </div>
+    </section>
+  </div>
+}

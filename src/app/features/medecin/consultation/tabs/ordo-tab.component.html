@@ -1,0 +1,83 @@
+<div class="ordo">
+  <div class="ordo__bar">
+    <div class="chips ordo__add">
+      <span class="ordo__muted">Ajouter</span>
+      @for (d of drugs(); track d.id) {
+        <button type="button" class="btn btn--secondary" [disabled]="!canAdd()" (click)="store.addDrug(d)">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ d.name }}
+        </button>
+      }
+    </div>
+    @if (validated(); as at) {
+      <span class="pill pill--ok"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Validée à {{ at }}</span>
+    }
+  </div>
+
+  <section class="panel panel--flush">
+    <div class="line line--head"><span>Médicament</span><span>Forme</span><span>Dose</span><span>Posologie</span><span>Durée</span><span></span></div>
+
+    @for (l of lines(); track l.id) {
+      <div class="line__block">
+        <div class="line">
+          <strong>{{ l.name }}</strong>
+          <span>{{ l.forme }}</span>
+          <span>{{ l.dose }}</span>
+          @if (editingId() === l.id) {
+            <input class="input ordo__edit" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="save(l)" aria-label="Posologie" />
+          } @else {
+            <span>{{ l.posologie }}</span>
+          }
+          <span>{{ l.duree }}</span>
+          <div class="line__actions">
+            @if (editingId() === l.id) {
+              <button type="button" class="btn btn--primary" (click)="save(l)">Enregistrer</button>
+            } @else if (canEdit()) {
+              <button type="button" class="btn btn--secondary" (click)="edit(l)">Modifier</button>
+              <button type="button" class="btn btn--ghost ordo__remove" (click)="store.removeLine(l)">Retirer</button>
+            }
+          </div>
+        </div>
+
+        @if (l.allergy_status === 'pending') {
+          <div class="alert" role="alert">
+            <div class="alert__title"><span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergie déclarée : {{ l.allergy_substance }}. {{ l.name }} appartient à cette famille.</div>
+            @if (canEdit()) {
+              <div class="alert__actions">
+                <input class="input" [value]="reasonOf(l)" (input)="setReason(l, $any($event.target).value)" placeholder="Motif pour maintenir la prescription" aria-label="Motif pour maintenir la prescription" />
+                <button type="button" class="btn alert__keep" (click)="override(l)">Maintenir avec ce motif</button>
+                <button type="button" class="btn alert__drop" (click)="store.removeLine(l)">Retirer le médicament</button>
+              </div>
+            }
+            <span class="alert__note">Alerte non bloquante : vous pouvez poursuivre la consultation.</span>
+          </div>
+        }
+        @if (l.allergy_status === 'overridden') {
+          <div class="overridden"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Alerte allergie passée outre · motif : {{ l.allergy_reason }}</div>
+        }
+        @for (e of l.events; track $index) {
+          @if (e.kind !== 'allergie') {
+            <div class="history">
+              <span class="material-symbols-outlined" aria-hidden="true">history</span>
+              @if (e.kind === 'posologie') {
+                {{ eventText(e) }} <s>{{ e.from }}</s> → <b>{{ e.to }}</b> · {{ e.user }}
+              } @else {
+                {{ eventText(e) }}
+              }
+            </div>
+          }
+        }
+      </div>
+    } @empty {
+      <div class="empty"><strong>Aucun médicament prescrit</strong><span>Ajoutez des médicaments depuis le catalogue ci-dessus.</span></div>
+    }
+  </section>
+
+  <div class="ordo__foot">
+    <button type="button" class="btn btn--secondary btn--lg" (click)="print()">
+      <span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimer
+    </button>
+    @if (!validated() && canValidate()) {
+      <button type="button" class="btn btn--primary btn--lg" [disabled]="!lines().length" (click)="store.validatePrescription()">Valider l'ordonnance</button>
+    }
+  </div>
+</div>

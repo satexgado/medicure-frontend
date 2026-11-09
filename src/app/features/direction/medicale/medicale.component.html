@@ -1,0 +1,47 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ store.periodLabel() }} · {{ serviceLabel() }}</span>
+      <h1 class="page__title">Direction médicale</h1>
+    </div>
+    <span class="adm-muted">Survolez un indicateur pour voir sa définition</span>
+  </div>
+
+  @if (store.failed()) { <div class="empty"><strong>Tableau de bord indisponible</strong></div> }
+  <app-kpi-grid />
+
+  <div class="dr-cols">
+    <div class="dr-stack">
+      <section class="panel dr-card" aria-label="Délai de rendu des analyses">
+        <div class="dr-card__head">
+          <strong class="dr-h">Délai de rendu des analyses (heures)</strong>
+          <span class="dr-legend"><span><i class="dr-key dr-key--all"></i>Toutes</span><span><i class="dr-key dr-key--urg"></i>Urgentes</span><span><i class="dr-key dr-key--goal"></i>Objectif {{ store.data()?.medical?.lab_goal_hours }} h</span></span>
+        </div>
+        <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" width="100%" [attr.height]="height" preserveAspectRatio="none" role="img" aria-label="Courbes du délai de rendu des analyses">
+          <line x1="0" [attr.y1]="goalY()" [attr.x2]="width" [attr.y2]="goalY()" stroke="#C8862A" stroke-width="2" stroke-dasharray="6 5"></line>
+          @for (p of all(); track $index) { <polyline [attr.points]="p" fill="none" stroke="#0F6B5C" stroke-width="3"></polyline> }
+          @for (p of urgent(); track $index) { <polyline [attr.points]="p" fill="none" stroke="#C0262D" stroke-width="3"></polyline> }
+        </svg>
+        <div class="dr-bars__labels">@for (l of lab().labels; track $index) { <span>{{ l }}</span> }</div>
+        @if (!all().length) { <span class="adm-muted">Aucune analyse validée sur ces jours.</span> }
+      </section>
+
+      <div class="dr-pair">
+        <section class="panel dr-card" aria-label="Occupation des lits">
+          <strong class="dr-h">Occupation des lits</strong>
+          @for (o of store.data()?.medical?.occupancy; track o.label) {
+            <div class="dr-occ"><div class="dr-occ__top"><span>{{ o.label }}</span><strong>{{ o.percent === null ? '—' : o.percent + ' %' }}</strong></div><div class="dr-hbar__track"><span class="dr-hbar__fill" [style.width.%]="o.percent ?? 0"></span></div></div>
+          }
+          <div class="dr-occ"><div class="dr-occ__top"><span>Objectif</span><strong>{{ goalPct() }} %</strong></div><div class="dr-hbar__track"><span class="dr-hbar__fill dr-hbar__fill--goal" [style.width.%]="goalPct()"></span></div></div>
+        </section>
+        <section class="panel dr-card" aria-label="Visites à domicile par zone">
+          <strong class="dr-h">Visites à domicile par zone</strong>
+          @for (z of zones(); track z.label) {
+            <div class="dr-zone"><span>{{ z.label }}</span><span class="dr-hbar__track"><span class="dr-hbar__fill" [style.width.%]="z.pct" [style.background]="z.color"></span></span><strong>{{ z.value }}</strong></div>
+          } @empty { <span class="adm-muted">Aucune demande sur la période.</span> }
+        </section>
+      </div>
+    </div>
+    <app-dr-alerts />
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<div class="page">
+  <div>
+    <span class="page__eyebrow">Zone lointaine : validation manuelle avant affectation</span>
+    <h1 class="page__title">Demandes hors zone</h1>
+  </div>
+
+  @for (r of store.toValidate(); track r.id) {
+    <section class="panel home-out" [attr.aria-label]="'Demande de ' + r.patient.nom_complet">
+      <div class="home-out__head">
+        <div class="home-cell">
+          <strong class="home-out__name">{{ r.patient.nom_complet }}</strong>
+          <span>{{ r.address }}@if (r.landmark) { · {{ r.landmark }} }</span>
+          <span class="adm-muted">Motif : {{ r.motif }} · reçue à {{ r.received_at }} via {{ r.channel }}</span>
+        </div>
+        <div class="home-cell home-cell--end">
+          <strong>{{ r.distance_km === null ? '' : r.distance_km + ' km' }}</strong>
+          <span class="adm-muted">{{ r.zone?.name }}</span>
+        </div>
+      </div>
+
+      <div class="home-out__body">
+        <label class="adm-field">
+          <span>Forfait ajusté (FCFA)</span>
+          <input class="adm-input home-out__fee" inputmode="numeric" [value]="fee(r)" [disabled]="!canDecide()" (input)="setFee(r, $any($event.target).value)" />
+        </label>
+        <div class="chips" role="group" aria-label="Motif de refus">
+          @for (reason of reasons(); track reason) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="picked()[r.id] === reason" [disabled]="!canDecide()" (click)="pick(r, reason)">{{ reason }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="home-out__foot">
+        <span class="adm-muted">Le patient voit le forfait et le délai dans son portail ; sans compte, il est rappelé.</span>
+        @if (canDecide()) {
+          <div class="home-out__btns">
+            <button type="button" class="btn btn--secondary" [disabled]="busy() === r.id" (click)="refuse(r)">Refuser avec ce motif</button>
+            <button type="button" class="btn btn--primary btn--lg" [disabled]="busy() === r.id" (click)="accept(r)">Accepter · forfait {{ fcfa(amount(r)) }}</button>
+          </div>
+        }
+      </div>
+    </section>
+  } @empty {
+    @if (store.queue() !== null) {
+      <div class="empty"><strong>Aucune demande hors zone en attente.</strong></div>
+    }
+  }
+</div>

@@ -1,0 +1,52 @@
+<div class="inf-page">
+  <div class="inf-chips" role="group" aria-label="Patient">
+    @for (p of store.patients(); track p.code) {
+      <button type="button" class="inf-choice" [class.inf-choice--on]="code() === p.code" [attr.aria-pressed]="code() === p.code" (click)="choose(p.code)">
+        {{ p.room }} · {{ p.nom_complet.split(' ')[0] }}
+      </button>
+    }
+  </div>
+  @if (current(); as p) {
+    <h1 class="inf-title">Courbes · {{ p.nom_complet }}</h1>
+  }
+
+  <div class="inf-charts">
+    @for (c of charts(); track c.key) {
+      <figure class="inf-chart">
+        <figcaption><strong>{{ c.label }}</strong><strong [style.color]="c.color">{{ c.last }}</strong></figcaption>
+        <svg viewBox="0 0 240 90" width="100%" height="90" preserveAspectRatio="none" role="img" [attr.aria-label]="c.label">
+          <rect x="0" [attr.y]="c.bandY" width="240" [attr.height]="c.bandH" fill="var(--color-success-tint)" />
+          <polyline [attr.points]="c.points" fill="none" [attr.stroke]="c.color" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+        </svg>
+        <small>Zone verte : valeurs normales</small>
+      </figure>
+    }
+  </div>
+
+  @if (history(); as h) {
+    <section class="panel panel--flush inf-table" aria-label="Historique des constantes">
+      <div class="inf-trow inf-trow--head"><span>Heure</span><span>TA</span><span>FC</span><span>T°</span><span>FR</span><span>SpO2</span><span>Douleur</span><span>Soignant</span></div>
+      @for (r of h.rows; track r.id) {
+        <div class="inf-trow" [class.inf-trow--off]="r.status === 'superseded'">
+          <strong>{{ when(r) }}</strong>
+          <span [class.inf-out]="r.flags.blood_pressure">{{ ta(r) }}</span>
+          <span [class.inf-out]="r.flags.pulse">{{ fmt(r.pulse) }}</span>
+          <span [class.inf-out]="r.flags.temperature">{{ fmt(r.temperature) }}</span>
+          <span [class.inf-out]="r.flags.respiratory_rate">{{ fmt(r.respiratory_rate) }}</span>
+          <span [class.inf-out]="r.flags.spo2">{{ fmt(r.spo2, ' %') }}</span>
+          <span>{{ fmt(r.pain) }}</span>
+          <span class="inf-trow__by">
+            {{ r.by }}
+            @if (r.unsynced) { <span class="material-symbols-outlined" title="Non synchronisé" aria-label="Non synchronisé">cloud_upload</span> }
+            @if (r.status === 'superseded') { <small>version non retenue</small> }
+            @if (r.status === 'pending') { <small>en attente d'arbitrage</small> }
+          </span>
+        </div>
+      } @empty {
+        <div class="empty"><strong>Aucune constante enregistrée</strong></div>
+      }
+    </section>
+  } @else if (store.failed()) {
+    <div class="empty" role="alert"><strong>Les constantes n'ont pas pu être chargées</strong></div>
+  }
+</div>

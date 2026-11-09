@@ -1,0 +1,43 @@
+<div class="page page--wide">
+  @if (stay(); as s) {
+    <section class="panel hp-head" aria-label="Séjour">
+      <div class="hp-cell"><strong class="hp-name">{{ s.patient.name }}</strong><span class="adm-muted">{{ s.patient.age ?? '?' }} ans · {{ s.patient.sex === 'F' ? 'F' : 'H' }} · {{ s.patient.code }}</span></div>
+      <div class="hp-cell hp-cell--sep"><span class="adm-muted">Lit</span><strong>{{ s.bed ? s.bed.code + ' · ' + s.bed.service : 'Sorti' }}</strong></div>
+      <div class="hp-cell hp-cell--sep"><span class="adm-muted">Séjour</span><strong>J{{ s.day }} · sortie prévue J{{ s.expected_days }}</strong></div>
+      <div class="hp-cell hp-cell--sep"><span class="adm-muted">Responsable</span><strong>{{ s.doctor }}</strong></div>
+      <span class="hp-allergy" [class.hp-allergy--on]="s.patient.allergies.length"><span class="material-symbols-outlined" aria-hidden="true">allergy</span>{{ s.patient.allergies.length ? 'Allergie : ' + s.patient.allergies.join(', ') : 'Aucune allergie connue' }}</span>
+    </section>
+    <span class="adm-muted">Motif : {{ s.motif }}</span>
+
+    <div class="hp-tabs">
+      <div class="tabs" role="tablist">
+        @for (t of tabs; track t.key) {
+          <button type="button" class="tabs__tab" role="tab" [class.tabs__tab--on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button>
+        }
+      </div>
+      @if (s.status === 'En cours' && canPrescribe()) {
+        <button type="button" class="btn btn--outline" (click)="prescribe()"><span class="material-symbols-outlined" aria-hidden="true">medication</span>Prescrire</button>
+      }
+      @if (s.status === 'En cours' && canDischarge()) {
+        <a class="btn btn--primary" [routerLink]="['/hospitalisation/sortie', s.id]"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Préparer la sortie</a>
+      }
+    </div>
+
+    @if (prescribeError()) { <p class="notice notice--error" role="alert">{{ prescribeError() }}</p> }
+    @if (!canClinical()) {
+      <div class="empty"><strong>Dossier médical réservé</strong><span>Les prescriptions, soins, constantes et examens du séjour ne s'affichent qu'avec le droit d'accès au dossier médical.</span></div>
+    } @else {
+      <section class="panel panel--flush" aria-label="Contenu de l'onglet">
+        @for (r of rows(); track $index) {
+          <div class="hp-line">
+            <span class="adm-muted">{{ r.a }}</span>
+            <span class="hp-cell"><strong>{{ r.b }}</strong>@if (r.c) { <small class="adm-muted">{{ r.c }}</small> }</span>
+            @if (r.badge) { <span class="status" [class]="'status status--' + tone[r.tone]">{{ r.badge }}</span> }
+          </div>
+        } @empty {
+          @if (rows() !== null) { <div class="empty"><strong>Rien à afficher depuis l'admission</strong></div> }
+        }
+      </section>
+    }
+  }
+</div>

@@ -1,0 +1,97 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ heading() }}</span>
+      <h1 class="page__title">Mes patients du jour</h1>
+      @if (identity()) {
+        <span class="page__eyebrow">{{ identity() }}</span>
+      }
+    </div>
+    <button class="btn btn--primary btn--lg" type="button" [disabled]="calling() || !day()" (click)="callNext()">
+      <span class="material-symbols-outlined" aria-hidden="true">campaign</span>Appeler le patient suivant
+    </button>
+  </div>
+
+  @if (error() === 'noprofile') {
+    <div class="panel empty"><strong>Aucun profil de médecin n'est associé à votre compte</strong><span>Demandez à l'administrateur de relier votre compte à votre fiche praticien.</span></div>
+  } @else if (error() === 'failed') {
+    <div class="panel empty" role="alert"><strong>La journée n'a pas pu être chargée</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+  } @else {
+    <div class="grid">
+      <section class="panel panel--flush">
+        <div class="panel__head">Mes patients du jour</div>
+        @for (r of day()?.appointments ?? []; track r.appointment_id) {
+          <div class="row" [class.row--ready]="r.status === 'En attente' || r.status === 'En consultation'">
+            <span class="row__time">{{ r.start }}</span>
+            <div class="row__who">
+              <strong>{{ r.patient.nom_complet }}</strong>
+              <span>{{ r.patient.age ?? '—' }} ans · {{ r.motif }}</span>
+            </div>
+            <div class="row__status">
+              <span [class]="rowClass(r)">{{ r.status_label }}</span>
+              <span class="row__wait" [class.row__wait--long]="isLongWait(r)">{{ waitLabel(r) }}</span>
+            </div>
+            <button class="btn btn--secondary" type="button" (click)="open(r)">Ouvrir</button>
+          </div>
+        } @empty {
+          @if (day()) {
+            <div class="empty"><strong>Aucun patient aujourd'hui</strong></div>
+          } @else {
+            <div class="skeleton row-skeleton"></div>
+          }
+        }
+      </section>
+
+      <aside class="alerts" aria-label="Alertes">
+        <h2 class="alerts__title">Alertes</h2>
+
+        @for (c of alerts()?.critical ?? []; track c.id) {
+          <section class="crit" [class.crit--done]="c.acknowledged_at">
+            <div class="crit__head">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ c.acknowledged_at ? 'task_alt' : 'emergency' }}</span>
+              {{ c.acknowledged_at ? 'Résultat critique · pris en compte à ' + c.acknowledged_at : 'Résultat critique' }}
+            </div>
+            <div class="crit__body">
+              <strong>{{ c.patient.nom_complet }}{{ c.location ? ' · ' + c.location : '' }}</strong>
+              <span>{{ c.test }} <b class="crit__value">{{ c.value }} {{ c.unit }}</b>{{ c.reference ? ' (réf. ' + c.reference + ')' : '' }}</span>
+              <span class="crit__muted">Validé par {{ c.validated_by }} à {{ c.validated_at }}{{ c.called_at ? ' · appel tracé à ' + c.called_at : '' }}</span>
+              @if (!c.acknowledged_at) {
+                <div class="crit__actions">
+                  <button type="button" class="btn crit__ack" (click)="acknowledge(c)">Accuser réception</button>
+                  <button type="button" class="btn btn--secondary" (click)="openCritical(c)">Voir le résultat</button>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (alerts()?.notices?.length) {
+          <section class="note">
+            <span class="material-symbols-outlined note__icon note__icon--info" aria-hidden="true">lab_profile</span>
+            <div>
+              <strong>{{ alerts()!.notices.length }} résultat{{ alerts()!.notices.length > 1 ? 's validés reçus' : ' validé reçu' }}</strong>
+              @for (n of alerts()!.notices; track n.id) {
+                <div>{{ n.patient }} · {{ n.summary }}</div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (alerts()?.late_care; as late) {
+          <a class="note note--link" routerLink="/medecin/suivi">
+            <span class="material-symbols-outlined note__icon note__icon--warn" aria-hidden="true">alarm</span>
+            <div>
+              <strong>Soin en retard</strong>
+              <div>{{ late.patient }} · {{ late.detail }} prévu à {{ late.scheduled }} · +{{ late.minutes }} min</div>
+              <span class="note__link">Voir le suivi des soins</span>
+            </div>
+          </a>
+        }
+
+        @if (alerts() && !alerts()!.critical.length && !alerts()!.notices.length && !alerts()!.late_care) {
+          <p class="alerts__none">Aucune alerte.</p>
+        }
+      </aside>
+    </div>
+  }
+</div>

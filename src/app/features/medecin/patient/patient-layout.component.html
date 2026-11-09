@@ -1,0 +1,27 @@
+@if (store.error() === 'forbidden') {
+  <div class="panel empty"><strong>Accès refusé</strong><span>Votre profil n'a pas le droit de lire le dossier médical.</span></div>
+} @else if (store.error() === 'notfound') {
+  <div class="panel empty"><strong>Dossier introuvable</strong><span>Vérifiez l'identifiant ou relancez une recherche.</span></div>
+} @else if (store.error() === 'failed') {
+  <div class="panel empty" role="alert"><strong>Le dossier n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+} @else if (file(); as f) {
+  <section class="band" aria-label="Patient">
+    <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="band__who">
+      <strong class="band__name">{{ f.patient.nom_complet }}</strong>
+      <span>{{ identity() }}</span>
+    </div>
+    <div class="band__cell"><small>Identifiant</small><strong>{{ f.patient.code }}</strong></div>
+    <div class="band__cell"><small>Couverture</small><strong>{{ coverage() }}</strong></div>
+    @if (f.allergies.length) {
+      <div class="band__allergy" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergies : {{ store.allergies().join(', ') }}
+      </div>
+    } @else {
+      <div class="band__none">Aucune allergie connue</div>
+    }
+  </section>
+  <router-outlet />
+} @else {
+  <div class="skeleton band__skeleton" aria-busy="true"></div>
+}

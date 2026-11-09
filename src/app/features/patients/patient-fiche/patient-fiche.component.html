@@ -1,0 +1,152 @@
+@if (error() === 'notfound') {
+  <div class="panel empty"><strong>Dossier introuvable</strong><span>Vérifiez l'identifiant ou relancez une recherche.</span></div>
+} @else if (error() === 'failed') {
+  <div class="panel empty" role="alert"><strong>Le dossier n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+} @else if (patient(); as p) {
+  <div class="page page--wide">
+    @if (p.redirected_from) {
+      <p class="notice notice--warning" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">merge</span>
+        L'identifiant {{ p.redirected_from }} correspond à un dossier fusionné : voici le dossier conservé, {{ p.code }}.
+      </p>
+    }
+
+    @if (!p.identite_verifiee) {
+      <p class="notice notice--warning" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+        <span><strong>Dossier ouvert depuis le portail : identité à vérifier.</strong> Contrôlez une pièce d'identité au guichet, complétez le sexe si besoin, puis confirmez.</span>
+        @if (auth.hasPermission(Permission.DossierAdminModifier)) {
+          <button type="button" class="btn btn--secondary" [disabled]="verifying()" (click)="verify()">Identité vérifiée</button>
+        }
+      </p>
+    }
+    @if (p.identite_verifiee && auth.hasPermission(Permission.DossierAdminModifier)) {
+      <p class="notice" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">key</span>
+        @if (issuedCode(); as c) {
+          <span><strong>Code d'activation du portail : {{ c.code }}</strong> (valable {{ c.valid_hours }} h, affiché une seule fois). Remettez-le au patient en main propre.</span>
+        } @else {
+          <span>Accès du patient à ses résultats sur le portail : remettez-lui un code après avoir contrôlé sa pièce d'identité.</span>
+          <button type="button" class="btn btn--secondary" (click)="issueCode()">Remettre un code portail</button>
+        }
+      </p>
+      @if (p.compte_portail) {
+        <p class="notice" role="status">
+          <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+          @if (resetCode(); as r) {
+            <span><strong>Code de nouveau mot de passe : {{ r.code }}</strong> (valable {{ r.valid_hours }} h, affiché une seule fois). Remettez-le au patient en main propre.</span>
+          } @else {
+            <span>Mot de passe du portail oublié : après contrôle de la pièce d'identité, remettez-lui un code pour en choisir un nouveau.</span>
+            <button type="button" class="btn btn--secondary" (click)="issueResetCode()">Remettre un code de nouveau mot de passe</button>
+          }
+        </p>
+      }
+    }
+    @if (companions().length) {
+      <section class="panel" aria-label="Accompagnants invités">
+        <strong>Accompagnants invités depuis le portail</strong>
+        @for (c of companions(); track c.id) {
+          <p class="notice" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ c.status === 'Actif' ? 'verified_user' : 'group_add' }}</span>
+            <span><strong>{{ c.name }}</strong> · {{ c.relation }}@if (c.phone) { · {{ c.phone }} } — droits : rendez-vous {{ c.rights.appointments ? 'oui' : 'non' }}, factures {{ c.rights.bills ? 'oui' : 'non' }} (jamais les résultats) ·
+              @if (companionCodes()[c.id]; as code) { <strong>code d'accès : {{ code }}</strong> (valable 72 h, affiché une seule fois ; remettez-le en main propre) }
+              @else if (c.status === 'Actif') { confirmé{{ c.confirmed_at ? ' le ' + c.confirmed_at : '' }}{{ c.activated ? ', accès activé' : ', accès pas encore activé' }} }
+              @else { en attente de confirmation au guichet }</span>
+            @if (c.status === 'En attente' && auth.hasPermission(Permission.DossierAdminModifier)) {
+              <button type="button" class="btn btn--secondary" [disabled]="!c.phone" [title]="c.phone ? '' : 'Numéro de téléphone manquant'" (click)="confirmCompanion(c)">Confirmer l’accompagnant</button>
+            }
+          </p>
+        }
+      </section>
+    }
+    <section class="panel fiche__head" aria-label="Identité du patient">
+      <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+      <div class="fiche__who">
+        <h1 class="fiche__name">{{ p.nom_complet }}</h1>
+        <span>{{ p.age ?? '—' }} ans · {{ sexLabel(p.sexe) }} · {{ p.telephone }}</span>
+      </div>
+      <div class="fiche__id">
+        <small>Identifiant permanent</small>
+        <strong>{{ p.code }}</strong>
+      </div>
+      <div class="fiche__actions">
+        <button class="btn btn--secondary btn--lg" type="button" [disabled]="printing() !== null" (click)="print('fiche')">
+          <span class="material-symbols-outlined" aria-hidden="true">print</span>Fiche patient
+        </button>
+        <button class="btn btn--secondary btn--lg" type="button" [disabled]="printing() !== null" (click)="print('admission')">
+          <span class="material-symbols-outlined" aria-hidden="true">description</span>Document d'admission
+        </button>
+      </div>
+    </section>
+
+    <div class="fiche__body">
+      <div class="fiche__main">
+        <div class="tabs" role="tablist">
+          @for (t of tabs(); track t.key) {
+            <button class="tabs__tab" type="button" role="tab" [class.tabs__tab--on]="tab() === t.key"
+                    [attr.aria-selected]="tab() === t.key" (click)="selectTab(t.key)">{{ t.label }}</button>
+          }
+        </div>
+
+        @switch (tab()) {
+          @case ('coord') {
+            <dl class="panel panel--pad">
+              @for (r of coordRows(); track r[0]) {
+                <div class="kv"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div>
+              }
+            </dl>
+          }
+          @case ('cover') {
+            <dl class="panel panel--pad">
+              <div class="kv"><dt>Type</dt><dd>{{ p.couverture.type }}</dd></div>
+              <div class="kv"><dt>Organisme</dt><dd>{{ p.couverture.organisme ?? '—' }}</dd></div>
+              <div class="kv"><dt>N° d'adhérent</dt><dd>{{ p.couverture.numero_adherent ?? '—' }}</dd></div>
+              <div class="kv"><dt>Part prise en charge</dt><dd>{{ p.couverture.part !== null ? p.couverture.part + ' %' : '—' }}</dd></div>
+              <div class="kv"><dt>Valide jusqu'au</dt><dd>{{ formatDate(p.couverture.valide_jusqu_au) }}</dd></div>
+            </dl>
+          }
+          @case ('rdv') {
+            @if (appointmentsFailed()) {
+              <div class="panel empty" role="alert"><strong>Les rendez-vous n'ont pas pu être chargés</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+            } @else if (appointments() === null) {
+              <div class="skeleton fiche__skeleton" aria-busy="true"></div>
+            } @else if (appointments()!.length === 0) {
+              <div class="panel empty">
+                <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">event</span></span>
+                <strong>Aucun rendez-vous</strong>
+                <span>Ce patient n'a encore aucun rendez-vous enregistré.</span>
+              </div>
+            } @else {
+              <div class="panel panel--flush">
+                @for (a of appointments(); track a.id) {
+                  <div class="fiche__appt">
+                    <strong>{{ formatDate(a.date) }} · {{ a.start }}</strong>
+                    <span>{{ a.practitioner }}</span>
+                    <span class="fiche__muted">{{ a.motif }}</span>
+                    <span [class]="statusClass(a.status)">{{ a.status }}</span>
+                  </div>
+                }
+              </div>
+            }
+          }
+          @case ('fact') {
+            <div class="panel empty">
+              <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+              <strong>Aucune facture à afficher</strong>
+              <span>Les factures du patient apparaîtront ici avec le module Caisse.</span>
+            </div>
+          }
+        }
+      </div>
+
+      @if (medicalLocked()) {
+        <aside class="lock" aria-label="Dossier médical">
+          <div class="lock__title"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Dossier médical</div>
+          <span>Non accessible depuis l'accueil. Antécédents, allergies, consultations et résultats sont réservés aux soignants.</span>
+        </aside>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="skeleton fiche__skeleton" aria-busy="true"></div>
+}

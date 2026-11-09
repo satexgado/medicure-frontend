@@ -1,0 +1,77 @@
+<main class="login">
+  <form class="login__card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="login__brand">
+      <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+      <div>
+        <h1 class="login__title">Polyclinique Hèrè de Kati</h1>
+        <p class="login__subtitle">Connexion au système d'information</p>
+      </div>
+    </div>
+
+    @if (expired && step() === 'credentials') {
+      <p class="login__notice" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        Votre session a expiré. Reconnectez-vous.
+      </p>
+    }
+
+    @switch (step()) {
+      @case ('credentials') {
+        <div class="field">
+          <label for="login">Identifiant</label>
+          <input id="login" class="input" type="text" formControlName="login" autocomplete="username" autofocus />
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input id="password" class="input" type="password" formControlName="password" autocomplete="current-password" />
+        </div>
+        <label class="login__check"><input type="checkbox" formControlName="remember" /> Enregistrer cet appareil (30 jours) — à cocher seulement sur votre poste ou votre téléphone personnel</label>
+      }
+      @case ('code') {
+        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Double authentification : saisissez le code à 6 chiffres de votre application d'authentification (ou un code de secours).</p>
+        <div class="field">
+          <label for="code">Code</label>
+          <input id="code" class="input" type="text" inputmode="numeric" formControlName="code" autocomplete="one-time-code" autofocus />
+        </div>
+      }
+      @case ('setup') {
+        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Votre profil exige la double authentification. Dans une application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…), ajoutez un compte avec la clé ci-dessous, puis saisissez le code affiché.</p>
+        @if (secret(); as s) {
+          <div class="field login__qr">
+            <app-qr-code [value]="s.uri" />
+            <small class="login__hint">Scannez ce code avec votre application d’authentification. Il est dessiné sur cet appareil : rien n’est envoyé à un service extérieur.</small>
+          </div>
+          <div class="field">
+            <label for="secret">Ou saisissez cette clé dans l'application</label>
+            <input id="secret" class="input login__secret" type="text" readonly [value]="s.secret" (focus)="$any($event.target).select()" />
+            <small class="login__hint">Type : basé sur l'heure · 6 chiffres · 30 secondes. Ne partagez jamais cette clé.</small>
+          </div>
+        }
+        <div class="field">
+          <label for="code">Code affiché par l'application</label>
+          <input id="code" class="input" type="text" inputmode="numeric" formControlName="code" autocomplete="one-time-code" />
+        </div>
+      }
+      @case ('recovery') {
+        <p class="login__notice" role="status"><span class="material-symbols-outlined" aria-hidden="true">key</span>Double authentification activée. Notez ces codes de secours : chacun ne sert qu'une fois (téléphone perdu) et ils ne seront plus affichés.</p>
+        <ul class="login__codes">@for (c of recovery(); track c) { <li>{{ c }}</li> }</ul>
+      }
+    }
+
+    @if (error(); as message) {
+      <p class="login__error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        {{ message }}
+      </p>
+    }
+
+    @if (step() === 'recovery') {
+      <button class="btn btn--primary login__submit" type="button" (click)="finish()">J'ai noté mes codes, continuer</button>
+    } @else {
+      <button class="btn btn--primary login__submit" type="submit" [disabled]="busy() || (step() === 'credentials' ? form.controls.login.invalid || form.controls.password.invalid : form.controls.code.value.trim().length < 6)">
+        {{ busy() ? 'Vérification…' : step() === 'credentials' ? 'Se connecter' : step() === 'setup' ? 'Activer' : 'Valider' }}
+      </button>
+      @if (step() !== 'credentials') { <button class="btn btn--ghost" type="button" (click)="back()">Retour</button> }
+    }
+  </form>
+</main>

@@ -1,0 +1,49 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.6fr) 160px 200px;
+  gap: var(--space-4);
+  align-items: center;
+  min-height: 60px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-divider);
+
+  &--done {
+    opacity: 0.7;
+  }
+
+  &__who,
+  &__what {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__who span,
+  &__muted {
+    color: var(--color-text-secondary);
+    font-size: 15px;
+  }
+
+  &__tel {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__action {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .status .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .row__action {
+    justify-content: flex-start;
+  }
+}

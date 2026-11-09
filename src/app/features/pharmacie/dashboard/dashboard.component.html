@@ -1,0 +1,52 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">{{ today }} · magasin central</span>
+    <h1 class="page__title">Tableau de bord</h1>
+  </div>
+
+  @if (data(); as d) {
+    <div class="ph-tiles">
+      @for (t of tiles(d); track t.label) {
+        <button type="button" class="ph-tile" [class]="'ph-tile ph-tile--' + t.tone" (click)="goCatalog()">
+          <span>{{ t.label }}</span><strong>{{ t.value }}</strong>
+        </button>
+      }
+    </div>
+
+    <div class="ph-two">
+      <section class="panel panel--flush" aria-label="Ruptures et produits sous le seuil">
+        <h2 class="ph-head">Ruptures et produits sous le seuil</h2>
+        @for (p of d.low; track p.name) {
+          <div class="ph-row ph-row--low">
+            <div class="ph-cell"><strong>{{ p.name }}</strong><small class="adm-muted">Seuil {{ p.threshold }}</small></div>
+            <strong [class.ph-bad]="p.rupture">{{ p.stock }} en stock</strong>
+            <span class="status" [class]="'status status--' + (p.rupture ? 'danger' : 'warning')">{{ p.rupture ? 'Rupture' : 'Sous le seuil' }}</span>
+          </div>
+        } @empty {
+          <div class="empty"><strong>Aucun produit sous le seuil</strong></div>
+        }
+      </section>
+
+      <section class="panel panel--flush" aria-label="Péremptions">
+        <div class="ph-head ph-head--tabs">
+          <h2>Péremptions</h2>
+          <div class="chips">
+            @for (w of d.windows; track w) {
+              <button type="button" class="chip chip--sm" [class.chip--on]="window() === w" (click)="window.set(w)">{{ w }} j</button>
+            }
+          </div>
+        </div>
+        @for (l of expiring(); track l.id) {
+          <div class="ph-row ph-row--exp">
+            <div class="ph-cell"><strong>{{ l.name }}</strong><small class="adm-muted">Lot {{ l.lot }} · {{ l.location }}</small></div>
+            <span>{{ l.expires }}</span>
+            <strong [class.ph-bad]="l.days <= 30">{{ days(l.days) }}</strong>
+            <span>{{ l.quantity }}</span>
+          </div>
+        } @empty {
+          <div class="empty"><strong>Aucun lot dans cette période.</strong></div>
+        }
+      </section>
+    </div>
+  }
+</div>

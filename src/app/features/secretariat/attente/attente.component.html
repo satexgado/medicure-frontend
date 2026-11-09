@@ -1,0 +1,51 @@
+<div class="page">
+  <div>
+    <span class="page__eyebrow">Patients souhaitant un créneau plus tôt</span>
+    <h1 class="page__title">Liste d'attente</h1>
+  </div>
+
+  @for (f of freed(); track f.id) {
+    <section class="freed" aria-label="Créneau libéré">
+      <div class="freed__title"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Créneau libéré : {{ label(f) }}</div>
+      @if (f.match; as m) {
+        <div class="freed__match">
+          <div class="freed__who">
+            <strong>Proposé automatiquement : {{ m.patient.nom_complet }}</strong>
+            <span>Souhait : {{ m.want }} · {{ m.dispo }} · {{ m.patient.telephone }}</span>
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="dismiss(f)">Ignorer</button>
+          @if (auth.hasPermission(Permission.AgendaCreer)) {
+            <button type="button" class="btn btn--primary" (click)="book(f)">Réserver pour ce patient</button>
+          }
+        </div>
+      } @else {
+        <div class="freed__none">
+          <span>Aucun patient de la liste d'attente ne correspond à ce médecin ou à ces horaires.</span>
+          <button type="button" class="btn btn--ghost" (click)="dismiss(f)">Ignorer</button>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="panel panel--flush">
+    <div class="row row--head"><span>Patient</span><span>Souhait</span><span>Disponibilités</span><span>Inscrit le</span><span></span></div>
+    @for (e of entries(); track e.id) {
+      <div class="row">
+        <div class="row__who"><strong>{{ e.patient.nom_complet }}</strong><span>{{ e.patient.telephone }}</span></div>
+        <span>{{ e.want }}</span>
+        <span class="row__muted">{{ e.dispo }}</span>
+        <span>{{ formatDate(e.since) }}</span>
+        @if (auth.hasPermission(Permission.AgendaModifier)) {
+          <button type="button" class="btn btn--secondary" (click)="remove(e)">Retirer</button>
+        } @else {
+          <span></span>
+        }
+      </div>
+    }
+    @if (failed()) {
+      <div class="empty" role="alert"><strong>La liste n'a pas pu être chargée</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+    } @else if (entries() !== null && entries()!.length === 0) {
+      <div class="empty"><strong>Aucun patient en liste d'attente</strong></div>
+    }
+  </div>
+</div>

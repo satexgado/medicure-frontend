@@ -1,0 +1,31 @@
+<div class="inf-page inf-conflict">
+  @for (c of store.conflicts(); track c.id) {
+    <section class="inf-conflict__item" [attr.aria-label]="c.title">
+      <p class="notice notice--warning" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">merge_type</span>
+        <span class="inf-conflict__msg">
+          <strong>Une donnée a changé pendant que vous étiez hors ligne</strong>
+          <span>{{ c.title }}. Choisissez la version à garder.</span>
+        </span>
+      </p>
+      <div class="inf-conflict__versions">
+        @for (v of c.versions; track v.key) {
+          <div class="inf-version" [class.inf-version--mine]="v.key === 'local'">
+            <strong>{{ v.title }}</strong>
+            <span class="inf-version__sub">{{ v.sub }}</span>
+            @for (r of v.rows; track r.k) {
+              <div class="inf-version__row"><span>{{ r.k }}</span><strong [class.inf-out]="r.diff">{{ r.v }}</strong></div>
+            }
+            <button type="button" class="inf-btn inf-btn--primary inf-btn--block" [disabled]="busy()" (click)="keep(c, v.key)">Garder cette version</button>
+          </div>
+        }
+      </div>
+      <small class="inf-version__sub">La version non retenue reste visible dans l'historique du dossier.</small>
+    </section>
+  } @empty {
+    <div class="empty">
+      <strong>Aucun conflit à vérifier</strong>
+      <a class="btn btn--ghost" routerLink="/infirmier/soins">Retour à mes soins</a>
+    </div>
+  }
+</div>

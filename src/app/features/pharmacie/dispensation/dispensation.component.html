@@ -1,0 +1,66 @@
+<div class="ph-disp">
+  <div class="ph-disp__list">
+    <h1 class="page__title ph-h1">Ordonnances</h1>
+    @for (o of list(); track o.id) {
+      <button type="button" class="ph-ord" [class.ph-ord--on]="current() === o.id" [attr.aria-pressed]="current() === o.id" (click)="select(o.id)">
+        <span class="ph-ord__top"><strong>{{ o.patient.name }}</strong><span class="status" [class]="'status status--' + tone[o.status ?? 'En attente']">{{ o.status }}</span></span>
+        <span class="adm-muted">{{ o.prescriber }} · {{ o.when }}</span>
+      </button>
+    } @empty {
+      @if (list() !== null) { <div class="empty"><strong>Aucune ordonnance à délivrer</strong></div> }
+    }
+  </div>
+
+  @if (detail(); as d) {
+    <div class="ph-disp__main">
+      <div class="ph-cell">
+        <span class="adm-muted">{{ d.prescriber }} · {{ d.when }} · {{ d.place }}</span>
+        <h2 class="ph-patient">{{ d.patient.name }}</h2>
+      </div>
+
+      @for (l of d.lines; track l.id) {
+        <section class="panel ph-line" [attr.aria-label]="l.name">
+          <div class="ph-line__head">
+            <div class="ph-cell"><strong class="ph-line__name">{{ l.name }} {{ l.dose }} · {{ l.form }}</strong><span class="adm-muted">{{ l.posology }}</span></div>
+            <div class="ph-cell ph-cell--end">
+              <span>Prescrit : <b>{{ l.prescribed ?? '—' }}</b></span><span>Déjà délivré : <b>{{ l.given }}</b></span>
+            </div>
+          </div>
+
+          @if (!l.in_catalog) {
+            <div class="ph-alert">Ce médicament n'est pas au catalogue de la pharmacie : il ne peut pas être délivré ici.</div>
+          } @else if (l.allergy; as a) {
+            <div class="ph-alert" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Allergie déclarée ({{ a.substance }}) : à revoir avec le prescripteur avant toute délivrance.</div>
+          } @else if (!l.open) {
+            <div class="ph-ok"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Prescription complète.</div>
+          } @else if (l.no_stock) {
+            <div class="ph-alert"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>Rupture au magasin central.
+              {{ l.other_stock ? 'Stock urgences : ' + l.other_stock + '. Faire un transfert ou délivrer partiellement.' : 'Commande en cours.' }}</div>
+          } @else {
+            <span class="ph-label">Lot</span>
+            <div class="ph-lotchips" role="group" aria-label="Choix du lot">
+              @for (x of l.lots; track x.id) {
+                <button type="button" class="ph-lotchip" [class.ph-lotchip--on]="lotOf(l) === x.id" [attr.aria-pressed]="lotOf(l) === x.id" [disabled]="!canDeliver()" (click)="pickLot(l, x.id)">
+                  <strong>{{ x.lot }} · {{ x.quantity }} dispo.</strong>
+                  <small [class.ph-fefo]="x.fefo">Péremption {{ x.expires }}{{ x.fefo ? ' · premier périmé, premier sorti' : '' }}</small>
+                </button>
+              }
+            </div>
+            <div class="ph-qty">
+              <label><span>Quantité délivrée</span><input class="adm-input ph-qty__in" inputmode="numeric" [value]="qtyText(l)" [disabled]="!canDeliver()" (input)="setQty(l, $any($event.target).value)" /></label>
+              @let r = restText(l);
+              <span [class]="'ph-rest ph-rest--' + r.tone">{{ r.text }}</span>
+            </div>
+          }
+        </section>
+      }
+
+      <div class="ph-foot">
+        <strong>Montant : {{ fcfa(total()) }}</strong>
+        @if (canDeliver()) {
+          <button type="button" class="btn btn--primary btn--lg" [disabled]="!items().length || busy()" (click)="deliver()">Délivrer et envoyer à la caisse</button>
+        }
+      </div>
+    </div>
+  }
+</div>

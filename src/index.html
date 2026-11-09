@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Polyclinique Hèrè de Kati</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0F6B5C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- Une application installable par espace : personnel, portail patient, soignant à domicile (chacun a sa portée et son démarrage). -->
+  <link rel="manifest" id="app-manifest" href="manifest.webmanifest">
+  <script>
+    (function () {
+      var p = location.pathname;
+      var m = p.indexOf('/portail') === 0 ? 'manifest-portail.webmanifest' : p.indexOf('/soignant') === 0 ? 'manifest-soignant.webmanifest' : null;
+      if (m) document.getElementById('app-manifest').setAttribute('href', m);
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

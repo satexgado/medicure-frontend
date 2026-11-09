@@ -1,0 +1,108 @@
+<div class="inf-page">
+  <div class="inf-bar">
+    <div class="segmented inf-segmented" role="group" aria-label="Regrouper les soins">
+      <button type="button" [class.segmented--on]="view() === 'heure'" [attr.aria-pressed]="view() === 'heure'" (click)="view.set('heure')">Par heure</button>
+      <button type="button" [class.segmented--on]="view() === 'patient'" [attr.aria-pressed]="view() === 'patient'" (click)="view.set('patient')">Par patient</button>
+    </div>
+    <div class="inf-counts">
+      <span>{{ store.todoCount() }} soin{{ store.todoCount() > 1 ? 's' : '' }} à faire</span>
+      @if (store.lateCount()) {
+        <strong class="inf-late-count">{{ store.lateCount() }} en retard</strong>
+      }
+    </div>
+  </div>
+
+  @for (g of groups(); track g.key) {
+    <section class="inf-group">
+      <div class="inf-group__head">
+        <strong>{{ g.title }}</strong>
+        @if (g.sub) { <span>{{ g.sub }}</span> }
+        <span class="inf-group__rule"></span>
+      </div>
+
+      @for (t of g.tasks; track t.id) {
+        <article class="inf-card" [class.inf-card--done]="t.status !== 'À faire'" [style.--bar]="barColor(t)">
+          <div class="inf-card__time">
+            <strong>{{ t.time }}</strong>
+            @if (t.status === 'À faire' && t.late_minutes > 0) {
+              <span [class.inf-card__late--severe]="t.late_minutes >= 60">+{{ t.late_minutes }} min</span>
+            }
+          </div>
+
+          <div class="inf-card__what">
+            <strong>{{ t.patient.room }} · {{ t.patient.nom_complet }}</strong>
+            <span>{{ t.acte }}</span>
+            @if (t.note) { <span class="inf-card__note">Consigne : « {{ t.note }} » · {{ t.prescriber }}</span> }
+            @if (t.patient.allergies.length) {
+              <span class="inf-card__allergy">
+                <span class="material-symbols-outlined" aria-hidden="true">allergy</span>Allergies : {{ t.patient.allergies.join(', ') }}
+              </span>
+            }
+          </div>
+
+          <div class="inf-card__actions">
+            @if (t.status === 'À faire') {
+              @if (canAct()) {
+                <button type="button" class="inf-btn inf-btn--primary" [disabled]="busy()" (click)="done(t)">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>Fait
+                </button>
+                <button type="button" class="inf-btn inf-btn--danger" (click)="open(t, 'non')">Non fait</button>
+                <button type="button" class="inf-btn inf-btn--outline" (click)="open(t, 'rep')">Reporter</button>
+              }
+            } @else {
+              @if (t.unsynced) {
+                <span class="inf-unsynced"><span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>Non synchronisé</span>
+              }
+              <div class="inf-card__result">
+                <span class="status" [class]="'status status--' + statusView[t.status].tone">
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ statusView[t.status].icon }}</span>{{ t.status }}
+                </span>
+                <small>{{ info(t) }}</small>
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  @if (store.failed()) {
+    <div class="empty" role="alert"><strong>Les soins n'ont pas pu être chargés</strong><span>Vérifiez la connexion puis rouvrez cet écran.</span></div>
+  } @else if (store.loaded() && groups().length === 0) {
+    <div class="empty"><strong>Aucun soin prévu aujourd'hui</strong></div>
+  }
+</div>
+
+@if (sheet(); as s) {
+  <div class="inf-sheet-backdrop" (click)="sheet.set(null)">
+    <div class="inf-sheet" role="dialog" aria-modal="true" [attr.aria-label]="s.kind === 'rep' ? 'Reporter ce soin' : 'Soin non fait'" (click)="$event.stopPropagation()">
+      <div class="inf-sheet__head">
+        <h2>{{ s.kind === 'rep' ? 'Reporter ce soin' : 'Soin non fait' }}</h2>
+        <span>{{ s.task.patient.room }} · {{ s.task.patient.nom_complet }} · {{ s.task.acte }} · prévu {{ s.task.time }}</span>
+      </div>
+
+      <strong>Motif <span class="req">*</span> obligatoire</strong>
+      <div class="inf-grid2" role="group" aria-label="Motif">
+        @for (r of reasons(); track r) {
+          <button type="button" class="inf-choice" [class.inf-choice--on]="reason() === r" [attr.aria-pressed]="reason() === r" (click)="reason.set(r)">{{ r }}</button>
+        }
+      </div>
+
+      @if (s.kind === 'rep') {
+        <strong>Reporter de</strong>
+        <div class="inf-row" role="group" aria-label="Délai">
+          @for (d of delays(); track d) {
+            <button type="button" class="inf-choice inf-choice--center" [class.inf-choice--on]="delay() === d" [attr.aria-pressed]="delay() === d" (click)="delay.set(d)">{{ delayLabel(d) }}</button>
+          }
+        </div>
+      }
+
+      <input class="inf-input" type="text" maxlength="150" placeholder="Précision (facultatif)" aria-label="Précision" [value]="detail()" (input)="detail.set($any($event.target).value)" />
+
+      <div class="inf-row">
+        <button type="button" class="inf-btn inf-btn--grey" (click)="sheet.set(null)">Retour</button>
+        <button type="button" class="inf-btn inf-btn--primary inf-btn--grow" [disabled]="!reason() || busy()" (click)="confirm()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+}

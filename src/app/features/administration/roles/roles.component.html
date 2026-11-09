@@ -1,0 +1,44 @@
+<div class="adm-roles">
+  <nav class="adm-rolelist" aria-label="Profils">
+    <span class="adm-rolelist__title">{{ roles()?.length ?? 0 }} PROFILS PRÉDÉFINIS</span>
+    @for (r of roles(); track r.id) {
+      <button type="button" class="adm-role" [class.adm-role--on]="selectedId() === r.id" [attr.aria-pressed]="selectedId() === r.id" (click)="pick(r.id)">
+        {{ r.name }}<span>{{ r.users }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (role(); as r) {
+    <section class="adm-roles__main">
+      <div class="page__head">
+        <div>
+          <span class="page__eyebrow">{{ subtitle() }}</span>
+          <h1 class="page__title">{{ r.name }}</h1>
+        </div>
+        @if (dirty()) {
+          <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="save()">Enregistrer les droits</button>
+        }
+      </div>
+
+      <div class="panel panel--flush" role="grid" aria-label="Droits du profil">
+        <div class="adm-matrix adm-matrix--head" role="row"><span>Module</span>@for (a of actions; track a.key) { <span class="adm-center">{{ a.label }}</span> }</div>
+        @for (m of draft(); track m.module) {
+          <div class="adm-matrix" role="row">
+            <span class="adm-matrix__module">{{ m.label }}@if (m.locked) { <span class="material-symbols-outlined" title="Fermé aux profils administratifs" aria-label="Fermé aux profils administratifs">lock</span> }</span>
+            @for (a of actions; track a.key) {
+              <div class="adm-center" role="gridcell">
+                <button type="button" class="adm-cell" [class.adm-cell--on]="m.cells[a.key]" [disabled]="!editable() || m.locked"
+                        [attr.aria-pressed]="m.cells[a.key]" [attr.aria-label]="m.label + ' : ' + a.label" [title]="m.locked ? 'Un profil administratif n’a jamais accès aux données médicales' : a.label" (click)="toggle(m, a.key)">
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ m.locked ? 'lock' : m.cells[a.key] ? 'check' : 'remove' }}</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <span class="adm-muted">Les données médicales ne sont jamais visibles par les profils administratifs (secrétariat, accueil, caisse), même si un droit est coché par erreur : le serveur le refuse.</span>
+    </section>
+  } @else if (roles() !== null) {
+    <div class="empty"><strong>Aucun profil</strong></div>
+  }
+</div>

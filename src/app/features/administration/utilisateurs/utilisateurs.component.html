@@ -1,0 +1,100 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ activeCount() }} comptes actifs</span>
+      <h1 class="page__title">Utilisateurs</h1>
+    </div>
+    @if (canCreate()) {
+      <button type="button" class="btn btn--primary btn--lg" (click)="openCreate()">
+        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Créer un compte
+      </button>
+    }
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtrer les comptes">
+    @for (t of tabs; track t.key) {
+      <button type="button" class="chip" [class.chip--on]="tab() === t.key" [attr.aria-pressed]="tab() === t.key" (click)="setTab(t.key)">{{ t.label }}</button>
+    }
+  </div>
+
+  <section class="panel panel--flush" aria-label="Comptes">
+    <div class="adm-users adm-users--head"><span>Nom · fonction</span><span>Service</span><span>Rôle(s)</span><span>Double auth.</span><span>Statut</span><span></span></div>
+    @for (u of users(); track u.id) {
+      <div class="adm-users" [class.adm-users--off]="!u.active">
+        <div class="adm-users__who"><strong>{{ u.name }}</strong><span class="adm-muted">{{ u.fonction }} · {{ u.login }}</span></div>
+        <span>{{ u.service }}</span>
+        <div class="adm-tags">@for (r of u.roles; track r.id) { <span class="adm-tag">{{ r.name }}</span> }</div>
+        <span class="adm-mfa" [class.adm-mfa--on]="u.mfa" [class.adm-mfa--warn]="!u.mfa && sensitive(u)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ u.mfa ? 'verified_user' : 'remove_moderator' }}</span>{{ u.mfa ? 'Activée' : 'Non' }}
+        </span>
+        <span><span class="status" [class]="u.active ? 'status status--success' : 'status status--neutral'">{{ u.active ? 'Actif' : 'Désactivé' }}</span></span>
+        <div class="adm-users__act">
+          @if (canEdit()) {
+            <button type="button" class="btn btn--ghost" (click)="openEdit(u)">Modifier</button>
+            <button type="button" class="btn btn--ghost" (click)="reset(u)">Mot de passe</button>
+            @if (u.mfa) { <button type="button" class="btn btn--ghost" title="Téléphone perdu : efface le second facteur et révoque les appareils enregistrés" (click)="resetMfa(u)">Double auth.</button> }
+            <button type="button" class="btn" [class.adm-btn-off]="u.active" [class.btn--secondary]="!u.active" (click)="toggle(u)">{{ u.active ? 'Désactiver' : 'Réactiver' }}</button>
+          }
+        </div>
+      </div>
+    } @empty {
+      @if (users() !== null) { <div class="empty"><strong>Aucun compte</strong></div> }
+    }
+  </section>
+  <span class="adm-muted">Un compte n'est jamais supprimé : il est désactivé et reste dans le journal d'audit.</span>
+</div>
+
+@if (drawer(); as d) {
+  <aside class="adm-drawer" role="dialog" aria-label="{{ d.editing ? 'Modifier le compte' : 'Créer un compte' }}">
+    <div class="adm-drawer__head">
+      <strong>{{ d.editing ? 'Modifier le compte' : 'Créer un compte' }}</strong>
+      <button type="button" class="btn btn--ghost" (click)="drawer.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+    </div>
+    <div class="adm-drawer__body">
+      <label class="adm-field"><span>Nom et prénom</span><input class="adm-input" placeholder="Ex. Awa Sangaré" [value]="form().name" (input)="field('name', $any($event.target).value)" /></label>
+      <label class="adm-field"><span>Fonction</span><input class="adm-input" placeholder="Ex. Infirmière" [value]="form().fonction" (input)="field('fonction', $any($event.target).value)" /></label>
+      <label class="adm-field"><span>Service</span><input class="adm-input" placeholder="Ex. Médecine" [value]="form().service" (input)="field('service', $any($event.target).value)" /></label>
+      <label class="adm-field"><span>Téléphone</span><input class="adm-input" placeholder="Ex. 76 00 00 00" [value]="form().tel" (input)="field('tel', $any($event.target).value)" /></label>
+      <label class="adm-field"><span>Identifiant</span>
+        <input class="adm-input" placeholder="Ex. a.sangare" [value]="form().login" [disabled]="!!d.editing" (input)="field('login', $any($event.target).value)" />
+        @if (d.editing) { <small class="adm-muted">L'identifiant ne change pas : il désigne le compte dans le journal d'audit.</small> }
+      </label>
+
+      <div class="adm-field"><span>Rôle(s)</span>
+        <div class="chips">
+          @for (r of roles(); track r.id) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="form().roles.includes(r.id)" [attr.aria-pressed]="form().roles.includes(r.id)" (click)="toggleRole(r.id)">{{ r.name }}</button>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="adm-mfa-toggle" [class.adm-mfa-toggle--on]="form().mfa || mfaForced()" [attr.aria-pressed]="form().mfa || mfaForced()" [disabled]="mfaForced()" (click)="toggleMfa()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ form().mfa || mfaForced() ? 'toggle_on' : 'toggle_off' }}</span>
+        <span><strong>Double authentification</strong><small>{{ mfaForced() ? 'Obligatoire pour ce profil sensible' : 'Obligatoire pour les profils sensibles (médecin, biologiste, caisse, administration)' }}</small></span>
+      </button>
+      @if (!d.editing) { <span>Un mot de passe provisoire est généré ; il devra être changé à la première connexion.</span> }
+    </div>
+    <div class="adm-drawer__foot">
+      <button type="button" class="btn btn--primary btn--lg" [disabled]="!canSave()" (click)="save()">Enregistrer le compte</button>
+    </div>
+  </aside>
+}
+
+@if (temporary(); as t) {
+  <div class="modal-backdrop" (click)="temporary.set(null)">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-label="Mot de passe provisoire" (click)="$event.stopPropagation()">
+      <div class="modal__body">
+        <span class="modal__title">Mot de passe provisoire</span>
+        <span>Compte <strong>{{ t.login }}</strong>. À remettre en main propre : il ne sera plus affiché et devra être changé à la première connexion.</span>
+        <output class="adm-secret">{{ t.password }}</output>
+      </div>
+      <div class="modal__actions"><button type="button" class="btn btn--primary" (click)="temporary.set(null)">J'ai noté le mot de passe</button></div>
+    </div>
+  </div>
+}
+
+@if (toDeactivate(); as u) {
+  <app-confirm-modal title="Désactiver ce compte ?" confirmLabel="Désactiver" (confirmed)="confirmDeactivate()" (cancelled)="toDeactivate.set(null)">
+    {{ u.name }} ne pourra plus se connecter. Le compte est conservé avec son historique dans le journal d'audit.
+  </app-confirm-modal>
+}

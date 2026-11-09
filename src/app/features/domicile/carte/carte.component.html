@@ -1,0 +1,37 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Vue schématique : l'anneau indique la zone, la position exacte n'est pas enregistrée</span>
+    <h1 class="page__title">Carte des visites</h1>
+  </div>
+
+  <div class="home-mapgrid">
+    <div class="home-map" role="img" aria-label="Carte schématique des demandes de visite autour de la polyclinique">
+      @for (ring of rings(); track ring.size) {
+        <div class="home-map__ring" [style.width.px]="ring.size" [style.height.px]="ring.size" [style.margin.px]="ring.margin" [style.border-color]="ring.color"></div>
+      }
+      <div class="home-map__center"><span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>Polyclinique</div>
+      @for (p of pins(); track p.id) {
+        <div class="home-map__pin" [title]="p.title" [style.left]="'calc(50% + ' + p.x + 'px)'" [style.top]="'calc(50% + ' + p.y + 'px)'">
+          <span class="home-map__tag" [style.background]="p.color"><span class="material-symbols-outlined" aria-hidden="true">{{ p.icon }}</span>{{ p.label }}</span>
+          <span class="home-map__stem" [style.background]="p.color"></span>
+        </div>
+      }
+      <span class="home-map__note">schéma · Kati et environs</span>
+    </div>
+
+    <div class="home-side">
+      <section class="panel home-legend" aria-label="Zones">
+        <strong>Zones</strong>
+        @for (z of store.zones(); track z.id) {
+          <span class="home-legend__line"><span class="home-dot home-dot--ring" [style.border-color]="z.color"></span><span>{{ z.name }}</span><span class="adm-muted">{{ fcfa(z.fee) }}</span></span>
+        }
+      </section>
+      <section class="panel home-legend" aria-label="Légende">
+        <strong>Légende</strong>
+        <span class="home-legend__line"><span class="home-dot" style="background: var(--color-ocre)"></span>Demande à affecter</span>
+        <span class="home-legend__line"><span class="home-dot" style="background: var(--color-accent)"></span>Visite affectée</span>
+        <span class="home-legend__line"><span class="home-dot" style="background: var(--color-info)"></span>Soignant en route</span>
+      </section>
+    </div>
+  </div>
+</div>

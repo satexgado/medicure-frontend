@@ -1,0 +1,61 @@
+<div class="inf-page inf-vitals">
+  <div class="inf-vitals__main">
+    <div class="inf-chips" role="group" aria-label="Patient">
+      @for (p of store.patients(); track p.code) {
+        <button type="button" class="inf-choice" [class.inf-choice--on]="code() === p.code" [attr.aria-pressed]="code() === p.code" (click)="choose(p.code)">
+          {{ p.room }} · {{ p.nom_complet.split(' ')[0] }}
+        </button>
+      }
+    </div>
+
+    @if (current(); as p) {
+      <h1 class="inf-title">Constantes · {{ p.nom_complet }}</h1>
+    }
+
+    <div class="inf-tiles">
+      @for (t of tiles(); track t.key) {
+        <button type="button" class="inf-tile" [class.inf-tile--active]="active() === t.key" [class.inf-tile--out]="t.out" (click)="active.set(t.key)"
+                [attr.aria-pressed]="active() === t.key">
+          <span class="inf-tile__label">{{ t.label }}</span>
+          <span class="inf-tile__value">{{ t.display }}<small> {{ t.unit }}</small></span>
+          <span class="inf-tile__flag">{{ t.flag }}</span>
+        </button>
+      }
+      <div class="inf-tile inf-tile--calc" aria-label="IMC calculé">
+        <span class="inf-tile__label">IMC (calculé)</span>
+        <span class="inf-tile__value">{{ bmi() }}</span>
+        <span class="inf-tile__flag"></span>
+      </div>
+    </div>
+
+    <div class="inf-pain">
+      <strong>Douleur (0 à 10)</strong>
+      <div class="inf-pain__scale" role="group" aria-label="Douleur">
+        @for (i of pains; track i) {
+          <button type="button" class="inf-pain__btn" [class.inf-pain__btn--on]="pain() === i" [class.inf-pain__btn--high]="pain() === i && i >= 7"
+                  [attr.aria-pressed]="pain() === i" (click)="pain.set(i)">{{ i }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="inf-hint">
+      <span>Heure et soignant enregistrés automatiquement : {{ store.clock() }} · {{ store.me() }}</span>
+      <span>Valeurs hors norme signalées, jamais bloquées.</span>
+    </div>
+  </div>
+
+  <aside class="inf-keypad" aria-label="Pavé numérique">
+    <span class="inf-keypad__label">{{ activeDef().label }} ({{ activeDef().unit }})</span>
+    <output class="inf-keypad__screen">{{ values()[active()] || '—' }}</output>
+    <div class="inf-keypad__keys">
+      @for (k of keys; track k) {
+        <button type="button" [attr.aria-label]="k === '⌫' ? 'Effacer' : k" (click)="press(k)">{{ k }}</button>
+      }
+    </div>
+    @if (canSave()) {
+      <button type="button" class="inf-btn inf-btn--primary inf-btn--block" [disabled]="!hasValue() || busy() || !current()" (click)="save()">
+        <span class="material-symbols-outlined" aria-hidden="true">save</span>Enregistrer
+      </button>
+    }
+  </aside>
+</div>

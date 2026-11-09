@@ -1,0 +1,50 @@
+@use 'styles/tokens';
+@use 'styles/primitives';
+@use 'styles/breakpoints';
+@use 'styles/medicure';
+@use 'styles/infirmier';
+@use 'styles/laboratoire';
+@use 'styles/caisse';
+@use 'styles/administration';
+@use 'styles/portail';
+@use 'styles/domicile';
+@use 'styles/soignant';
+@use 'styles/pharmacie';
+@use 'styles/hospitalisation';
+@use 'styles/urgences';
+@use 'styles/bloc';
+@use 'styles/comptabilite';
+@use 'styles/imagerie';
+@use 'styles/maternite';
+@use 'styles/qualite';
+@use 'styles/rh';
+@use 'styles/direction';
+@use 'styles/portail-v2';
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--text-base-lh);
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  // Chiffres tabulaires : montants, dates, identifiants.
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  display: inline-block;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+}

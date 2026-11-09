@@ -1,0 +1,39 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Soins prescrits à mes patients · {{ today }}</span>
+    <h1 class="page__title">Suivi des soins</h1>
+  </div>
+
+  @if (late().length) {
+    <p class="notice notice--warning" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">alarm</span>
+      <strong>{{ lateText() }}</strong>
+    </p>
+  }
+
+  <div class="chips" role="group" aria-label="Filtrer par statut">
+    @for (f of filters; track f) {
+      <button type="button" class="chip chip--sm" [class.chip--on]="filter() === f" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">
+        {{ f }} <span class="suivi__count">{{ counts()[f] }}</span>
+      </button>
+    }
+  </div>
+
+  <section class="panel panel--flush">
+    <div class="row row--head"><span>Prévu</span><span>Patient</span><span>Acte</span><span>Statut</span><span>Réalisation</span></div>
+    @for (r of shown(); track r.id) {
+      <div class="row">
+        <strong class="row__time">{{ r.time }}</strong>
+        <div class="row__who"><strong>{{ r.patient }}</strong><span>{{ r.room }}</span></div>
+        <span>{{ r.acte }}</span>
+        <span><span class="status" [class]="'status status--' + view[r.status].tone"><span class="material-symbols-outlined" aria-hidden="true">{{ view[r.status].icon }}</span>{{ r.status }}</span></span>
+        <div class="row__who"><span class="row__by">{{ r.by || '—' }}</span>@if (r.reason) { <span>Motif : {{ r.reason }}</span> }</div>
+      </div>
+    }
+    @if (failed()) {
+      <div class="empty" role="alert"><strong>Le suivi n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+    } @else if (rows() !== null && shown().length === 0) {
+      <div class="empty"><strong>Aucun soin pour ce filtre</strong></div>
+    }
+  </section>
+</div>

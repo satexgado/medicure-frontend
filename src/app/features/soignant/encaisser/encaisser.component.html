@@ -1,0 +1,58 @@
+@if (cur(); as v) {
+  @if (!v.report_done) {
+    <div class="sg-card"><strong>Terminez d'abord la fiche de {{ v.patient.name }}</strong>
+      <a class="sg-btn sg-btn--primary" routerLink="/soignant/fiche">Ouvrir la fiche</a></div>
+  } @else {
+    <div class="sg-stack">
+      <div class="sg-card sg-card--strong sg-sum">
+        <strong class="sg-h">{{ v.patient.name }}</strong>
+        @if (v.quote; as q) {
+          <div><span>Soins et forfait de déplacement</span><span>{{ fcfa(q.total) }}</span></div>
+          @if (q.coverage > 0) { <div><span>Prise en charge · {{ q.coverage_label }}</span><span>− {{ fcfa(q.coverage) }}</span></div> }
+        }
+        <div class="sg-sum__total"><span>{{ estimated() ? 'Total estimé' : 'À payer' }}</span><span>{{ fcfa(due()) }}</span></div>
+        @if (waitingQuote()) {
+          <span class="sg-warn"><span class="material-symbols-outlined" aria-hidden="true">shield</span>Patient couvert ({{ v.coverage_label }}) : la part à payer est calculée par la caisse. Encaissez après l'envoi de la fiche, au retour du réseau.</span>
+        } @else if (estimated()) { <span class="sg-muted">La part du patient est calculée par la caisse à l'envoi de la fiche.</span> }
+      </div>
+
+      @if (v.payment; as p) {
+        <div class="sg-card" [class.sg-card--ok]="p.status === 'Validée'" [class.sg-card--wait]="p.status !== 'Validée'" role="status">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ p.status === 'Validée' ? 'receipt_long' : 'hourglass_top' }}</span>
+          <strong>{{ v.unsynced ? 'Paiement noté sur le téléphone' : p.status === 'Validée' ? 'Paiement enregistré' : 'En attente de confirmation sur le téléphone du patient' }}</strong>
+          <span>{{ p.mode }} · {{ fcfa(p.amount) }}{{ v.unsynced ? ' · part dès le retour du réseau' : '' }}</span>
+        </div>
+        <button type="button" class="sg-btn sg-btn--primary sg-btn--big" (click)="next()">Visite suivante</button>
+      } @else if (due() === 0) {
+        <div class="sg-card sg-card--ok"><strong>Rien à encaisser</strong><span>La facture est soldée.</span></div>
+        <button type="button" class="sg-btn sg-btn--primary sg-btn--big" (click)="next()">Visite suivante</button>
+      } @else {
+        <div class="sg-grid2">
+          @for (m of store.modes(); track m.label) {
+            <button type="button" class="sg-mode" [class.sg-mode--on]="mode() === m.label" [attr.aria-pressed]="mode() === m.label" (click)="setMode(m.label)">{{ m.label }}</button>
+          }
+        </div>
+
+        @if (kind() === 'cash') {
+          <label class="sg-field sg-field--big"><span>Montant reçu (FCFA)</span>
+            <input inputmode="numeric" [value]="received()" (input)="received.set($any($event.target).value)" /></label>
+          <div class="sg-quick">
+            @for (q of quick(); track q) { <button type="button" (click)="received.set('' + q)">{{ q }}</button> }
+          </div>
+          <div class="sg-change" [class.sg-change--ok]="change() >= 0">
+            <span>{{ change() >= 0 ? 'Monnaie à rendre' : 'Reste à recevoir' }}</span><strong>{{ fcfa(change() >= 0 ? change() : -change()) }}</strong>
+          </div>
+        } @else {
+          <label class="sg-field sg-field--big"><span>Numéro {{ mode() }}</span>
+            <input inputmode="tel" [value]="phone()" (input)="phone.set($any($event.target).value)" /></label>
+        }
+
+        <button type="button" class="sg-btn sg-btn--primary sg-btn--big" [class.sg-btn--off]="!canPay()" [disabled]="!canPay()" (click)="pay()">
+          {{ kind() === 'cash' ? 'Encaisser ' + fcfa(due()) : 'Envoyer la demande de paiement' }}
+        </button>
+      }
+    </div>
+  }
+} @else {
+  <div class="sg-card"><strong>Aucune visite sélectionnée</strong><a class="sg-btn sg-btn--primary" routerLink="/soignant/tournee">Ma tournée</a></div>
+}

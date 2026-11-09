@@ -1,0 +1,48 @@
+<div class="ph-two ph-two--orders">
+  <div class="ph-stack">
+    <h1 class="page__title">Commande suggérée</h1>
+    <section class="panel panel--flush" aria-label="Commande suggérée">
+      @for (s of orders()?.suggestions; track s.drug_id) {
+        <div class="ph-sug">
+          <div class="ph-cell"><strong>{{ s.name }}</strong><small class="adm-muted">Stock {{ s.stock }} · seuil {{ s.threshold }} · conso. 30 j {{ s.consumption }}</small></div>
+          <input class="adm-input" inputmode="numeric" [attr.aria-label]="'Quantité à commander ' + s.name" [value]="qtys()[s.drug_id] ?? s.quantity" [disabled]="!canOrder()" (input)="setQty(s, $any($event.target).value)" />
+          <strong class="ph-right">{{ fcfa(quantityOf(s) * s.unit_price) }}</strong>
+        </div>
+      } @empty {
+        @if (orders() !== null) { <div class="empty"><strong>Aucun produit sous son seuil</strong><span>Rien à commander pour le moment.</span></div> }
+      }
+      @if (orders()?.suggestions?.length) {
+        <div class="ph-foot ph-foot--pad">
+          <strong>Total : {{ fcfa(total()) }}</strong>
+          @if (canOrder()) { <button type="button" class="btn btn--primary" [disabled]="busy() || total() === 0" (click)="send()">Envoyer au fournisseur</button> }
+        </div>
+      }
+    </section>
+    @if (orders()?.open?.length) {
+      <span class="adm-muted">À réceptionner : {{ orders()?.open?.length }} commande(s) envoyée(s) — voir « Entrées ».</span>
+    }
+  </div>
+
+  <div class="ph-stack">
+    <div class="ph-head2">
+      <h2 class="ph-h2 ph-h2--big">Rapport · {{ monthLabel() }}</h2>
+      @if (canExport()) { <button type="button" class="btn btn--secondary" (click)="export()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exporter</button> }
+    </div>
+    <div class="chips" role="group" aria-label="Mois du rapport">
+      @for (m of months; track m.value) { <button type="button" class="chip chip--sm" [class.chip--on]="month() === m.value" (click)="pickMonth(m.value)">{{ m.label }}</button> }
+    </div>
+    <section class="panel ph-card" aria-label="Consommations">
+      <strong>Consommations (unités)</strong>
+      @for (b of bars(); track b.drug_id) {
+        <div class="ph-bar"><span>{{ b.name }}</span><span class="ph-bar__track"><span class="ph-bar__fill" [style.width.%]="b.width"></span></span><span class="ph-right">{{ b.quantity }}</span></div>
+      } @empty { <span class="adm-muted">Aucune délivrance ce mois-ci.</span> }
+    </section>
+    <section class="panel ph-card" aria-label="Pertes">
+      <span class="adm-muted">Pertes</span>
+      <strong class="ph-big">{{ fcfa(report()?.losses?.total ?? 0) }}</strong>
+      <span class="adm-muted">
+        @for (r of report()?.losses?.by_reason; track r.reason; let last = $last) { {{ r.reason }} {{ r.percent }} %{{ last ? '' : ', ' }} } @empty { Aucune perte enregistrée. }
+      </span>
+    </section>
+  </div>
+</div>

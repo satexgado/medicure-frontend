@@ -1,0 +1,17 @@
+{
+  "name": "Medicure · Soignant à domicile",
+  "short_name": "Soignant",
+  "description": "Tournée, fiche de visite et encaissement du soignant à domicile (fonctionne hors ligne).",
+  "lang": "fr",
+  "start_url": "/soignant/",
+  "scope": "/soignant/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F5",
+  "theme_color": "#0F6B5C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

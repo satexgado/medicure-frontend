@@ -1,0 +1,72 @@
+<div class="page page--wide lab-split lab-split--valid">
+  <div class="lab-main">
+    <div>
+      <span class="page__eyebrow">Seul un résultat validé peut sortir du laboratoire</span>
+      <h1 class="page__title">À valider</h1>
+    </div>
+
+    @for (v of rows(); track v.code) {
+      <article class="lab-panel" [class.lab-panel--on]="selected().has(v.code)">
+        <button type="button" class="lab-panel__toggle" [attr.aria-pressed]="selected().has(v.code)" (click)="toggle(v.code)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ selected().has(v.code) ? 'check_box' : 'check_box_outline_blank' }}</span>
+          <span class="lab-panel__who">
+            <strong>{{ v.patient.nom_complet }}</strong>
+            <span>{{ v.code }} · {{ v.tests.join(', ') }} · {{ v.presc }}</span>
+          </span>
+          @if (v.critical) {
+            <span class="lab-critical-badge"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span>Résultat critique</span>
+          }
+        </button>
+        <div class="lab-values">
+          @for (x of v.results; track x.id) {
+            <div><span class="lab-muted">{{ x.label }}</span><b [class.lab-out]="x.flag === 'H' || x.flag === 'B'" [class.lab-crit]="x.flag === 'C'">{{ x.value ?? '—' }} {{ x.flag }}</b></div>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (rows() !== null) {
+        <div class="empty"><strong>Rien à valider</strong></div>
+      }
+    }
+  </div>
+
+  @if (canValidate()) {
+    <aside class="lab-sign" aria-label="Signature">
+      <strong>Signature</strong>
+      <span>{{ chosen().length ? chosen().length + ' demande(s) sélectionnée(s)' : 'Sélectionnez des demandes à valider.' }}</span>
+      <label>
+        <span>Code de signature</span>
+        <input class="lab-input lab-input--pin" type="password" inputmode="numeric" autocomplete="off" placeholder="4 chiffres" [value]="pin()" (input)="setPin($any($event.target).value)" />
+      </label>
+      <button type="button" class="btn btn--primary btn--lg" [disabled]="!ready()" (click)="validate()">{{ label() }}</button>
+      <small class="lab-muted">Un résultat critique déclenche la procédure d'alerte du prescripteur avant transmission.</small>
+    </aside>
+  }
+</div>
+
+@if (alert(); as a) {
+  <div class="modal-backdrop">
+    <div class="modal lab-alert" role="alertdialog" aria-modal="true" aria-label="Résultat critique : alerter le prescripteur">
+      <div class="lab-alert__head"><span class="material-symbols-outlined" aria-hidden="true">emergency</span>Résultat critique : alerter le prescripteur</div>
+      <div class="lab-alert__body">
+        <span class="lab-alert__text">{{ a.row.patient.nom_complet }} · {{ a.x.label }} {{ a.x.value }} {{ a.x.unit }} (réf. {{ a.x.ref }})</span>
+        <div>
+          <strong>1 · Appeler le prescripteur</strong>
+          <div class="lab-call">
+            <span><b>{{ a.row.prescriber.name }}</b>@if (a.row.prescriber.phone) { · {{ a.row.prescriber.phone }} }</span>
+            <span class="lab-muted">appel à {{ callAt() || 'maintenant' }}</span>
+          </div>
+        </div>
+        <label>
+          <strong>2 · Personne jointe <span class="req">*</span></strong>
+          <input class="lab-input" type="text" maxlength="120" placeholder="Nom de la personne qui a pris l'appel" [value]="reached()" (input)="reached.set($any($event.target).value)" />
+        </label>
+        <div class="notice"><span class="material-symbols-outlined" aria-hidden="true">notifications</span>3 · Une alerte est enregistrée pour le prescripteur en plus de l'appel.</div>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" (click)="later()">Plus tard</button>
+        <button type="button" class="btn lab-btn-danger" [disabled]="!reached().trim() || busy()" (click)="confirmCall()">Appel tracé · valider et transmettre</button>
+      </div>
+    </div>
+  </div>
+}

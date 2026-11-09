@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { Permission } from '../../core/models/auth/permission.enum';
+import { ChoicesService } from '../../core/services/choices.service';
+import { AuthService } from '../../core/services/auth.service';
+import { ConnectivityService } from '../../core/services/connectivity.service';
+import { CashService } from '../../features/caisse/data/cash.service';
+import { HomeCareService } from '../../features/domicile/data/home.service';
+import { PharmacyService } from '../../features/pharmacie/data/pharmacy.service';
+import { LabService } from '../../features/laboratoire/data/lab.service';
+import { NursingStore } from '../../features/infirmier/data/nursing.store';
+import { PatientsService } from '../../features/patients/data/patients.service';
+import { MedicalService } from '../../features/medecin/data/medical.service';
+import { AgendaService } from '../../features/secretariat/data/agenda.service';
+import { LockScreenComponent } from './lock-screen.component';
+import { NotificationBellComponent } from './notification-bell.component';
+import { QuickJumpComponent } from './quick-jump.component';
+import { SidebarComponent } from './sidebar.component';
+import { SidebarState } from './sidebar-state.service';
+
+/**
+ * Coque de l'application : barre latérale fixe (256 px, repliable à 92 px ; icônes seules de 720 à 1099 px,
+ * tiroir sous 720 px), en-tête de 68 px, zone principale.
+ */
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent],
+  templateUrl: './shell.component.html',
+  styleUrl: './shell.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ShellComponent {
+  protected readonly auth = inject(AuthService);
+  private readonly patients = inject(PatientsService);
+  private readonly agenda = inject(AgendaService);
+  private readonly medical = inject(MedicalService);
+  private readonly nursing = inject(NursingStore);
+  private readonly lab = inject(LabService);
+  private readonly cash = inject(CashService);
+  private readonly home = inject(HomeCareService);
+  private readonly pharmacy = inject(PharmacyService);
+  protected readonly conn = inject(ConnectivityService);
+  private readonly choices = inject(ChoicesService);
+  protected readonly sidebar = inject(SidebarState);
+  protected readonly jumpOpen = signal(false);
+
+  protected readonly canSearchPatients = computed(() => this.auth.hasPermission(Permission.DossierAdminVoir));
+
+  constructor() {
+    effect(() => {
+      // Listes de choix du serveur (motifs, types…) : une fois la session ouverte.
+      if (this.auth.user()) this.choices.load();
+      if (this.auth.hasPermission(Permission.PatientMerge)) this.patients.refreshPendingDuplicates();
+      if (this.auth.hasPermission(Permission.AgendaVoir)) this.agenda.refreshCounts();
+      // Alertes du médecin : seulement s'il a un profil médecin (sinon l'API répond 403, ignoré).
+      if (this.auth.hasPermission(Permission.DossierMedicalVoir)) this.medical.refreshCounts();
+      if (this.auth.hasPermission(Permission.PrescriptionsSoinsModifier)) void this.nursing.loadTasks();
+      if (this.auth.hasPermission(Permission.LaboratoireVoir)) this.lab.refreshCounts();
+      if (this.auth.hasPermission(Permission.CaisseVoir)) this.cash.refreshCounts();
+      if (this.auth.hasPermission(Permission.VisitesDomicileVoir)) this.home.refreshCounts();
+      if (this.auth.hasPermission(Permission.PharmacieVoir)) this.pharmacy.refreshCounts();
+    });
+  }
+
+  /** Pastille de réseau : en ligne, hors ligne, saisies en attente, synchronisation en cours. */
+  protected readonly net = computed(() => {
+    const pending = this.nursing.pendingCount();
+    if (!this.conn.online()) return { cls: 'net-pill--offline', icon: 'cloud_off', label: 'Hors ligne' };
+    if (this.nursing.syncing()) return { cls: 'net-pill--sync', icon: 'sync', label: 'Synchronisation…' };
+    if (pending) return { cls: 'net-pill--pending', icon: 'cloud_upload', label: `${pending} en attente` };
+    return { cls: '', icon: 'cloud_done', label: 'En ligne' };
+  });
+  protected readonly pending = this.nursing.pendingCount;
+  protected readonly syncing = this.nursing.syncing;
+  protected readonly synced = this.nursing.lastSynced;
+
+  /** Lien d'évitement : le focus saute la barre latérale et va au contenu (sans toucher à l'adresse). */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('contenu')?.focus();
+  }
+
+  /** Ctrl/Cmd + K ouvre le saut rapide, où que l'on soit dans l'application. */
+  @HostListener('document:keydown', ['$event'])
+  protected onGlobalKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !this.auth.locked()) {
+      event.preventDefault();
+      this.jumpOpen.set(true);
+    }
+  }
+}

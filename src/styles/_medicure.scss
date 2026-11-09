@@ -1,0 +1,366 @@
+// Classes partagées des écrans Medicure (reprises des maquettes) : pages, cartes, puces, badges, onglets, tableaux de lignes, modale, toast.
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1100px;
+
+  &--wide {
+    max-width: none;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  &__eyebrow {
+    color: var(--color-text-secondary);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl-lh);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  &--flush {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+
+  &__full {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.req {
+  color: var(--color-danger-text);
+}
+
+// Puces de choix (sexe, couverture, filtres) : un bouton par valeur.
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-mid);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &--sm {
+    height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  &--grow {
+    flex: 1;
+  }
+
+  &--on {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+}
+
+.chip--round {
+  border-radius: var(--radius-full);
+}
+
+// Bascule à deux ou trois choix (affichage jour / semaine).
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  button {
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--color-text-mid);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  button.segmented--on {
+    background: var(--color-accent);
+    color: #fff;
+  }
+}
+
+// Badge de statut : point + texte (jamais la couleur seule).
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
+  color: var(--color-text-mid);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--primary { background: var(--color-accent-tint); color: var(--color-accent-text); }
+  &--success { background: var(--color-success-tint); color: var(--color-success-text); }
+  &--warning { background: var(--color-warning-tint); color: var(--color-warning-text); }
+  &--danger { background: var(--color-danger-tint); color: var(--color-danger-text); }
+  &--info { background: var(--color-info-tint); color: var(--color-info-text); }
+  &--offline { background: var(--color-offline-tint); color: var(--color-offline); }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ocre-tint);
+  color: var(--color-ocre-text);
+  font-weight: var(--font-weight-bold);
+}
+
+// Les onglets défilent dans leur barre quand l'écran est trop étroit (l'onglet actif est ramené en vue par TabsScrollDirective).
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  &__tab {
+    flex: none;
+    white-space: nowrap;
+    height: var(--touch-min);
+    padding: 0 var(--space-4);
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    box-shadow: inset 0 -3px 0 transparent;
+
+    &--on {
+      color: var(--color-accent-text);
+      box-shadow: inset 0 -3px 0 var(--color-accent);
+    }
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-4);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.notice {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-info-tint);
+  color: var(--color-info-text);
+
+  &--success { background: var(--color-success-tint); color: var(--color-success-text); }
+  &--warning { background: var(--color-warning-tint); color: var(--color-warning-text); }
+  &--danger { background: var(--color-danger-tint); color: var(--color-danger-text); }
+  &--plain { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-mid); }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-10);
+  text-align: center;
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.btn--lg {
+  height: 48px;
+  padding: 0 22px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-lg);
+}
+
+// Modale de confirmation (500 px) et toast sombre.
+// Une fenêtre plus haute que l'écran (téléphone en paysage, clavier ouvert) défile : ses boutons restent atteignables.
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  align-items: safe center;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-backdrop);
+}
+
+.modal {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 22px 24px 8px;
+  }
+
+  &__title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__actions {
+    position: sticky; // reste visible en bas de la fenêtre quand le corps défile
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6) 20px;
+    background: var(--color-surface);
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 30;
+  transform: translateX(-50%);
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--color-text-primary);
+  color: #fff;
+  box-shadow: var(--shadow);
+
+  &--error .material-symbols-outlined {
+    color: #ff9c9f;
+  }
+
+  &__action {
+    border: none;
+    background: transparent;
+    color: #9fd9c9;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .material-symbols-outlined {
+    color: #7fd3a6;
+  }
+}

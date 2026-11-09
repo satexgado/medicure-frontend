@@ -1,0 +1,146 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__docs {
+    align-items: center;
+  }
+
+  &__count {
+    margin-left: 4px;
+    opacity: 0.8;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 110px 180px 250px;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-divider);
+
+  &--head {
+    min-height: 0;
+    background: var(--color-bg);
+    border-bottom-color: var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__time {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  &__sub {
+    color: var(--color-text-secondary);
+    font-size: 15px;
+  }
+
+  &__doc {
+    color: var(--color-text-mid);
+    white-space: nowrap;
+  }
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  &__wait {
+    font-size: var(--text-sm);
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+
+    &--on {
+      color: var(--color-text-primary);
+      font-weight: var(--font-weight-bold);
+    }
+
+    &--long {
+      color: var(--color-warning-text);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+
+  .material-symbols-outlined {
+    font-size: 15px;
+  }
+
+  &--ocre {
+    background: var(--color-ocre-tint);
+    color: var(--color-ocre-text);
+  }
+
+  &--warning {
+    background: var(--color-warning-tint);
+    color: var(--color-warning-text);
+  }
+}
+
+.row-skeleton {
+  height: 64px;
+  margin: var(--space-3) 16px;
+}
+
+.empty__plain {
+  font-size: 32px;
+  color: var(--color-accent);
+}
+
+@media (max-width: 1100px) {
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+
+    &--head > :nth-child(n + 3),
+    &__doc {
+      display: none;
+    }
+
+    &__status,
+    &__actions {
+      grid-column: 2 / -1;
+    }
+
+    &__actions {
+      justify-content: flex-start;
+    }
+  }
+}

@@ -1,0 +1,165 @@
+@if (panel.state(); as s) {
+  <aside class="bk" [attr.aria-label]="s.mode === 'detail' ? 'Rendez-vous' : title()">
+    <div class="bk__head">
+      <span class="bk__title">{{ s.mode === 'detail' ? 'Rendez-vous' : title() }}</span>
+      <button class="btn btn--ghost" type="button" (click)="close()">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer
+      </button>
+    </div>
+
+    @if (detail(); as a) {
+      <div class="bk__body">
+        <div class="bk__who">
+          <strong>{{ a.patient.nom_complet }}</strong>
+          <span>{{ a.patient.code }} · {{ a.patient.telephone }}</span>
+        </div>
+        <dl class="bk__facts">
+          <div><dt>Date et heure</dt><dd>{{ dayLong(a.date) }} à {{ a.start }}</dd></div>
+          <div><dt>Médecin</dt><dd>{{ a.practitioner.name }}</dd></div>
+          <div><dt>Motif</dt><dd>{{ a.motif }}</dd></div>
+          <div><dt>Canal</dt><dd>{{ a.canal }}</dd></div>
+          <div><dt>Statut</dt><dd><span [class]="statusClass(a.status)">{{ a.status }}</span></dd></div>
+          <div><dt>Compte portail</dt><dd>{{ a.patient.compte_portail ? 'Oui' : 'Non, à prévenir par téléphone' }}</dd></div>
+        </dl>
+        @if (!locked(a)) {
+          <p class="notice"><span class="material-symbols-outlined" aria-hidden="true">drag_pan</span>
+            Pour déplacer, glissez le rendez-vous vers un créneau libre de l'agenda.</p>
+        }
+      </div>
+      @if (!locked(a)) {
+        <div class="bk__foot bk__foot--split">
+          <button class="btn btn--lg bk__danger" type="button" (click)="askCancel(a)">Annuler le RDV</button>
+          <button class="btn btn--primary btn--lg" type="button" (click)="edit(a)">Modifier l'horaire</button>
+        </div>
+      }
+    } @else {
+      <div class="bk__body">
+        <section class="bk__step">
+          <span class="bk__label">1 · Patient</span>
+          @if (patient(); as p) {
+            <div class="bk__patient">
+              <div class="bk__who"><strong>{{ p.nom_complet }}</strong><span>{{ p.code }} · {{ p.telephone }}</span></div>
+              <span class="status" [class.status--primary]="p.compte_portail" [class.status--offline]="!p.compte_portail">
+                {{ p.compte_portail ? 'Compte portail' : 'Sans compte' }}
+              </span>
+              @if (!isEdit()) {
+                <button class="btn btn--ghost" type="button" (click)="clearPatient()">Changer</button>
+              }
+            </div>
+          } @else {
+            <div class="bk__search">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <input [value]="query()" (input)="setQuery($any($event.target).value)" placeholder="Nom, téléphone ou identifiant" aria-label="Rechercher un patient" />
+            </div>
+            <div class="bk__results">
+              @for (r of results(); track r.code) {
+                <button type="button" class="bk__result" (click)="pickPatient(r)">
+                  <span class="bk__who"><strong>{{ r.nom_complet }}</strong><span>{{ r.code }} · {{ r.age ?? '—' }} ans · {{ r.telephone }}</span></span>
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </button>
+              }
+              <a class="bk__result bk__result--link" routerLink="/patients/nouveau" (click)="close()">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Création rapide d'un dossier
+              </a>
+            </div>
+          }
+        </section>
+
+        <section class="bk__step">
+          <span class="bk__label">2 · Médecin</span>
+          <div class="chips">
+            @for (d of practitioners(); track d.id) {
+              <button type="button" class="chip bk__doc" [class.chip--on]="practitionerId() === d.id" [attr.aria-pressed]="practitionerId() === d.id" (click)="setDoctor(d.id)">
+                <strong>{{ d.short_name }}</strong><small>{{ d.specialty }}</small>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="bk__step">
+          <span class="bk__label">3 · Créneau</span>
+          <div class="chips">
+            @for (d of days(); track d) {
+              <button type="button" class="chip chip--sm" [class.chip--on]="date() === d" [attr.aria-pressed]="date() === d" (click)="setDay(d)">{{ dayShort(d) }}</button>
+            }
+          </div>
+          <div class="bk__slots">
+            @for (t of slots(); track t) {
+              <button type="button" class="chip" [class.chip--on]="start() === t" [attr.aria-pressed]="start() === t" (click)="start.set(t)">{{ t }}</button>
+            } @empty {
+              <span class="bk__muted">Aucun créneau libre ce jour-là pour cette durée.</span>
+            }
+          </div>
+          @if (firstFree()) {
+            <span class="bk__muted">Premier créneau libre proposé : <b>{{ firstFree() }}</b></span>
+          }
+        </section>
+
+        <section class="bk__step">
+          <span class="bk__label">Durée</span>
+          <div class="chips">
+            @for (v of durations(); track v) {
+              <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="duration() === v" (click)="setDuration(v)">{{ v }} min</button>
+            }
+          </div>
+          <span class="bk__label">Type</span>
+          <div class="chips">
+            @for (v of types(); track v) {
+              <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="type() === v" (click)="type.set(v)">{{ v }}</button>
+            }
+          </div>
+          <span class="bk__label">Canal</span>
+          <div class="chips">
+            @for (v of canals(); track v) {
+              <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="canal() === v" (click)="canal.set(v)">{{ v }}</button>
+            }
+          </div>
+          <div class="field">
+            <label for="motif" class="bk__label">Motif <span class="bk__muted">(administratif, court)</span></label>
+            <input id="motif" class="input bk__input" [value]="motif()" (input)="motif.set($any($event.target).value)" maxlength="120" placeholder="Ex. Consultation de suivi" />
+          </div>
+        </section>
+
+        @if (conflict(); as c) {
+          <p class="notice notice--danger" role="alert"><span class="material-symbols-outlined" aria-hidden="true">event_busy</span><strong>{{ c }}</strong></p>
+        }
+      </div>
+
+      <div class="bk__foot">
+        <span class="bk__muted bk__notify">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ patient()?.compte_portail ? 'notifications' : 'call' }}</span>{{ notifyText() }}
+        </span>
+        <div class="bk__confirm">
+          <strong>{{ summary() }}</strong>
+          <button class="btn btn--primary btn--lg" type="button" [disabled]="!ok()" (click)="confirm()">{{ isEdit() ? 'Enregistrer' : 'Confirmer le RDV' }}</button>
+        </div>
+      </div>
+    }
+  </aside>
+}
+
+@if (panel.cancelTarget(); as a) {
+  <div class="modal-backdrop" (click)="panel.cancelTarget.set(null)">
+    <div class="modal bk__cancel" role="dialog" aria-modal="true" aria-label="Annuler ce rendez-vous" (click)="$event.stopPropagation()">
+      <div class="modal__body">
+        <span class="modal__title">Annuler ce rendez-vous ?</span>
+        <span>{{ a.patient.nom_complet }} · {{ a.practitioner.name }} · {{ dayLong(a.date) }} à {{ a.start }}</span>
+      </div>
+      <div class="bk__reasons">
+        <span class="bk__label">Motif <span class="req">*</span> obligatoire</span>
+        <div class="chips">
+          @for (r of cancelReasons(); track r) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="cancelReason() === r" [attr.aria-pressed]="cancelReason() === r" (click)="cancelReason.set(r)">{{ r }}</button>
+          }
+        </div>
+      </div>
+      <p class="notice bk__cancel-notice">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ a.patient.compte_portail ? 'notifications' : 'call' }}</span>{{ cancelNotice(a) }}
+      </p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="panel.cancelTarget.set(null)">Retour</button>
+        <button class="btn bk__danger-solid" type="button" [disabled]="!cancelReason() || saving()" (click)="confirmCancel(a)">Annuler le RDV</button>
+      </div>
+    </div>
+  </div>
+}

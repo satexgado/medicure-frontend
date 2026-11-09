@@ -1,0 +1,40 @@
+<div class="page cash-close">
+  @if (closing(); as c) {
+    <div class="cash-close__main">
+      <div>
+        <span class="page__eyebrow">{{ today }} · caisse principale</span>
+        <h1 class="page__title">Clôture de caisse</h1>
+      </div>
+      <section class="panel panel--flush" aria-label="Totaux par mode de paiement">
+        @for (m of c.modes; track m.label) {
+          <div class="cash-mode"><strong>{{ m.label }}</strong><span class="cash-muted">{{ m.n }} op.</span><strong class="cash-right">{{ fcfa(m.total) }}</strong></div>
+        }
+        <div class="cash-mode cash-mode--total"><span>Total encaissé</span><span></span><span class="cash-right">{{ fcfa(c.total) }}</span></div>
+      </section>
+    </div>
+
+    <aside class="panel cash-closebox" aria-label="Comptage des espèces">
+      <div class="cash-row"><span class="cash-muted">Fond de caisse</span><span>{{ fcfa(c.float) }}</span></div>
+      <div class="cash-row"><span class="cash-muted">Espèces attendues</span><strong>{{ fcfa(c.expected_cash) }}</strong></div>
+      <label class="cash-field"><span class="cash-field__label">Espèces comptées</span>
+        <input class="cash-input cash-input--big" inputmode="numeric" placeholder="Montant réel" aria-label="Espèces comptées" [disabled]="locked() || !canClose()"
+               [value]="locked() ? (c.counted ?? '') : counted()" (input)="counted.set($any($event.target).value)" /></label>
+      <div class="cash-gap" [class.cash-gap--ok]="gap() === 0" [class.cash-gap--off]="gap() !== null && gap() !== 0"><span>Écart</span><span>{{ gap() === null ? '—' : signed(gap()!) }}</span></div>
+      @if (needJustification()) {
+        <label class="cash-field"><span class="cash-field__label">Justification de l'écart <span class="req">*</span></span>
+          <textarea class="cash-input cash-input--area" rows="3" aria-label="Justification de l'écart" [value]="justification()" (input)="justification.set($any($event.target).value)"></textarea></label>
+      } @else if (locked() && c.justification) {
+        <span class="cash-muted">Justification : {{ c.justification }}</span>
+      }
+      @if (c.pending > 0 && !locked()) {
+        <div class="notice notice--warning" role="status"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>{{ c.pending }} paiement(s) mobile en attente : confirmez ou abandonnez-les avant de clôturer.</div>
+      }
+      @if (canClose()) {
+        <button type="button" class="btn btn--primary btn--lg" [disabled]="!ready()" (click)="close()">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>{{ locked() ? 'Journée verrouillée' : 'Clôturer et verrouiller la journée' }}
+        </button>
+      }
+      <span class="cash-muted">La clôture verrouille la journée. Une erreur constatée ensuite se corrige par une opération datée du jour suivant.</span>
+    </aside>
+  }
+</div>

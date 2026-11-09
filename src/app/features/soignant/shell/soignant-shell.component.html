@@ -1,0 +1,28 @@
+<div class="sg-app">
+  <header class="sg-header">
+    <div class="sg-header__who"><span>{{ who() }}</span><h1>{{ title() }}</h1></div>
+    @if (conn.canSimulate) {
+      <button type="button" class="sg-net" [class]="'sg-net ' + net().cls" aria-label="Simuler la perte ou le retour du réseau" (click)="toggleNet()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ net().icon }}</span>{{ net().label }}
+      </button>
+    } @else {
+      <span class="sg-net" [class]="'sg-net ' + net().cls"><span class="material-symbols-outlined" aria-hidden="true">{{ net().icon }}</span>{{ net().label }}</span>
+    }
+    <button type="button" class="sg-logout" aria-label="Quitter" (click)="logout()"><span class="material-symbols-outlined" aria-hidden="true">logout</span></button>
+  </header>
+
+  @if (!conn.online()) {
+    <div class="sg-offline" role="status"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>Sans réseau · {{ pending() }} élément{{ pending() > 1 ? 's' : '' }} en attente d'envoi</div>
+  }
+
+  <main class="sg-main"><router-outlet /></main>
+
+  <nav class="sg-tabs" aria-label="Navigation de l'application du soignant">
+    @for (t of tabs; track t.path) {
+      <a class="sg-tab" [routerLink]="t.path" routerLinkActive="sg-tab--on">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span><span>{{ t.label }}</span>
+        @if (t.path === '/soignant/envoi' && pending() > 0) { <span class="sg-tab__badge">{{ pending() }}</span> }
+      </a>
+    }
+  </nav>
+</div>

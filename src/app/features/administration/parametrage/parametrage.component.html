@@ -1,0 +1,124 @@
+<div class="page page--wide">
+  <h1 class="page__title">Paramétrage</h1>
+
+  <div class="tabs" role="tablist" aria-label="Rubriques du paramétrage">
+    @for (t of tabs; track t.key) {
+      <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button>
+    }
+  </div>
+
+  @if (data(); as d) {
+    @switch (tab()) {
+      @case ('docs') {
+        <div class="adm-settings">
+          <section class="panel panel--flush" aria-label="Médecins">
+            <div class="adm-docs adm-docs--head"><span>Médecin</span><span>Spécialité</span><span>Jours et horaires</span><span>Créneau</span></div>
+            @for (p of d.practitioners; track p.id) {
+              <div class="adm-docs">
+                <strong>{{ p.name }}</strong><span>{{ p.specialty }}</span><span class="adm-muted">{{ hoursText(p.hours, d.hours) }}@if (canEdit()) { <button type="button" class="btn btn--ghost btn--sm" (click)="editHours(p.id, p.hours)">Modifier</button> }</span>
+                <div class="adm-slots" role="group" [attr.aria-label]="'Créneau de ' + p.name">
+                  @for (m of d.slot_choices; track m) {
+                    <button type="button" class="chip chip--sm" [class.chip--on]="p.slot_minutes === m" [attr.aria-pressed]="p.slot_minutes === m" [disabled]="!canEdit()" (click)="setSlot(p.id, m)">{{ m }}'</button>
+                  }
+                </div>
+              </div>
+              @if (editing() === p.id) {
+                <div class="adm-hours" role="group" [attr.aria-label]="'Horaires de ' + p.name">
+                  @for (day of weekdays; track day[0]) {
+                    <div class="adm-hours__row">
+                      <label class="hr-check"><input type="checkbox" [checked]="draft()[day[0]]?.on" (change)="patchDay(day[0], { on: $any($event.target).checked })" /> {{ day[1] }}</label>
+                      <input class="adm-input" type="time" step="900" [attr.aria-label]="day[1] + ' début'" [value]="draft()[day[0]]?.start" [disabled]="!draft()[day[0]]?.on" (input)="patchDay(day[0], { start: $any($event.target).value })" />
+                      <input class="adm-input" type="time" step="900" [attr.aria-label]="day[1] + ' fin'" [value]="draft()[day[0]]?.end" [disabled]="!draft()[day[0]]?.on" (input)="patchDay(day[0], { end: $any($event.target).value })" />
+                    </div>
+                  }
+                  <div class="adm-hours__act">
+                    <button type="button" class="btn btn--ghost" (click)="resetHours(p.id)">Horaires communs</button>
+                    <button type="button" class="btn btn--ghost" (click)="editing.set(null)">Annuler</button>
+                    <button type="button" class="btn btn--primary" (click)="saveHours(p.id)">Enregistrer</button>
+                  </div>
+                </div>
+              }
+            }
+            <div class="adm-note">Sans horaires propres, un médecin suit les horaires communs ({{ d.hours }}). Avec des horaires propres, seuls les jours cochés sont ouverts ; les rendez-vous déjà pris ne bougent pas. Le créneau choisi ici est proposé par défaut à la prise de rendez-vous.</div>
+          </section>
+          <aside class="panel adm-absences" aria-label="Absences à venir">
+            <strong>Absences à venir</strong>
+            @for (a of d.absences; track $index) {
+              <div class="adm-absence"><strong>{{ a.who }}</strong><span class="adm-muted">{{ a.when }} · {{ a.why }}</span></div>
+            } @empty {
+              <span class="adm-muted">Aucune absence planifiée.</span>
+            }
+            <span class="adm-muted">Une absence bloque les créneaux de l'agenda ; les RDV concernés passent dans « À prévenir ».</span>
+          </aside>
+        </div>
+      }
+      @case ('regles') {
+        <div class="bl-stack adm-narrow">
+          <p class="adm-muted">Ces règles étaient fixées dans des fichiers : elles se modifient ici, dans des bornes sûres, et chaque changement est tracé. « Rétablir » revient à la valeur de départ.</p>
+          @for (g of ruleGroups(); track g) {
+            <section class="panel panel--flush" [attr.aria-label]="g">
+              <strong class="adm-rule__group">{{ g }}</strong>
+              @for (r of rules(); track r.key) {
+                @if (r.group === g) {
+                  <div class="adm-rule">
+                    <span class="adm-rule__label">{{ r.label }}@if (r.edited) { <small class="adm-muted"> · modifiée</small> }</span>
+                    <span class="adm-rule__in">
+                      <input class="adm-input" inputmode="decimal" [attr.aria-label]="r.label + (r.type === 'range' ? ' · borne basse' : '')" [value]="ruleValue(r, 0)" [disabled]="!canEdit()" (change)="saveRule(r, $event)" />
+                      @if (r.type === 'range') {
+                        <span>à</span>
+                        <input class="adm-input" inputmode="decimal" [attr.aria-label]="r.label + ' · borne haute'" [placeholder]="r.open_max ? 'sans limite' : ''" [value]="ruleValue(r, 1)" [disabled]="!canEdit()" (change)="saveRule(r, $event)" />
+                      }
+                      <small class="adm-muted">{{ r.unit }}</small>
+                      @if (r.edited && canEdit()) { <button type="button" class="btn btn--ghost btn--sm" (click)="resetRule(r)">Rétablir</button> }
+                    </span>
+                  </div>
+                }
+              }
+            </section>
+          }
+        </div>
+      }
+      @case ('tarifs') {
+        <section class="panel panel--flush adm-narrow" aria-label="Tarifs">
+          @for (t of d.tariffs; track t.id) {
+            <div class="adm-tariff">
+              <span class="adm-muted">{{ t.category }}</span><strong>{{ t.label }}</strong>
+              <div class="adm-price">
+                <input #price class="adm-input adm-input--price" inputmode="numeric" [attr.aria-label]="'Prix de ' + t.label" [value]="t.price" [disabled]="!canEdit()"
+                       (change)="setTariff(t.id, price.value, price)" (keydown.enter)="price.blur()" />
+                <span class="adm-muted">FCFA</span>
+              </div>
+            </div>
+          }
+          <div class="adm-note">Un changement de tarif s'applique aux prochains actes ; les factures déjà émises gardent leur prix.</div>
+        </section>
+      }
+      @case ('conv') {
+        <section class="panel panel--flush adm-narrow" aria-label="Conventions et mutuelles">
+          <div class="adm-conv adm-conv--head"><span>Organisme</span><span>Type</span><span>Prise en charge</span><span>Valide jusqu'au</span></div>
+          @for (c of d.coverage; track c.id) {
+            <div class="adm-conv"><strong>{{ c.name }}</strong><span>{{ c.type }}</span><span>{{ c.rate_percent }} %</span><span>{{ c.valid_until }}</span></div>
+          }
+          <div class="adm-note">Référentiel en lecture seule : la couverture d'un patient se saisit sur sa fiche.</div>
+        </section>
+      }
+      @case ('zones') {
+        <div class="notice notice--plain adm-narrow">
+          <span class="material-symbols-outlined" aria-hidden="true">map</span>
+          <span>Les zones, forfaits et délais se gèrent dans l'espace de coordination domicile. Les forfaits de déplacement se règlent dans « Tarifs ».</span>
+        </div>
+      }
+      @default {
+        <div class="adm-templates adm-narrow">
+          @for (t of d.templates; track t.key) {
+            <div class="panel adm-template">
+              <div class="adm-template__head"><strong>{{ t.name }}</strong><span class="adm-muted">Portail · SMS prévu plus tard</span></div>
+              <textarea #area class="adm-input adm-input--area" rows="2" maxlength="300" [attr.aria-label]="'Modèle ' + t.name" [value]="t.body" [disabled]="!canEdit()" (change)="setTemplate(t.key, area.value, area)"></textarea>
+            </div>
+          }
+          <div class="notice"><span class="material-symbols-outlined" aria-hidden="true">info</span><span>Variables disponibles : {{ d.variables.join(', ') }}. Aucun détail médical n'est autorisé dans les modèles : toute autre variable est refusée.</span></div>
+        </div>
+      }
+    }
+  }
+</div>

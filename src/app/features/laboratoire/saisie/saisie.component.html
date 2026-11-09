@@ -1,0 +1,45 @@
+<div class="page page--wide">
+  @if (detail(); as d) {
+    <div class="lab-head">
+      <div>
+        <span class="page__eyebrow">{{ d.code }} · {{ d.presc }} · {{ d.age_sexe }}</span>
+        <h1 class="page__title">Saisie · {{ d.patient.nom_complet }}</h1>
+      </div>
+      <div class="lab-filters" role="group" aria-label="Demande à saisir">
+        @for (c of cards(); track c.code) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="currentCode() === c.code" [attr.aria-pressed]="currentCode() === c.code" (click)="pick(c.code)">{{ c.patient.nom_complet }} · {{ c.code }}</button>
+        }
+      </div>
+    </div>
+
+    <section class="panel panel--flush">
+      <div class="lab-row lab-row--head"><span>Paramètre</span><span>Valeur</span><span>Unité</span><span>Référence</span><span>Antérieur</span><span>Commentaire</span></div>
+      @for (r of d.results; track r.id) {
+        <div class="lab-row">
+          <div class="lab-row__name"><strong>{{ r.label }}</strong><small>{{ r.test }}</small></div>
+          <div class="lab-value">
+            <input #val class="lab-input lab-input--value" type="text" inputmode="decimal" maxlength="40" [attr.aria-label]="'Valeur de ' + r.label"
+                   [class.lab-input--crit]="r.flag === 'C'" [class.lab-input--out]="r.flag === 'H' || r.flag === 'B'"
+                   [value]="r.value ?? ''" [disabled]="!d.editable || !canModify()"
+                   (change)="save(r, val.value, com.value)" (keydown.enter)="val.blur()" />
+            @if (r.flag) { <span class="lab-flag" [class.lab-flag--crit]="r.flag === 'C'">{{ r.flag }}</span> }
+          </div>
+          <span class="lab-muted">{{ r.unit }}</span>
+          <span>{{ r.ref }}</span>
+          <span class="lab-muted">{{ r.previous ?? '—' }}</span>
+          <input #com class="lab-input" type="text" maxlength="200" placeholder="—" [attr.aria-label]="'Commentaire sur ' + r.label"
+                 [value]="r.comment ?? ''" [disabled]="!d.editable || !canModify()" (change)="save(r, val.value, com.value)" />
+        </div>
+      }
+    </section>
+
+    <div class="lab-foot">
+      <span class="lab-muted">Références adaptées à l'âge et au sexe du patient. H = haut, B = bas, C = critique.</span>
+      @if (canModify()) {
+        <button type="button" class="btn btn--primary btn--lg" [disabled]="!complete() || busy() || !d.editable" (click)="submit()">Envoyer en validation</button>
+      }
+    </div>
+  } @else if (cards() !== null) {
+    <div class="empty"><strong>Aucune demande à saisir</strong><span>Les demandes apparaissent ici une fois l'échantillon reçu.</span></div>
+  }
+</div>

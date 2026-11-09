@@ -1,0 +1,42 @@
+<div class="page">
+  <h1 class="page__title">Transferts et inventaire</h1>
+
+  <section class="panel ph-card" aria-label="Transfert entre magasins">
+    <h2 class="ph-h2">Transfert entre magasins</h2>
+    <div class="chips" role="group" aria-label="Produit à transférer">
+      @for (p of stocked(); track p.id) {
+        <button type="button" class="chip chip--sm" [class.chip--on]="drug() === p.id" [attr.aria-pressed]="drug() === p.id" (click)="drug.set(p.id)">{{ p.name }}</button>
+      }
+    </div>
+    <div class="ph-trf">
+      <span>Du magasin central vers</span>
+      @for (d of destinations(); track d.code) {
+        <button type="button" class="chip chip--sm" [class.chip--on]="to() === d.code" [attr.aria-pressed]="to() === d.code" (click)="to.set(d.code)">{{ d.name }}</button>
+      }
+      <input class="adm-input ph-trf__qty" inputmode="numeric" aria-label="Quantité à transférer" [value]="quantity()" (input)="quantity.set($any($event.target).value)" />
+      @if (canTransfer()) { <button type="button" class="btn btn--primary" [disabled]="busy() || drug() === null" (click)="transfer()">Transférer</button> }
+    </div>
+  </section>
+
+  <section class="panel panel--flush" aria-label="Inventaire physique">
+    <div class="ph-head ph-head--tabs"><h2>Inventaire physique · magasin central</h2><span class="adm-muted">{{ done() }} / {{ sheet()?.rows?.length ?? 0 }} produits comptés</span></div>
+    <div class="ph-inv ph-inv--head"><span>Produit</span><span>Théorique</span><span>Compté</span><span>Écart</span><span>Motif de l'écart</span></div>
+    @for (r of sheet()?.rows; track r.drug_id) {
+      <div class="ph-inv">
+        <strong>{{ r.name }}</strong>
+        <span>{{ r.theoretical }}</span>
+        <input class="adm-input" inputmode="numeric" placeholder="—" [attr.aria-label]="'Quantité comptée ' + r.name" [value]="counted()[r.drug_id] ?? ''" [disabled]="!canValidate()" (input)="count(r.drug_id, $any($event.target).value)" />
+        <strong [class.ph-warn]="gap(r.drug_id, r.theoretical) !== 0 && (counted()[r.drug_id] ?? '') !== ''">{{ gapText(r.drug_id, r.theoretical) }}</strong>
+        @if ((counted()[r.drug_id] ?? '') !== '' && gap(r.drug_id, r.theoretical) !== 0) {
+          <select class="adm-input ph-reason" [attr.aria-label]="'Motif ' + r.name" [value]="reasons()[r.drug_id] ?? ''" (change)="reason(r.drug_id, $any($event.target).value)">
+            <option value="">Choisir un motif…</option>
+            @for (m of sheet()?.reasons; track m) { <option [value]="m">{{ m }}</option> }
+          </select>
+        } @else { <span></span> }
+      </div>
+    }
+    @if (canValidate()) {
+      <div class="ph-foot ph-foot--pad"><button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!ready()" [disabled]="!ready() || busy()" (click)="validate()">Valider l'inventaire</button></div>
+    }
+  </section>
+</div>

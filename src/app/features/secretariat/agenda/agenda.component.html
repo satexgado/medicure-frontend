@@ -1,0 +1,91 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ subtitle() }}</span>
+      <h1 class="page__title">Agenda</h1>
+    </div>
+    <div class="agenda__tools">
+      <div class="segmented" role="group" aria-label="Affichage">
+        <button type="button" [class.segmented--on]="view() === 'jour'" [attr.aria-pressed]="view() === 'jour'" (click)="selectView('jour')">Jour · tous les médecins</button>
+        <button type="button" [class.segmented--on]="view() === 'semaine'" [attr.aria-pressed]="view() === 'semaine'" (click)="selectView('semaine')">Semaine · un médecin</button>
+      </div>
+      @if (auth.hasPermission(Permission.AgendaCreer)) {
+        <button class="btn btn--primary btn--lg" type="button" (click)="newAppointment()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>Nouveau RDV
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="agenda__bar">
+    <div class="chips agenda__docs">
+      <span class="page__eyebrow">{{ view() === 'jour' ? 'Médecin' : 'Agenda de' }}</span>
+      @if (view() === 'jour') {
+        <button type="button" class="chip chip--sm chip--round" [class.chip--on]="doctorFilter() === 'all'" (click)="doctorFilter.set('all')">Tous</button>
+        @for (d of practitioners(); track d.id) {
+          <button type="button" class="chip chip--sm chip--round" [class.chip--on]="doctorFilter() === d.id" (click)="doctorFilter.set(d.id)">{{ d.short_name }}</button>
+        }
+      } @else {
+        @for (d of practitioners(); track d.id) {
+          <button type="button" class="chip chip--sm chip--round" [class.chip--on]="weekDoctor() === d.id" (click)="weekDoctor.set(d.id)">{{ d.short_name }}</button>
+        }
+      }
+    </div>
+    <div class="agenda__legend">
+      <span><i class="lg lg--free"></i>Libre</span>
+      <span><i class="lg lg--busy"></i>Occupé</span>
+      <span><i class="lg lg--blocked"></i>Bloqué</span>
+      <span><span class="material-symbols-outlined" aria-hidden="true">drag_pan</span>Glisser un RDV pour le déplacer</span>
+    </div>
+  </div>
+
+  @if (failed()) {
+    <div class="panel empty" role="alert"><strong>L'agenda n'a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
+  } @else if (!data()) {
+    <div class="skeleton agenda__skeleton" aria-busy="true"></div>
+  } @else {
+    <div class="grid">
+      <div class="grid__hours">
+        <div class="grid__corner"></div>
+        @for (h of hourLabels(); track h) {
+          <div class="grid__hour">{{ h }}</div>
+        }
+      </div>
+
+      @for (col of columns(); track col.key) {
+        <div class="grid__col">
+          <div class="grid__head" [class.grid__head--today]="col.isToday">
+            <strong>{{ col.title }}</strong>
+            <span>{{ col.sub }}</span>
+          </div>
+          <div class="grid__body" [style.height.px]="gridHeight()">
+            @for (cell of col.cells; track cell.start; let i = $index) {
+              <div class="grid__cell" [class.grid__cell--alt]="i % 2 === 1" [style.height.px]="ROW"
+                   (click)="clickCell(col, cell.start)" (dragover)="allowDrop($event)" (drop)="drop($event, col, cell.start)"></div>
+            }
+            @for (b of col.blocks; track $index) {
+              <div class="grid__block" [style.top.px]="b.top" [style.height.px]="b.height">
+                <span class="material-symbols-outlined" aria-hidden="true">block</span>{{ b.label }}
+              </div>
+            }
+            @if (col.nowTop !== null) {
+              <div class="grid__now" [style.top.px]="col.nowTop" aria-hidden="true"></div>
+            }
+            @for (item of col.items; track item.appointment.id) {
+              <button type="button" class="grid__appt" [class]="'grid__appt grid__appt--' + statusTone(item.appointment.status)"
+                      [class.grid__appt--selected]="selectedId() === item.appointment.id"
+                      [style.top.px]="item.top" [style.height.px]="item.height"
+                      [attr.draggable]="draggable(item.appointment)"
+                      (dragstart)="dragStart($event, item.appointment)" (click)="openDetail(item.appointment)"
+                      [attr.aria-label]="item.appointment.patient.nom_complet + ' ' + item.appointment.start">
+                <span class="grid__line"><strong>{{ item.appointment.patient.nom_complet }}</strong><span>{{ item.appointment.start }}</span></span>
+                <span class="grid__motif">{{ item.appointment.motif }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <span class="page__eyebrow">Cliquez sur un créneau libre pour réserver, sur un rendez-vous pour le modifier ou l'annuler.</span>
+  }
+</div>

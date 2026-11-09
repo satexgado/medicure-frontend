@@ -1,0 +1,47 @@
+<div class="lab-cr">
+  <div class="lab-cr__bar">
+    <div class="lab-filters" role="group" aria-label="Compte rendu">
+      @for (c of list(); track c.code) {
+        <button type="button" class="chip chip--sm" [class.chip--on]="currentCode() === c.code" [attr.aria-pressed]="currentCode() === c.code" (click)="pick(c.code)">{{ c.patient.nom_complet }} · {{ c.code }}</button>
+      }
+    </div>
+    @if (canExport() && report()) {
+      <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="print()">
+        <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Imprimer / PDF
+      </button>
+    }
+  </div>
+
+  @if (report(); as r) {
+    <article class="lab-sheet" aria-label="Compte rendu d'analyses">
+      <header class="lab-sheet__head">
+        <div class="lab-sheet__id">
+          <div class="lab-sheet__logo">M</div>
+          <div>
+            <strong>Laboratoire d'analyses médicales</strong>
+            <span>Polyclinique Hèrè · Kati, Mali</span>
+            <span class="lab-muted">Biologiste responsable : {{ r.signer }}</span>
+          </div>
+        </div>
+        <div class="lab-sheet__ref"><strong>{{ r.code }}</strong><span>Édité le {{ r.edited }}</span></div>
+      </header>
+      <div class="lab-sheet__meta">
+        <span><b>Patient :</b> {{ r.patient.nom_complet }}</span><span><b>Identifiant :</b> {{ r.patient.code }}</span>
+        <span><b>Âge / sexe :</b> {{ r.age_sexe }}</span><span><b>Prescripteur :</b> {{ r.presc }}</span>
+        <span><b>Prélevé le :</b> {{ r.collected }}</span><span><b>Validé le :</b> {{ r.validated }}</span>
+      </div>
+      <div>
+        <div class="lab-sheet__row lab-sheet__row--head"><span>Analyse</span><span>Résultat</span><span>Unité</span><span>Référence</span><span></span></div>
+        @for (x of r.rows; track x.label) {
+          <div class="lab-sheet__row">
+            <span>{{ x.label }}</span><span [style.font-weight]="x.flag ? 700 : 400">{{ x.value }}</span><span>{{ x.unit }}</span><span>{{ x.ref }}</span><b>{{ x.flag }}</b>
+          </div>
+        }
+      </div>
+      @for (n of r.notes; track n) { <em>{{ n }}</em> }
+      <footer class="lab-sheet__sign"><span>Validé électroniquement par</span><strong>{{ r.signer }}</strong></footer>
+    </article>
+  } @else if (list() !== null && list()!.length === 0) {
+    <div class="empty"><strong>Aucun compte rendu disponible</strong><span>Un compte rendu n'existe qu'après la validation.</span></div>
+  }
+</div>

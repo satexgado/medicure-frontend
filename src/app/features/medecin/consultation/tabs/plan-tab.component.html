@@ -1,0 +1,166 @@
+<div class="plan">
+  <div class="chips plan__models">
+    <span class="plan__muted">Modèles</span>
+    @for (m of models; track m.label) {
+      <button type="button" class="btn btn--secondary" [disabled]="!canCreate()" (click)="applyModel(m)">
+        <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>{{ m.label }}
+      </button>
+    }
+  </div>
+
+  <section class="panel">
+    <span class="panel__title">Nouvelle consigne</span>
+
+    <div class="field" role="group" aria-label="Type d'acte">
+      <span class="plan__label">Type d'acte</span>
+      <div class="chips">
+        @for (t of actTypes(); track t) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="type() === t" [attr.aria-pressed]="type() === t" [disabled]="!canCreate()" (click)="type.set(t)">{{ t }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="plan__row plan__row--2">
+      <div class="field">
+        <label for="detail">Détail</label>
+        <input id="detail" class="input plan__input" [value]="detail()" [disabled]="!canCreate()" (input)="detail.set($any($event.target).value)" placeholder="Ex. Ceftriaxone 1 g IV lente" />
+      </div>
+      <div class="field" role="group" aria-label="Horaire">
+        <span class="plan__label">Horaire</span>
+        <div class="chips">
+          <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="mode() === 'precis'" [disabled]="!canCreate()" (click)="mode.set('precis')">Heure précise</button>
+          <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="mode() === 'freq'" [disabled]="!canCreate()" (click)="mode.set('freq')">Fréquence</button>
+          <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="mode() === 'mms'" [disabled]="!canCreate()" (click)="mode.set('mms')">Matin/midi/soir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan__row plan__row--4">
+      @if (mode() === 'precis') {
+        <div class="field">
+          <label for="at">Heure (chaque jour)</label>
+          <input id="at" class="input plan__input" type="time" [value]="at()" [disabled]="!canCreate()" (input)="at.set($any($event.target).value)" />
+        </div>
+      }
+      @if (mode() === 'freq') {
+        <div class="field" role="group" aria-label="Fréquence">
+          <span class="plan__label">Toutes les</span>
+          <div class="chips">
+            @for (e of everyOptions; track e) {
+              <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="every() === e" [disabled]="!canCreate()" (click)="every.set(e)">{{ e }} h</button>
+            }
+          </div>
+        </div>
+      }
+      @if (mode() === 'mms') {
+        <div class="field"><span class="plan__label">Prises</span><span class="plan__fixed">08:00 · 12:00 · 19:00</span></div>
+      }
+      <div class="field">
+        <label for="start">Début</label>
+        <input id="start" class="input plan__input" type="time" [value]="start()" [disabled]="!canCreate()" (input)="start.set($any($event.target).value)" />
+      </div>
+      <div class="field" role="group" aria-label="Durée">
+        <span class="plan__label">Durée</span>
+        <div class="chips">
+          @for (d of durations; track d) {
+            <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="duration() === d" [disabled]="!canCreate()" (click)="duration.set(d)">{{ durationLabel(d) }}</button>
+          }
+        </div>
+      </div>
+      <div class="field" role="group" aria-label="Priorité">
+        <span class="plan__label">Priorité</span>
+        <div class="chips">
+          <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="priority() === 'Normale'" [disabled]="!canCreate()" (click)="priority.set('Normale')">Normale</button>
+          <button type="button" class="chip chip--sm chip--grow" [class.chip--on]="priority() === 'Haute'" [disabled]="!canCreate()" (click)="priority.set('Haute')">Haute</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="note">Consigne libre</label>
+      <input id="note" class="input plan__input" [value]="note()" [disabled]="!canCreate()" (input)="note.set($any($event.target).value)" placeholder="Ex. prévenir si TA > 16" />
+    </div>
+    <div class="plan__add">
+      <button type="button" class="btn btn--primary btn--lg" [disabled]="!canAdd() || store.busy()" (click)="add()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>Ajouter au plan
+      </button>
+    </div>
+  </section>
+
+  <section class="panel panel--flush">
+    <div class="preview__head">
+      <span class="panel__title">Aperçu des soins générés</span>
+      <div class="segmented" role="group" aria-label="Étendue">
+        @for (r of ranges; track r) {
+          <button type="button" [class.segmented--on]="store.range() === r" [attr.aria-pressed]="store.range() === r" (click)="store.setRange(r)">{{ r }} h</button>
+        }
+      </div>
+    </div>
+
+    <div class="preview__axis">
+      <span></span>
+      <div class="preview__ticks">
+        @for (t of ticks(); track t.left) {
+          <span class="preview__tick" [class.preview__tick--bold]="t.bold" [style.left.%]="t.left">{{ t.label }}</span>
+        }
+      </div>
+    </div>
+
+    @for (i of plan()?.items ?? []; track i.id) {
+      <div class="preview__row" [class.preview__row--stopped]="i.status === 'stopped'">
+        <div class="preview__info">
+          <div class="preview__name">
+            <strong>{{ i.detail }}</strong>
+            @if (i.priority === 'Haute') {
+              <span class="preview__high">Haute</span>
+            }
+          </div>
+          <span class="preview__rule">{{ i.type }} · {{ i.rule }}</span>
+          @if (i.note) {
+            <span class="preview__note">« {{ i.note }} »</span>
+          }
+          @if (i.status === 'active' && canManage()) {
+            <div class="preview__links">
+              <button type="button" class="preview__link preview__link--stop" (click)="openDialog(i, 'stop')">Arrêter</button>
+              <button type="button" class="preview__link" (click)="openDialog(i, 'modify')">Modifier</button>
+            </div>
+          }
+          @for (h of i.history; track $index) {
+            <span class="preview__history"><span class="material-symbols-outlined" aria-hidden="true">history</span>{{ h }}</span>
+          }
+        </div>
+        <div class="preview__track" [style.--step.%]="gridStep()">
+          @if (i.status === 'active') {
+            @for (m of i.marks; track m.offset) {
+              <span class="preview__mark" [title]="m.label" [style.left.%]="markLeft(m.offset)" [style.background]="colorOf(i.type)"></span>
+            }
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="empty"><strong>Aucune consigne</strong><span>Ajoutez une consigne ou un modèle : les soins apparaîtront ici.</span></div>
+    }
+    <div class="preview__summary">{{ summary() }}</div>
+  </section>
+</div>
+
+@if (dialog(); as d) {
+  <div class="modal-backdrop" (click)="dialog.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="dialogTitle()" (click)="$event.stopPropagation()">
+      <div class="modal__body">
+        <span class="modal__title">{{ dialogTitle() }}</span>
+        <span>{{ d.item.detail }} · {{ d.item.rule }}. Les soins déjà réalisés restent dans l'historique.</span>
+      </div>
+      <div class="plan__reason field">
+        <label for="reason">Motif <span class="req">*</span> obligatoire</label>
+        <input id="reason" class="input plan__input" [value]="reason()" (input)="reason.set($any($event.target).value)" [placeholder]="d.kind === 'modify' ? 'Ex. fièvre persistante' : 'Ex. apyrexie depuis 24 h'" />
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="dialog.set(null)">Retour</button>
+        <button class="btn" [class.btn--primary]="d.kind === 'modify'" [class.plan__stop]="d.kind === 'stop'" type="button" [disabled]="!reason().trim() || store.busy()" (click)="confirmDialog()">
+          {{ d.kind === 'modify' ? 'Enregistrer la modification' : 'Arrêter la consigne' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

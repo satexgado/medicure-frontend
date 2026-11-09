@@ -1,0 +1,74 @@
+@if (file(); as f) {
+  <div class="dossier">
+    <aside class="dossier__side">
+      <section class="card">
+        <span class="card__title">ANTÉCÉDENTS</span>
+        @for (a of f.antecedents; track a.label) {
+          <span [class.card__muted]="a.neutral">{{ a.label }}</span>
+        } @empty {
+          <span class="card__muted">Aucun antécédent renseigné</span>
+        }
+      </section>
+
+      <section class="card">
+        <span class="card__title">TRAITEMENTS EN COURS</span>
+        @for (t of f.traitements; track t.label) {
+          <span>{{ t.label }}</span>
+        } @empty {
+          <span class="card__muted">Aucun traitement en cours</span>
+        }
+      </section>
+
+      <section class="card card--tight">
+        <span class="card__title">DERNIÈRES CONSTANTES</span>
+        @for (v of vitals(); track v.label) {
+          <div class="vital">
+            <div class="vital__main">
+              <span class="vital__label">{{ v.label }}</span>
+              <span class="vital__value" [class.vital__value--warn]="v.warn">{{ v.value }}</span>
+            </div>
+            <svg viewBox="0 0 96 32" width="96" height="32" aria-hidden="true">
+              <polyline [attr.points]="v.points" fill="none" [attr.stroke]="v.warn ? 'var(--color-warning-text)' : 'var(--color-accent)'" stroke-width="2" />
+            </svg>
+          </div>
+        } @empty {
+          <span class="card__muted">Aucune constante enregistrée</span>
+        }
+        @if (f.vitals.latest; as latest) {
+          <span class="vital__when">Aujourd'hui {{ latest.recorded_at }} · {{ latest.recorded_by }}</span>
+        }
+      </section>
+    </aside>
+
+    <div class="dossier__main">
+      <div class="dossier__bar">
+        <div class="chips" role="group" aria-label="Filtrer la chronologie">
+          @for (flt of filters; track flt.label) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="store.kind() === flt.kind" [attr.aria-pressed]="store.kind() === flt.kind" (click)="store.filter(flt.kind)">{{ flt.label }}</button>
+          }
+        </div>
+        @if (auth.hasPermission(Permission.DossierMedicalCreer)) {
+          <button class="btn btn--primary btn--lg" type="button" [disabled]="starting()" (click)="start()">
+            <span class="material-symbols-outlined" aria-hidden="true">stethoscope</span>{{ f.open_consultation_id ? 'Reprendre la consultation' : 'Démarrer la consultation' }}
+          </button>
+        }
+      </div>
+
+      <section class="panel timeline">
+        @for (e of f.chronology; track e.id) {
+          <div class="timeline__row">
+            <span class="timeline__date">{{ formatDate(e.date) }}</span>
+            <span class="timeline__icon" [class]="'timeline__icon timeline__icon--' + kindView[e.kind].tone"><span class="material-symbols-outlined" aria-hidden="true">{{ kindView[e.kind].icon }}</span></span>
+            <div class="timeline__body">
+              <strong>{{ e.title }}</strong>
+              <span>{{ e.text }}</span>
+              <small>{{ e.kind }} · {{ e.author }}</small>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty"><strong>Rien à afficher</strong><span>Aucun élément pour ce filtre.</span></div>
+        }
+      </section>
+    </div>
+  </div>
+}

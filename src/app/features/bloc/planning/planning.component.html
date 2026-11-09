@@ -1,0 +1,114 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ plan()?.label }}</span>
+      <h1 class="page__title">Planning des salles</h1>
+    </div>
+    <div class="bl-actions">
+      <div class="bl-nav" role="group" aria-label="Période">
+        <button type="button" class="btn btn--ghost" aria-label="Période précédente" (click)="shift(-1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+        <button type="button" class="btn btn--ghost" (click)="today()">Aujourd'hui</button>
+        <button type="button" class="btn btn--ghost" aria-label="Période suivante" (click)="shift(1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+      </div>
+      <div class="segmented" role="tablist" aria-label="Vue">
+        <button type="button" role="tab" [class.segmented--on]="view() === 'day'" [attr.aria-selected]="view() === 'day'" (click)="view.set('day')">Jour</button>
+        <button type="button" role="tab" [class.segmented--on]="view() === 'week'" [attr.aria-selected]="view() === 'week'" (click)="view.set('week')">Semaine</button>
+      </div>
+      @if (canSchedule()) {
+        <button type="button" class="btn btn--primary btn--lg" (click)="openDraft()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Programmer</button>
+      }
+    </div>
+  </div>
+
+  <div class="bl-legend">
+    @for (l of options()?.legend ?? []; track l) { <span><span class="bl-swatch" [style.background]="tone[l].bg" [style.border-color]="tone[l].fg"></span>{{ l }}</span> }
+  </div>
+
+  @if (plan(); as p) {
+    @if (p.view === 'day') {
+      <section class="panel panel--flush bl-grid" aria-label="Planning du jour">
+        <div class="bl-hours">
+          <div class="bl-colhead"></div>
+          @for (h of hours(); track h) { <div class="bl-hour" [style.height.px]="hourPx">{{ h }}</div> }
+        </div>
+        @for (r of rooms(); track r.id) {
+          <div class="bl-room">
+            <div class="bl-colhead">{{ r.name }}</div>
+            <div class="bl-track" [style.height.px]="hours().length * hourPx">
+              @for (i of r.items; track i.id) {
+                <button type="button" class="bl-op" [style.top.px]="top(i)" [style.height.px]="height(i)" [style.background]="tone[i.status].bg" [style.--bl-fg]="tone[i.status].fg"
+                  [attr.aria-label]="i.patient + ', ' + i.label + ', ' + i.time + ', ' + i.status" (click)="open(i)">
+                  <span class="bl-op__top"><strong>{{ i.patient }}</strong><span class="bl-op__status">{{ i.status }}</span></span>
+                  <span>{{ i.label }}</span>
+                  <small>{{ i.team }} · {{ i.time }}</small>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </section>
+      @if (!p.items.length) { <p class="adm-muted">Aucune intervention programmée ce jour.</p> }
+    } @else {
+      <section class="panel panel--flush" aria-label="Planning de la semaine">
+        <div class="bl-weekhead"><span></span>@for (r of p.rooms; track r.id) { <strong>{{ r.name }}</strong> }</div>
+        @for (d of days(); track d.day) {
+          <div class="bl-week">
+            <strong>{{ d.label }}</strong>
+            @for (col of d.rooms; track $index) {
+              <div class="bl-weekcol">
+                @for (i of col; track i.id) {
+                  <button type="button" class="bl-chipop" [style.background]="tone[i.status].bg" [style.--bl-fg]="tone[i.status].fg" (click)="open(i)">{{ i.time.slice(0, 5) }} · {{ i.label }} · {{ i.patient }}</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  }
+</div>
+
+@if (draft(); as d) {
+  <aside class="adm-drawer" role="dialog" aria-label="Programmer une intervention">
+    <div class="adm-drawer__head">
+      <div class="hp-title"><strong>Programmer une intervention</strong></div>
+      <button type="button" class="btn btn--ghost" (click)="draft.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+    </div>
+    <div class="adm-drawer__body">
+      <div class="hp-field">
+        <span>Patient</span>
+        @if (d.patient; as pt) {
+          <div class="hp-picked"><span><strong>{{ pt.name }}</strong><small class="adm-muted"> {{ pt.code }}</small></span><button type="button" class="btn btn--ghost" (click)="edit({ patient: null })">Changer</button></div>
+        } @else {
+          <input class="adm-input" placeholder="Nom, prénom ou identifiant" aria-label="Rechercher le patient" (input)="search($any($event.target).value)" />
+          @for (f of found(); track f.code) {
+            <button type="button" class="hp-pat" (click)="pick(f)"><strong>{{ f.name }}</strong><small class="adm-muted">{{ f.age ?? '?' }} ans · {{ f.code }}</small></button>
+          }
+        }
+      </div>
+      <label class="adm-field"><span>Intervention</span><input class="adm-input" placeholder="Ex. Hernie ombilicale" [value]="d.label" (input)="edit({ label: $any($event.target).value })" /></label>
+      <div class="hp-field"><span>Chirurgien</span>
+        <div class="chips">@for (s of options()?.surgeons; track s.id) { <button type="button" class="chip chip--sm" [class.chip--on]="d.surgeonId === s.id" (click)="edit({ surgeonId: s.id })">{{ s.short_name }}</button> }</div></div>
+      <div class="hp-field"><span>Anesthésie</span>
+        <div class="chips">@for (t of options()?.anesthesia_types; track t) { <button type="button" class="chip chip--sm" [class.chip--on]="d.anesthesia === t" (click)="edit({ anesthesia: t })">{{ t }}</button> }</div></div>
+      @if (d.anesthesia !== 'Locale') {
+        <div class="hp-field"><span>Anesthésiste</span>
+          <div class="chips">@for (a of options()?.anesthetists; track a.id) { <button type="button" class="chip chip--sm" [class.chip--on]="d.anesthetistId === a.id" (click)="edit({ anesthetistId: a.id })">{{ a.short_name }}</button> }</div></div>
+      }
+      <label class="adm-field"><span>Matériel spécifique</span><input class="adm-input" placeholder="Ex. colonne de cœlioscopie" [value]="d.equipment" (input)="edit({ equipment: $any($event.target).value })" /></label>
+      <label class="adm-field"><span>Date</span><input class="adm-input" type="date" [value]="d.date" (change)="edit({ date: $any($event.target).value, slot: null })" /></label>
+      <div class="hp-field"><span>Durée</span>
+        <div class="chips">@for (n of options()?.durations; track n) { <button type="button" class="chip chip--sm" [class.chip--on]="d.duration === n" (click)="edit({ duration: n, slot: null })">{{ n }} min</button> }</div></div>
+      <div class="hp-field"><span>Salle et créneau libre</span>
+        @for (r of slots(); track r.room_id) {
+          <strong class="adm-muted">{{ r.room }}</strong>
+          <div class="chips">
+            @for (t of r.times; track t) { <button type="button" class="chip chip--sm" [class.chip--on]="d.slot?.roomId === r.room_id && d.slot?.time === t" (click)="pickSlot(r.room_id, t)">{{ t }}</button> }
+            @empty { <span class="adm-muted">Aucun créneau libre pour cette durée et cette équipe.</span> }
+          </div>
+        } @empty { <span class="adm-muted">Chargement des créneaux…</span> }
+      </div>
+    </div>
+    <div class="adm-drawer__foot"><button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirm()">Programmer</button></div>
+  </aside>
+}

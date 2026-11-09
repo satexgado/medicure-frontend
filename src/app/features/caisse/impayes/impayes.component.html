@@ -1,0 +1,31 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Total restant dû : {{ fcfa(total()) }}</span>
+    <h1 class="page__title">Impayés</h1>
+  </div>
+
+  <section class="panel panel--flush" aria-label="Factures impayées">
+    <div class="cash-unpaid cash-unpaid--head"><span>Patient</span><span>Facture</span><span>Depuis</span><span class="cash-right">Reste dû</span><span>Dernière relance</span><span></span></div>
+    @for (u of rows(); track u.code) {
+      <div class="cash-unpaid">
+        <div><strong>{{ u.patient.nom_complet }}</strong><span class="cash-muted">{{ u.patient_phone }}</span></div>
+        <span>{{ u.origin }}<small class="cash-muted"> · {{ u.code }}</small></span>
+        <span>{{ u.since }}</span>
+        <strong class="cash-right cash-due">{{ fcfa(u.due) }}</strong>
+        <span>{{ u.last_reminder }}</span>
+        <div class="cash-unpaid__act">
+          @if (canRemind()) {
+            <button type="button" class="btn btn--secondary" [disabled]="busy() === u.code" (click)="remind(u)">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ u.channel === 'portail' ? 'notifications' : 'call' }}</span>Relancer
+            </button>
+          }
+          <button type="button" class="btn btn--ghost" (click)="collect(u)">Encaisser</button>
+        </div>
+      </div>
+    } @empty {
+      @if (rows() !== null) {
+        <div class="empty"><strong>Aucun impayé</strong></div>
+      }
+    }
+  </section>
+</div>

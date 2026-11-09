@@ -1,0 +1,30 @@
+<div class="er-form">
+  <div class="er-info"><span class="material-symbols-outlined" aria-hidden="true">bolt</span>Aucun champ obligatoire : l'identité peut être complétée plus tard.</div>
+  <div>
+    <h1 class="page__title">Enregistrement rapide</h1>
+  </div>
+
+  <div class="segmented" role="group" aria-label="Identité">
+    <button type="button" [class.segmented--on]="!known()" (click)="known.set(false)">Identité inconnue</button>
+    <button type="button" [class.segmented--on]="known()" (click)="known.set(true)">Identité connue</button>
+  </div>
+
+  @if (known()) {
+    <label class="er-field"><span>Nom et prénom</span><input class="er-input" placeholder="Ex. KONÉ Adama" [value]="form().name ?? ''" (input)="setName($any($event.target).value)" /></label>
+  }
+
+  @if (options(); as o) {
+    <div class="er-two">
+      <div class="er-field"><span>Sexe</span>
+        <div class="er-grid er-grid--2">@for (s of sexes(o); track s.code) { <button type="button" class="er-pick" [class.er-pick--on]="form().sex === s.code" [attr.aria-pressed]="form().sex === s.code" (click)="pick('sex', s.code)">{{ s.label }}</button> }</div></div>
+      <div class="er-field"><span>Âge estimé</span>
+        <div class="er-grid er-grid--5">@for (a of o.age_labels; track a) { <button type="button" class="er-pick" [class.er-pick--on]="form().age_label === a" [attr.aria-pressed]="form().age_label === a" (click)="pick('age_label', a)">{{ a }}</button> }</div></div>
+    </div>
+    <div class="er-field"><span>Motif</span>
+      <div class="er-grid er-grid--3">@for (m of o.motifs; track m) { <button type="button" class="er-pick" [class.er-pick--on]="form().motif === m" [attr.aria-pressed]="form().motif === m" (click)="pick('motif', m)">{{ m }}</button> }</div></div>
+    <div class="er-field"><span>Mode d'arrivée</span>
+      <div class="er-grid er-grid--5">@for (m of o.arrival_modes; track m) { <button type="button" class="er-pick" [class.er-pick--on]="form().arrival_mode === m" [attr.aria-pressed]="form().arrival_mode === m" (click)="pick('arrival_mode', m)">{{ m }}</button> }</div></div>
+  }
+
+  <button type="button" class="er-big" [disabled]="busy()" (click)="save()">Enregistrer et trier</button>
+</div>

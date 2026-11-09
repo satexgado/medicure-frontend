@@ -1,0 +1,88 @@
+<div class="page">
+  @if (reports() === null) {
+    <div class="skeleton merge__skeleton" aria-busy="true"></div>
+  } @else if (!report() && !done()) {
+    <div class="panel empty">
+      <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">merge</span></span>
+      <strong>Aucun doublon à fusionner</strong>
+      <span>Les doublons signalés par le secrétariat ou la caisse apparaissent ici.</span>
+    </div>
+  } @else {
+    <div class="page__head">
+      <div>
+        <span class="page__eyebrow">
+          @if (report(); as r) { Doublon signalé le {{ formatDate(r.reported_at) }} par {{ r.reported_by ?? 'un utilisateur' }} } @else { Fusion terminée }
+        </span>
+        <h1 class="page__title">Fusion de deux dossiers</h1>
+      </div>
+      <span class="pill"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Réservé aux utilisateurs habilités</span>
+    </div>
+
+    @if (reports() && reports()!.length > 1) {
+      <div class="chips" role="group" aria-label="Doublons signalés">
+        @for (r of reports(); track r.id; let i = $index) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="i === index()" (click)="select(i)">{{ r.kept.nom_complet }}</button>
+        }
+      </div>
+    }
+
+    @if (mergedInto(); as kept) {
+      <div class="notice notice--success" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <div>
+          <strong>Dossiers fusionnés</strong><br />
+          Le dossier rattaché est maintenant fusionné dans {{ kept.code }}. Les rendez-vous et factures ont été regroupés.
+          L'ancien identifiant redirige vers le dossier conservé.
+          <a [routerLink]="['/patients', kept.code]">Ouvrir {{ kept.code }}</a>
+        </div>
+      </div>
+    }
+
+    @if (report(); as r) {
+      <section class="panel panel--flush">
+        <div class="merge__row merge__row--head">
+          <span>Champ</span>
+          <div class="merge__col merge__col--kept"><strong>Dossier A · {{ r.kept.code }}</strong><small>Créé le {{ formatDate(r.kept.created_at) }} · conservé</small></div>
+          <div class="merge__col"><strong>Dossier B · {{ r.merged.code }}</strong><small>Créé le {{ formatDate(r.merged.created_at) }} · sera rattaché</small></div>
+        </div>
+
+        @for (row of rows(); track row.key) {
+          <div class="merge__row">
+            <div class="merge__label"><strong>{{ row.label }}</strong>@if (row.diff) { <small>Différent</small> }</div>
+            <button type="button" class="merge__cell" [class.merge__cell--on]="!row.diff || chosen(row.key) === 'A'" [disabled]="done()" (click)="pick(row.key, 'A')">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ !row.diff || chosen(row.key) === 'A' ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>{{ row.a }}
+            </button>
+            <button type="button" class="merge__cell" [class.merge__cell--on]="row.diff && chosen(row.key) === 'B'" [class.merge__cell--same]="!row.diff"
+                    [disabled]="done() || !row.diff" (click)="pick(row.key, 'B')">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ !row.diff ? 'check' : chosen(row.key) === 'B' ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>{{ row.b }}
+            </button>
+          </div>
+        }
+
+        <div class="merge__foot">
+          <span class="page__eyebrow">Choisissez la valeur à garder pour chaque champ différent. La fusion est tracée et ne peut être annulée que par l'administrateur.</span>
+          <button type="button" class="btn btn--primary btn--lg" [disabled]="done()" (click)="ask()">Fusionner les dossiers</button>
+        </div>
+      </section>
+
+      <section class="merge__history">
+        <span class="panel__title">Historique</span>
+        <div class="panel merge__events">
+          @for (h of r.history; track $index) {
+            <div class="merge__event"><span>{{ formatDateTime(h.created_at) }}</span><span>{{ h.message }}</span></div>
+          } @empty {
+            <div class="merge__event"><span></span><span>Aucun événement.</span></div>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (confirming() && report(); as r) {
+  <app-confirm-modal title="Confirmer la fusion ?" confirmLabel="Confirmer la fusion" [busy]="busy()"
+                     (confirmed)="doMerge()" (cancelled)="confirming.set(false)">
+    Le dossier {{ r.merged.code }} sera rattaché à {{ r.kept.code }} ({{ r.kept.nom_complet }}). Rendez-vous, factures et historique seront
+    regroupés. L'opération sera inscrite au journal d'audit à votre nom.
+  </app-confirm-modal>
+}

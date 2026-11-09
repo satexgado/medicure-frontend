@@ -1,0 +1,226 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { Permission } from '../../core/models/auth/permission.enum';
+import { AuthService, AuthUser } from '../../core/services/auth.service';
+import { QuickJumpComponent } from './quick-jump.component';
+import { SidebarComponent } from './sidebar.component';
+import { SidebarState } from './sidebar-state.service';
+
+const user = (permissions: Permission[]): AuthUser => ({
+  id: 7, name: 'Awa Traoré', login: 'a.traore', fonction: null, service: null, roles: ['Rôle libre'],
+  permissions, full_access: false, must_change_password: false, mfa_required: false,
+});
+
+function setup(permissions: Permission[]) {
+  localStorage.removeItem('medicure.nav.v1');
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: '**', children: [] }]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+    ],
+  });
+  const auth = TestBed.inject(AuthService);
+  const http = TestBed.inject(HttpTestingController);
+  const boot = auth.bootstrapSession();
+  http.expectOne('/api/me').flush(user(permissions));
+  return { auth, http, boot };
+}
+
+async function render(permissions: Permission[], url = '/') {
+  const { boot } = setup(permissions);
+  await boot;
+  await TestBed.inject(Router).navigateByUrl(url);
+  const fixture = TestBed.createComponent(SidebarComponent);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  return { fixture, el, state: TestBed.inject(SidebarState) };
+}
+
+const links = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLAnchorElement>('nav a.sb__link')).map((a) => a.getAttribute('href'));
+
+describe('SidebarComponent', () => {
+  afterEach(() => localStorage.removeItem('medicure.nav.v1'));
+
+  it("n'affiche que les écrans permis : le droit « caisse » ouvre la caisse et rien d'autre", async () => {
+    const { el } = await render([Permission.CaisseVoir]);
+    const hrefs = links(el);
+    expect(hrefs).toContain('/caisse/jour');
+    expect(hrefs.some((h) => h?.startsWith('/admin') || h?.startsWith('/laboratoire') || h?.startsWith('/pharmacie'))).toBe(false);
+  });
+
+  it('place les écrans du métier dans « Principal » et les range une seule fois', async () => {
+    const { el } = await render([Permission.CaisseVoir, Permission.DossierAdminVoir], '/caisse/impayes');
+    expect(el.querySelector('#sb-principal')?.textContent).toContain('Principal');
+    const hrefs = links(el);
+    expect(hrefs.filter((h) => h === '/caisse/jour')).toHaveLength(1);
+    expect(hrefs.filter((h) => h === '/patients')).toHaveLength(1);
+    // La section de la page courante est ouverte, ses voisines sont repliées.
+    const caisse = Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Caisse'));
+    expect(caisse?.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it("surligne l'entrée parente d'une page de détail et la marque aria-current", async () => {
+    const { el } = await render([Permission.DossierAdminVoir, Permission.DossierAdminCreer], '/patients/MED-000001');
+    const current = el.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].getAttribute('href')).toBe('/patients');
+  });
+
+  it('une section repliée se rouvre au clic et le choix est mémorisé', async () => {
+    const { fixture, el, state } = await render([Permission.CaisseVoir, Permission.PharmacieVoir], '/caisse/jour');
+    const pharmacie = () => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Pharmacie'))!;
+    expect(pharmacie().getAttribute('aria-expanded')).toBe('false');
+    // La dispensation est dans « Principal » ; le reste de la section est replié.
+    expect(links(el)).toContain('/pharmacie/dispensation');
+    expect(links(el)).not.toContain('/pharmacie/catalogue');
+
+    pharmacie().click();
+    fixture.detectChanges();
+    expect(pharmacie().getAttribute('aria-expanded')).toBe('true');
+    expect(links(el)).toContain('/pharmacie/catalogue');
+    expect(state.groups()['pharmacie']).toBe(true);
+    TestBed.tick();
+    expect(JSON.parse(localStorage.getItem('medicure.nav.v1') ?? '{}').groups.pharmacie).toBe(true);
+  });
+
+  it('replié, la barre garde un nom accessible et une infobulle pour chaque entrée, avec la section en repère', async () => {
+    const { fixture, el, state } = await render([Permission.PharmacieVoir]);
+    state.collapsedPref.set(true);
+    fixture.detectChanges();
+    const first = el.querySelector<HTMLAnchorElement>('nav a[href="/pharmacie/dispensation"]')!;
+    expect(first.getAttribute('title')).toBe('Pharmacie · Dispensation');
+    expect(first.querySelector('.sb__label')?.classList.contains('sr-only')).toBe(true);
+    expect(first.textContent).toContain('Dispensation');
+  });
+
+  it("n'affiche aucune pastille quand rien n'est en attente", async () => {
+    const { el } = await render([Permission.AgendaVoir]);
+    expect(el.querySelector('nav .sb__badge')).toBeNull();
+  });
+
+  it('Ma tournée est signalée comme une autre application', async () => {
+    const { el } = await render([Permission.VisitesDomicileVoir], '/domicile/demandes');
+    const tournee = el.querySelector('nav a[href="/soignant/tournee"]');
+    expect(tournee?.textContent).toContain('application mobile');
+  });
+});
+
+describe('SidebarState et tiroir', () => {
+  it('ouvre et ferme le tiroir, redonne le focus au bouton qui l’a ouvert et se referme à la navigation', async () => {
+    const { boot } = setup([]);
+    await boot;
+    const state = TestBed.inject(SidebarState);
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    // Simule une fenêtre étroite : la barre devient un tiroir.
+    (state as unknown as { small: { set(v: boolean): void } }).small.set(true);
+    expect(state.mode()).toBe('drawer');
+    state.openDrawer();
+    expect(state.overlay()).toBe(true);
+    await TestBed.inject(Router).navigateByUrl('/aide');
+    expect(state.drawerOpen()).toBe(false);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it('en mode icônes (tablette), « déplier » ouvre le tiroir au lieu de changer la préférence', async () => {
+    const { boot } = setup([]);
+    await boot;
+    const state = TestBed.inject(SidebarState);
+    (state as unknown as { medium: { set(v: boolean): void } }).medium.set(true);
+    expect(state.mode()).toBe('rail');
+    expect(state.compact()).toBe(true);
+    state.toggleCollapse();
+    expect(state.drawerOpen()).toBe(true);
+    expect(state.compact()).toBe(false);
+    expect(state.collapsedPref()).toBe(false);
+  });
+});
+
+describe('Écrans épinglés', () => {
+  it("Ctrl + Entrée dans le saut rapide épingle l'écran choisi : il passe en tête de « Principal » et reste mémorisé pour ce compte", async () => {
+    const { boot } = setup([Permission.CaisseVoir]);
+    await boot;
+    const state = TestBed.inject(SidebarState);
+    const fixture = TestBed.createComponent(QuickJumpComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = 'cloture';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+    fixture.detectChanges();
+    expect(state.pins()).toEqual(['/caisse/cloture']);
+    expect(el.querySelector('.qj__notice')?.textContent).toContain('épinglé');
+    expect(JSON.parse(localStorage.getItem('medicure.nav.pins.7') ?? '[]')).toEqual(['/caisse/cloture']);
+
+    // Rendu de la barre : l'écran épinglé est le premier de « Principal », affiché une seule fois.
+    const sidebar = TestBed.createComponent(SidebarComponent);
+    sidebar.detectChanges();
+    const principal = Array.from((sidebar.nativeElement as HTMLElement).querySelectorAll('#sb-principal + ul a')).map((a) => a.getAttribute('href'));
+    expect(principal[0]).toBe('/caisse/cloture');
+    expect(principal.filter((h) => h === '/caisse/cloture')).toHaveLength(1);
+
+    // Même raccourci : on le retire.
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+    expect(state.pins()).toEqual([]);
+  });
+
+  it('refuse un neuvième écran, ne propose pas Accueil/Aide/Compte et ignore un stockage abîmé', async () => {
+    localStorage.setItem('medicure.nav.pins.7', '{pas du json');
+    const { boot } = setup([Permission.CaisseVoir]);
+    await boot;
+    const state = TestBed.inject(SidebarState);
+    TestBed.tick();
+    expect(state.pins()).toEqual([]);
+    for (let n = 0; n < 8; n++) expect(state.togglePin(`/x/${n}`)).toBe(true);
+    expect(state.togglePin('/x/8')).toBe(false);
+    expect(state.pins()).toHaveLength(8);
+    localStorage.removeItem('medicure.nav.pins.7');
+
+    const fixture = TestBed.createComponent(QuickJumpComponent);
+    fixture.detectChanges();
+    const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="option"]'));
+    const home = rows.find((r) => r.querySelector('.qj__label')?.textContent?.trim() === 'Accueil');
+    expect(home?.querySelector('.qj__pin')).toBeNull();
+  });
+});
+
+describe('QuickJumpComponent', () => {
+  it('filtre sans accents, parmi les écrans permis seulement, et ouvre le choix à Entrée', async () => {
+    const { boot } = setup([Permission.LaboratoireVoir]);
+    await boot;
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(QuickJumpComponent);
+    const closed = vi.fn();
+    fixture.componentInstance.closed.subscribe(closed);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = 'prelev';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const labels = Array.from(el.querySelectorAll('[role="option"] .qj__label')).map((n) => n.textContent);
+    expect(labels).toEqual(['Prélèvements']);
+
+    input.value = 'utilisateurs';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('.qj__empty')).not.toBeNull(); // pas le droit : l'écran n'est pas proposé
+
+    input.value = 'prelev';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(navigate).toHaveBeenCalledWith('/laboratoire/prelevements');
+    expect(closed).toHaveBeenCalled();
+  });
+});

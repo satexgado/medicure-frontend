@@ -1,0 +1,52 @@
+// Ressources humaines (maquette « Lot 3 - RH ») : personnel et habilitations, planning mensuel, absences, honoraires.
+
+.hr-cell { display: flex; flex-direction: column; min-width: 0; }
+.hr-two { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; @media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); } }
+.hr-row { display: grid; gap: 10px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums;
+  &--staff { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 110px 150px; }
+  &--fees { grid-template-columns: minmax(0, 1.3fr) 100px 70px 140px 110px 130px 140px; }
+  &--head { background: var(--color-surface-2); font-size: 14px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+  &--pick { width: 100%; border: 0; border-bottom: 1px solid var(--color-divider); background: var(--color-surface); font: inherit; text-align: left; color: var(--color-text-primary); cursor: pointer;
+    &:hover { background: var(--color-surface-2); } &:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; } }
+  &--on { background: var(--color-accent-tint); } }
+.hr-status { display: inline-flex; height: 26px; align-items: center; padding: 0 8px; border-radius: 6px; font-size: 14px; font-weight: var(--font-weight-semibold); background: var(--color-sunken); }
+.hr-state { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--font-weight-semibold); .material-symbols-outlined { font-size: 18px; }
+  &--ok { color: var(--color-success); } &--soon { color: var(--color-warning-text); } &--expired { color: var(--color-danger-text); } }
+.hr-side { display: flex; flex-direction: column; gap: 10px; &__name { margin: 0; font-size: 20px; } &__title { margin-top: 6px; } }
+.hr-cred { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums;
+  &__until { font-weight: var(--font-weight-bold); white-space: nowrap; &--ok { color: var(--color-text-primary); } &--soon { color: var(--color-warning-text); } &--expired { color: var(--color-danger-text); } } }
+.hr-sm { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.hr-check { display: flex; align-items: center; gap: 8px; }
+
+// ---- Planning ----
+.hr-month { display: flex; align-items: center; gap: 4px; }
+.hr-pub { display: flex; align-items: center; gap: 12px; &__label { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); &--on { color: var(--color-success); } } }
+.hr-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; &__item { display: inline-flex; align-items: center; gap: 6px; } }
+.hr-code { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; font-weight: var(--font-weight-bold); font-size: 13px; }
+.hr-code--C, .hr-cell-btn.hr-code--C { background: var(--color-accent-tint); color: var(--color-accent-text); }
+.hr-code--G, .hr-cell-btn.hr-code--G { background: #1b5396; color: #fff; }
+.hr-code--V, .hr-cell-btn.hr-code--V { background: #f7eddd; color: #7a4e10; }
+.hr-code--A, .hr-cell-btn.hr-code--A { background: var(--color-sunken); color: var(--color-text-tertiary); }
+.hr-conflicts { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 10px; background: var(--color-danger-tint); color: var(--color-danger-text);
+  strong { display: flex; align-items: center; gap: 8px; } span { color: var(--color-text-primary); } }
+.hr-scroll { overflow: auto; }
+.hr-grid { display: grid; min-width: max-content;
+  &__corner, &__name { position: sticky; left: 0; z-index: 1; background: var(--color-surface); padding: 6px 12px; border-bottom: 1px solid var(--color-divider); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__corner { background: var(--color-surface-2); padding: 8px 12px; font-size: 14px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+  &__name { font-weight: var(--font-weight-semibold); font-size: 15px; display: flex; align-items: center; }
+  &__day { text-align: center; padding: 8px 0; font-size: 12px; font-weight: var(--font-weight-semibold); border-bottom: 1px solid var(--color-divider); background: var(--color-surface-2); color: var(--color-text-secondary);
+    &--we { background: var(--color-sunken); color: var(--color-text-tertiary); } } }
+.hr-cell-btn { height: 36px; border: 0; border-bottom: 1px solid var(--color-divider); border-left: 1px solid var(--color-surface-2); background: var(--color-surface); font: inherit; font-size: 13px; font-weight: var(--font-weight-bold); padding: 0; cursor: pointer;
+  &:disabled { cursor: default; opacity: 0.7; } &:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+  &--conflict { outline: 2px solid var(--color-danger); outline-offset: -2px; } }
+
+// ---- Absences ----
+.hr-abs { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr) 230px; gap: 14px; align-items: center; padding: 14px 18px;
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+  &__when { font-variant-numeric: tabular-nums; } &__act { display: flex; gap: 8px; justify-content: flex-end; } }
+.hr-impact { display: flex; align-items: center; gap: 6px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); .material-symbols-outlined { font-size: 20px; } &--warn { color: var(--color-warning-text); } }
+.hr-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+// ---- Honoraires ----
+.hr-pct { display: flex; align-items: center; gap: 4px; &__in { width: 64px; min-height: 38px; padding: 0 8px; text-align: right; } }
+.hr-total { display: flex; justify-content: flex-end; gap: 20px; padding: 12px 18px; font-variant-numeric: tabular-nums; }

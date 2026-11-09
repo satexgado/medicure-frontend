@@ -1,0 +1,108 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Occupation des lits, lits libres, mouvements du jour</span>
+      <h1 class="page__title">Plan des lits</h1>
+    </div>
+    @if (plan(); as p) {
+      <div class="hp-occ">
+        <div class="hp-occ__card"><span>Occupation du service</span><strong>{{ current()?.occupancy }} %</strong></div>
+        <div class="hp-occ__card"><span>Lits libres</span><strong>{{ current()?.free }}</strong></div>
+        <div class="hp-occ__card"><span>Occupation globale</span><strong>{{ p.occupancy }} %</strong></div>
+      </div>
+    }
+  </div>
+
+  @if (plan(); as p) {
+    <div class="hp-bar">
+      <div class="segmented" role="tablist" aria-label="Service">
+        @for (s of p.services; track s.code) {
+          <button type="button" role="tab" [class.segmented--on]="service() === s.code" [attr.aria-selected]="service() === s.code" (click)="service.set(s.code)">{{ s.label }}</button>
+        }
+      </div>
+      <div class="hp-legend">
+        @for (l of legend; track l) { <span><span class="hp-swatch" [class]="'hp-swatch hp-bed--' + l"></span>{{ label(l) }}</span> }
+      </div>
+    </div>
+
+    <div class="hp-rooms">
+      @for (r of rooms(); track r.name) {
+        <section class="panel hp-room" [attr.aria-label]="r.name">
+          <strong class="adm-muted">{{ r.name }}</strong>
+          <div class="hp-beds">
+            @for (b of r.beds; track b.id) {
+              <div class="hp-bedwrap">
+              <button type="button" class="hp-bed" [class]="'hp-bed hp-bed--' + b.status" [attr.draggable]="b.status === 'occupe' && canEdit()" [attr.aria-label]="'Lit ' + b.code + ' · ' + title(b)"
+                (dragstart)="dragStart(b, $event)" (dragover)="dragOver(b, $event)" (drop)="drop(b, $event)" (click)="click(b)">
+                <span class="hp-bed__top"><strong>{{ b.code }}</strong><span class="material-symbols-outlined" aria-hidden="true">{{ style[b.status].icon }}</span></span>
+                <strong class="hp-bed__who">{{ title(b) }}</strong>
+                <span class="hp-bed__sub">{{ style[b.status].sub(b) }}</span>
+              </button>
+              @if (canEdit() && (b.status === 'libre' || b.status === 'bloque')) {
+                <button type="button" class="hp-bedact" [attr.aria-label]="(b.status === 'bloque' ? 'Débloquer le lit ' : 'Bloquer le lit ') + b.code" (click)="askBlock(b, $event)">
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ b.status === 'bloque' ? 'lock_open' : 'block' }}</span></button>
+              }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    <span class="adm-muted">Glissez un patient vers un lit libre pour le transférer. Cliquez sur un lit libre pour admettre.</span>
+
+    <h2 class="hp-h2">Derniers mouvements</h2>
+    <section class="panel panel--flush" aria-label="Derniers mouvements">
+      @for (m of p.moves; track $index) { <div class="hp-move"><span class="adm-muted">{{ m.when }}</span><span>{{ m.what }}</span></div> }
+    </section>
+  }
+</div>
+
+@if (blocking(); as k) {
+  <app-confirm-modal [title]="k.unblock ? 'Débloquer le lit ' + k.bed.code : 'Bloquer le lit ' + k.bed.code" [confirmLabel]="k.unblock ? 'Débloquer' : 'Bloquer'" [busy]="busy() || (!k.unblock && blockReason().trim().length < 3)" (confirmed)="confirmBlock()" (cancelled)="blocking.set(null)">
+    @if (k.unblock) { <span>Le lit redevient libre ({{ k.bed.block_reason }}).</span> }
+    @else {
+      <label class="adm-field"><span>Motif du blocage (maintenance, désinfection…)</span>
+        <input class="adm-input" [value]="blockReason()" (input)="blockReason.set($any($event.target).value)" /></label>
+    }
+  </app-confirm-modal>
+}
+
+@if (admission(); as a) {
+  <aside class="adm-drawer" role="dialog" aria-label="Admission">
+    <div class="adm-drawer__head">
+      <div class="hp-title"><strong>Admission</strong><span class="adm-muted">Lit {{ a.bed.code }}</span></div>
+      <button type="button" class="btn btn--ghost" (click)="admission.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Fermer</button>
+    </div>
+    <div class="adm-drawer__body">
+      <div class="hp-field">
+        <span>Patient</span>
+        @if (a.patient; as pt) {
+          <div class="hp-picked"><span><strong>{{ pt.name }}</strong><small class="adm-muted"> {{ pt.code }}</small></span>
+            @if (!a.bed.reserved) { <button type="button" class="btn btn--ghost" (click)="edit({ patient: null })">Changer</button> }</div>
+        } @else {
+          <input class="adm-input" placeholder="Nom, prénom ou identifiant" aria-label="Rechercher le patient" (input)="search($any($event.target).value)" />
+          @for (f of found(); track f.code) {
+            <button type="button" class="hp-pat" (click)="pick(f)"><strong>{{ f.name }}</strong><small class="adm-muted">{{ f.age ?? '?' }} ans · {{ f.code }}</small></button>
+          }
+        }
+      </div>
+      <label class="adm-field"><span>Motif d'hospitalisation</span>
+        <input class="adm-input" placeholder="Ex. Paludisme grave" [value]="a.motif" (input)="edit({ motif: $any($event.target).value })" /></label>
+      <div class="hp-field"><span>Médecin responsable</span>
+        <div class="chips">@for (d of plan()?.doctors; track d.id) { <button type="button" class="chip chip--sm" [class.chip--on]="a.doctorId === d.id" (click)="edit({ doctorId: d.id })">{{ d.name }}</button> }</div></div>
+      <div class="hp-field"><span>Sortie prévue</span>
+        <div class="chips">@for (n of plan()?.expected_days; track n) { <button type="button" class="chip chip--grow" [class.chip--on]="a.days === n" (click)="edit({ days: n })">{{ n }} jours</button> }</div></div>
+      <label class="adm-field"><span>Avance demandée (FCFA)</span>
+        <input class="adm-input" inputmode="numeric" [value]="a.advance" (input)="edit({ advance: $any($event.target).value })" />
+        <small class="adm-muted">Notée au séjour et déduite de la facture de sortie ; l'admission ne dépend pas du paiement en cas d'urgence.</small></label>
+    </div>
+    <div class="adm-drawer__foot"><button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirmAdmission()">Admettre</button></div>
+  </aside>
+}
+
+@if (transfer(); as t) {
+  <app-confirm-modal [title]="'Transférer ' + t.from.stay?.patient + ' : ' + t.from.code + ' → ' + t.to.code" confirmLabel="Transférer" [busy]="!reason() || busy()" (confirmed)="confirmTransfer()" (cancelled)="transfer.set(null)">
+    <span class="hp-reasons"><strong>Motif <span class="req">*</span></strong>
+      <span class="chips">@for (r of plan()?.transfer_reasons; track r) { <button type="button" class="chip chip--sm" [class.chip--on]="reason() === r" (click)="reason.set(r)">{{ r }}</button> }</span></span>
+  </app-confirm-modal>
+}

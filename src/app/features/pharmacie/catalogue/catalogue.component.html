@@ -1,0 +1,50 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Stock par magasin</span>
+    <h1 class="page__title">Catalogue</h1>
+  </div>
+
+  <section class="panel panel--flush" aria-label="Catalogue des produits">
+    <div class="ph-cat ph-cat--head" [style.grid-template-columns]="gridColumns()"><span>Produit</span><span>Catégorie</span><span>Seuil</span>@for (l of locations(); track l.code) { <span>{{ l.name }}</span> }<span>Total</span><span>Statuts des lots</span></div>
+    @for (p of rows(); track p.id) {
+      <button type="button" class="ph-cat ph-cat--btn" [style.grid-template-columns]="gridColumns()" [attr.aria-expanded]="open() === p.id" (click)="toggle(p.id)">
+        <span class="ph-cell"><strong>{{ p.name }}</strong><small class="adm-muted">{{ p.form }} · {{ p.dose }}</small></span>
+        <span>{{ p.category }}</span>
+        <span class="adm-muted">{{ p.threshold }}</span>
+        @for (l of locations(); track l.code) {
+          @if (l.code === 'central') { <strong [class.ph-bad]="(p.stocks['central'] ?? 0) < p.threshold">{{ p.stocks['central'] ?? 0 }}</strong> }
+          @else { <span>{{ p.stocks[l.code] ?? 0 }}</span> }
+        }
+        <strong>{{ p.total }}</strong>
+        <span class="ph-tags">
+          @for (t of p.tags; track t.key) { <span class="status" [class]="'status status--' + tone[t.key]">{{ t.label }}</span> }
+        </span>
+      </button>
+      @if (open() === p.id) {
+        <div class="ph-lots">
+          @for (l of p.lots; track l.id) {
+            <div class="ph-lot" [class.ph-lot--off]="l.blocked || l.expired">
+              <span><strong>Lot {{ l.lot }}</strong> · {{ l.location }}</span>
+              <span>Péremption {{ l.expires }}{{ l.expired ? ' (périmé)' : '' }}</span>
+              <span>{{ l.quantity }} unité(s)</span>
+              @if (l.blocked) { <span class="status status--offline">Bloqué · {{ l.blocked_reason }}</span> }
+              @if (canBlock()) {
+                @if (blocking() === l.id) {
+                  <input class="adm-input" placeholder="Motif du blocage" aria-label="Motif du blocage" [value]="reason()" (input)="reason.set($any($event.target).value)" />
+                  <button type="button" class="btn btn--primary" (click)="setBlocked(l, true)">Confirmer</button>
+                  <button type="button" class="btn btn--ghost" (click)="blocking.set(null)">Annuler</button>
+                } @else if (l.blocked) {
+                  <button type="button" class="btn btn--secondary" (click)="setBlocked(l, false)">Débloquer</button>
+                } @else {
+                  <button type="button" class="btn btn--secondary" (click)="startBlock(l)">Bloquer</button>
+                }
+              }
+            </div>
+          } @empty {
+            <div class="adm-muted ph-lot">Aucun lot en stock.</div>
+          }
+        </div>
+      }
+    }
+  </section>
+</div>

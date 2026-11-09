@@ -1,0 +1,125 @@
+<div class="cash-day">
+  <aside class="cash-queue" aria-label="Factures à encaisser">
+    <div>
+      <span class="page__eyebrow">{{ today }}</span>
+      <h1 class="page__title">À encaisser</h1>
+    </div>
+    <label class="cash-search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input type="search" placeholder="Rechercher un patient ou une facture" aria-label="Rechercher un patient ou une facture" [value]="search()" (input)="onSearch($any($event.target).value)" />
+    </label>
+    @for (r of rows(); track r.code) {
+      <button type="button" class="cash-q" [class.cash-q--on]="current() === r.code" [attr.aria-pressed]="current() === r.code" (click)="pick(r.code)">
+        <span class="cash-q__line"><strong>{{ r.patient.nom_complet }}</strong><strong>{{ fcfa(r.due) }}</strong></span>
+        <span class="cash-q__line"><span class="cash-q__origin">{{ r.origin }}</span><span class="status" [class]="'status status--' + tone[r.status]">{{ r.status }}</span></span>
+      </button>
+    } @empty {
+      @if (rows() !== null) {
+        <div class="empty"><strong>Aucune facture</strong></div>
+      }
+    }
+    @if (failed()) {
+      <div class="empty" role="alert"><strong>La file n'a pas pu être chargée</strong></div>
+    }
+  </aside>
+
+  @if (invoice(); as inv) {
+    <div class="cash-main">
+      <section class="panel panel--flush" aria-label="Facture">
+        <div class="cash-inv__head">
+          <div>
+            <strong class="cash-inv__name">{{ inv.patient.nom_complet }}</strong>
+            <span class="cash-muted">{{ inv.code }} · {{ inv.patient.code }} · {{ inv.coverage_label }}</span>
+          </div>
+          <span class="status" [class]="'status status--' + tone[inv.status]">{{ inv.status }}</span>
+        </div>
+        <div class="cash-lines cash-lines--head"><span>Acte · origine</span><span>Montant</span><span>Part couverte</span><span>Patient</span></div>
+        @for (l of inv.lines; track $index) {
+          <div class="cash-lines">
+            <div><strong>{{ l.label }}</strong><span class="cash-muted">{{ l.origin }}</span></div>
+            <span>{{ fcfa(l.amount) }}</span><span class="cash-muted">{{ fcfa(l.coverage) }}</span><strong>{{ fcfa(l.patient_part) }}</strong>
+          </div>
+        }
+
+        <div class="cash-disc">
+          <div class="cash-disc__bar">
+            @if (canDiscount() && inv.totals.due > 0 && !locked()) {
+              <button type="button" class="cash-link" [attr.aria-expanded]="discOpen()" (click)="discOpen.set(!discOpen())">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ discOpen() ? 'expand_less' : 'add' }}</span>Remise
+              </button>
+            } @else {
+              <span class="cash-muted">Remise</span>
+            }
+            <span class="cash-muted">{{ inv.discount.percent ? inv.discount.percent + ' % autorisée par ' + inv.discount.by : 'Aucune' }}</span>
+          </div>
+          @if (discOpen()) {
+            <div class="cash-disc__form">
+              <label class="cash-field"><span class="cash-field__label">Remise % (50 % au plus)</span>
+                <input class="cash-input" inputmode="numeric" aria-label="Remise en pourcentage" [value]="discPct()" (input)="discPct.set($any($event.target).value)" /></label>
+              <app-cash-approval kind="discount" [(approver)]="discApprover" [(pin)]="discPin" />
+              <button type="button" class="btn btn--primary" [disabled]="!discReady()" (click)="applyDiscount()">Appliquer</button>
+            </div>
+          }
+        </div>
+
+        <div class="cash-totals">
+          <div><span>Total des actes</span><span>{{ fcfa(inv.totals.total) }}</span></div>
+          <div><span>Part couverture</span><span>− {{ fcfa(inv.totals.coverage) }}</span></div>
+          @if (inv.totals.discount > 0) { <div><span>Remise autorisée</span><span>− {{ fcfa(inv.totals.discount) }}</span></div> }
+          <div><span>Déjà payé</span><span>− {{ fcfa(inv.totals.paid) }}</span></div>
+          <div class="cash-totals__due"><span>Reste dû</span><span>{{ fcfa(inv.totals.due) }}</span></div>
+        </div>
+      </section>
+
+      @if (canPay()) {
+        <section class="panel cash-pay" aria-label="Paiement">
+          <strong class="cash-pay__title">Paiement</strong>
+
+          @if (inv.pending_payment; as p) {
+            <div class="cash-waiting" role="status">
+              <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+              <span>Demande {{ p.mode }} de {{ fcfa(p.amount) }} envoyée au {{ p.phone }} : en attente de confirmation du patient…</span>
+            </div>
+            <div class="cash-pay__row">
+              <button type="button" class="btn btn--primary btn--lg" [disabled]="busy() || locked()" (click)="confirmPending()">Le patient a confirmé : encaisser</button>
+              <button type="button" class="btn btn--ghost btn--lg" [disabled]="busy()" (click)="abandonPending()">Abandonner</button>
+            </div>
+          } @else {
+            <div class="cash-modes" role="group" aria-label="Mode de paiement">
+              @for (m of modes; track m.label) {
+                <button type="button" class="chip" [class.chip--on]="mode() === m.label" [attr.aria-pressed]="mode() === m.label" (click)="mode.set(m.label)">{{ m.label }}</button>
+              }
+            </div>
+            <label class="cash-field"><span class="cash-field__label">Montant payé maintenant</span>
+              <input class="cash-input cash-input--big" inputmode="numeric" aria-label="Montant payé maintenant" [value]="amount()" (input)="amount.set($any($event.target).value)" />
+              <span class="cash-muted">{{ hint() }}</span></label>
+            @switch (kind()) {
+              @case ('cash') {
+                <label class="cash-field"><span class="cash-field__label">Espèces reçues</span>
+                  <input class="cash-input" inputmode="numeric" aria-label="Espèces reçues" [value]="cash()" (input)="cash.set($any($event.target).value)" /></label>
+                <div class="cash-change" [class.cash-change--short]="change() < 0"><span>{{ change() >= 0 ? 'Monnaie à rendre' : 'Manque' }}</span><span>{{ fcfa(change() < 0 ? -change() : change()) }}</span></div>
+              }
+              @case ('mobile') {
+                <label class="cash-field"><span class="cash-field__label">Numéro {{ mode() }}</span>
+                  <input class="cash-input" inputmode="tel" aria-label="Numéro de téléphone" [value]="phone()" (input)="phone.set($any($event.target).value)" /></label>
+              }
+              @default {
+                <label class="cash-field"><span class="cash-field__label">Référence du virement</span>
+                  <input class="cash-input" aria-label="Référence du virement" [value]="reference()" (input)="reference.set($any($event.target).value)" /></label>
+              }
+            }
+            <button type="button" class="btn btn--primary btn--lg cash-pay__go" [disabled]="!ready()" (click)="pay()">
+              {{ kind() === 'mobile' ? 'Envoyer la demande ' + mode() : 'Encaisser ' + fcfa(amountValue() > 0 && amountValue() <= due() ? amountValue() : 0) }}
+            </button>
+          }
+        </section>
+      }
+    </div>
+  } @else if (rows() !== null && rows()!.length === 0) {
+    <div class="empty cash-main"><strong>Aucune facture à encaisser</strong><span>Les factures apparaissent à la clôture des consultations.</span></div>
+  }
+</div>
+
+@if (receipt(); as r) {
+  <app-cash-receipt [receipt]="r.data" [paymentId]="r.paymentId" (closed)="receipt.set(null)" />
+}

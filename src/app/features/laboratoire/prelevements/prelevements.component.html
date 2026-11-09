@@ -1,0 +1,59 @@
+<div class="page page--wide lab-split">
+  <div class="lab-main">
+    <div>
+      <span class="page__eyebrow">Demandes à prélever</span>
+      <h1 class="page__title">Prélèvements</h1>
+    </div>
+
+    @for (c of cards(); track c.code) {
+      <article class="lab-panel" [class.lab-panel--on]="current()?.code === c.code" (click)="select(c)">
+        <div class="lab-panel__head">
+          <div>
+            <strong>{{ c.patient.nom_complet }}</strong>
+            <span>{{ c.code }} · {{ c.presc }} · demandé à {{ c.created }}</span>
+          </div>
+          @if (c.urgent) { <span class="lab-urgent lab-urgent--lg">URGENT</span> }
+        </div>
+        <div class="lab-tubes">
+          @for (t of c.tubes; track t.label) {
+            <span class="lab-tube"><span class="lab-dot" [style.background]="t.color"></span>{{ t.label }}</span>
+          }
+        </div>
+        <div class="lab-times">
+          <span>Prélèvement : <b>{{ c.collected_at ?? '—' }}</b></span>
+          <span>Réception : <b>{{ c.received_at ?? '—' }}</b></span>
+        </div>
+        <div class="lab-actions">
+          <button type="button" class="btn btn--ghost" (click)="printLabels(c); $event.stopPropagation()">
+            <span class="material-symbols-outlined" aria-hidden="true">print</span>Étiquettes
+          </button>
+          @if (canModify()) {
+            @if (c.stage === 0) {
+              <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="collected(c); $event.stopPropagation()">Prélèvement effectué</button>
+            }
+            @if (c.stage === 1) {
+              <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="received(c); $event.stopPropagation()">Échantillon reçu</button>
+            }
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (cards() !== null) {
+        <div class="empty"><strong>Aucun prélèvement en attente</strong></div>
+      }
+    }
+  </div>
+
+  <aside class="lab-labels" aria-label="Aperçu des étiquettes">
+    @if (current(); as c) {
+      <strong class="lab-labels__title">Aperçu des étiquettes · {{ c.patient.nom_complet }}</strong>
+      @for (l of labels(); track l.tube) {
+        <div class="lab-label">
+          <div class="lab-label__row"><strong>{{ l.patient }}</strong><span>{{ l.code }}</span></div>
+          <div class="lab-barcode" aria-hidden="true"></div>
+          <div class="lab-label__row lab-label__row--small"><span>{{ l.tube }}</span><span>{{ l.meta }}</span></div>
+        </div>
+      }
+    }
+  </aside>
+</div>

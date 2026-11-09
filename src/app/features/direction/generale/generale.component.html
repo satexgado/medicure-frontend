@@ -1,0 +1,38 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">{{ store.periodLabel() }} · {{ serviceLabel() }}</span>
+      <h1 class="page__title">Direction générale</h1>
+    </div>
+    <span class="adm-muted">Survolez un indicateur pour voir sa définition</span>
+  </div>
+
+  @if (store.failed()) { <div class="empty"><strong>Tableau de bord indisponible</strong></div> }
+  <app-kpi-grid />
+
+  <div class="dr-cols">
+    <div class="dr-stack">
+      <section class="panel dr-card" aria-label="Recettes encaissées">
+        <div class="dr-card__head"><strong class="dr-h">Recettes encaissées</strong><span class="adm-muted">Total {{ sep(revenueTotal()) }} FCFA</span></div>
+        @if (store.service() !== 'all') {
+          <span class="adm-muted">Les recettes ne se ventilent pas par service : choisissez « Tous services ».</span>
+        } @else {
+          <div class="dr-bars" role="img" [attr.aria-label]="'Recettes : ' + revenue().length + ' tranches'">
+            @for (b of revenue(); track b.label) {
+              <div class="dr-bars__col" [title]="b.label + ' : ' + sep(b.value) + ' FCFA'"><span class="dr-bars__v">{{ b.value ? sep(b.value / 1000) + ' k' : '' }}</span><div class="dr-bars__bar" [style.height.%]="b.pct"></div></div>
+            }
+          </div>
+          <div class="dr-bars__labels">@for (b of revenue(); track b.label) { <span>{{ b.label }}</span> }</div>
+        }
+      </section>
+
+      <section class="panel dr-card" aria-label="Activité par service et spécialité">
+        <strong class="dr-h">Activité par service et spécialité</strong>
+        @for (b of activity(); track b.label) {
+          <div class="dr-hbar"><span>{{ b.label }}</span><span class="dr-hbar__track"><span class="dr-hbar__fill" [style.width.%]="b.pct"></span></span><strong>{{ sep(b.value) }}</strong></div>
+        }
+      </section>
+    </div>
+    <app-dr-alerts />
+  </div>
+</div>

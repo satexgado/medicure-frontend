@@ -1,0 +1,45 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Toutes les actions sur les dossiers et les comptes</span>
+      <h1 class="page__title">Journal d'audit</h1>
+    </div>
+    @if (canExport()) {
+      <button type="button" class="btn btn--secondary btn--lg" (click)="exportCsv()">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>Exporter (CSV)
+      </button>
+    }
+  </div>
+
+  <div class="adm-filters">
+    <label class="adm-search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input type="search" placeholder="Utilisateur ou patient" aria-label="Utilisateur ou patient" [value]="q()" (input)="onSearch($any($event.target).value)" />
+    </label>
+    <div class="chips" role="group" aria-label="Type d'action">
+      @for (k of kinds; track k) {
+        <button type="button" class="chip chip--sm" [class.chip--on]="kind() === k" [attr.aria-pressed]="kind() === k" (click)="setKind(k)">{{ k }}</button>
+      }
+    </div>
+    <span class="adm-muted adm-filters__range">{{ total() }} ligne(s) @if (range()) { · {{ range() }} }</span>
+  </div>
+
+  <section class="panel panel--flush" aria-label="Journal">
+    <div class="adm-audit adm-audit--head"><span>Quand</span><span>Qui</span><span>Action</span><span>Patient</span><span>Quoi</span><span>Poste</span></div>
+    @for (a of rows(); track a.id) {
+      <div class="adm-audit">
+        <span><strong>{{ a.time }}</strong><small class="adm-muted"> {{ a.date }}</small></span>
+        <div class="adm-users__who"><strong>{{ a.who }}</strong><span class="adm-muted">{{ a.role }}</span></div>
+        <span><span class="status" [class]="'status status--' + toneOf(a.action)">{{ a.action }}</span></span>
+        <span>{{ a.patient ?? '—' }}</span>
+        <span>{{ a.what }}</span>
+        <span class="adm-muted">{{ a.poste }}</span>
+      </div>
+    } @empty {
+      @if (rows() !== null) { <div class="empty"><strong>Aucune ligne pour ces filtres</strong></div> }
+    }
+  </section>
+  @if (more()) {
+    <button type="button" class="btn btn--secondary adm-more" [disabled]="loading()" (click)="loadMore()">Charger la suite</button>
+  }
+</div>

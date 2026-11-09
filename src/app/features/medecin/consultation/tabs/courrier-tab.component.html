@@ -1,0 +1,14 @@
+<section class="panel courrier">
+  <div class="chips" role="group" aria-label="Type de document">
+    @for (t of types(); track t) {
+      <button type="button" class="chip chip--sm" [class.chip--on]="type() === t" [attr.aria-pressed]="type() === t" (click)="type.set(t)">{{ t }}</button>
+    }
+  </div>
+  <div class="field">
+    <label for="recipient">Destinataire</label>
+    <input id="recipient" class="input courrier__input" [value]="recipient()" [disabled]="store.readOnly()" placeholder="Ex. Dr Ousmane Sow, gynécologie"
+           (input)="edit('recipient', $any($event.target).value)" (change)="save()" />
+  </div>
+  <textarea class="courrier__body" rows="9" [value]="body()" [disabled]="store.readOnly()" aria-label="Texte du document"
+            (input)="edit('body', $any($event.target).value)" (change)="save()"></textarea>
+</section>

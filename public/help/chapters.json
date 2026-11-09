@@ -1,0 +1,158 @@
+[
+  {
+    "slug": "demarrer",
+    "title": "Se connecter et sécuriser son compte",
+    "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, barre latérale et saut rapide (Ctrl K).",
+    "permissions": []
+  },
+  {
+    "slug": "patients",
+    "title": "Accueil et dossiers patients",
+    "summary": "Créer, rechercher, fusionner un dossier ; couverture ; portail du patient.",
+    "permissions": [
+      "dossier_admin.voir"
+    ]
+  },
+  {
+    "slug": "secretariat",
+    "title": "Secrétariat et agenda",
+    "summary": "Rendez-vous, liste d'attente, annulations, rappels, horaires par médecin.",
+    "permissions": [
+      "agenda.voir"
+    ]
+  },
+  {
+    "slug": "medecin",
+    "title": "Médecin : consultation et dossier",
+    "summary": "Journée, dossier, ordonnance, plan de soins, clôture.",
+    "permissions": [
+      "dossier_medical.voir"
+    ]
+  },
+  {
+    "slug": "infirmier",
+    "title": "Infirmier : soins et constantes",
+    "summary": "Soins par heure, constantes, transmissions, travail hors ligne.",
+    "permissions": [
+      "prescriptions_soins.voir"
+    ]
+  },
+  {
+    "slug": "laboratoire",
+    "title": "Laboratoire",
+    "summary": "Prélèvements, saisie, validation signée, résultats critiques, corrections.",
+    "permissions": [
+      "laboratoire.voir"
+    ]
+  },
+  {
+    "slug": "imagerie",
+    "title": "Imagerie",
+    "summary": "Demandes, programmation, comptes rendus, corrections, résultats au portail.",
+    "permissions": [
+      "imagerie.voir"
+    ]
+  },
+  {
+    "slug": "caisse",
+    "title": "Caisse et facturation",
+    "summary": "Factures, paiements, remises, annulations, avances, clôture.",
+    "permissions": [
+      "caisse.voir"
+    ]
+  },
+  {
+    "slug": "pharmacie",
+    "title": "Pharmacie et stocks",
+    "summary": "Dispensation, lots, entrées, transferts, inventaire.",
+    "permissions": [
+      "pharmacie.voir"
+    ]
+  },
+  {
+    "slug": "hospitalisation",
+    "title": "Hospitalisation",
+    "summary": "Plan des lits, admission, avance, sortie en quatre étapes.",
+    "permissions": [
+      "hospitalisation.voir"
+    ]
+  },
+  {
+    "slug": "urgences",
+    "title": "Urgences",
+    "summary": "Arrivée, triage, soins, orientation, affichage mural.",
+    "permissions": [
+      "urgences.voir"
+    ]
+  },
+  {
+    "slug": "bloc",
+    "title": "Bloc opératoire",
+    "summary": "Planning, préparation, ASA, check-list OMS, compte rendu en PDF.",
+    "permissions": [
+      "bloc.voir"
+    ]
+  },
+  {
+    "slug": "maternite",
+    "title": "Maternité",
+    "summary": "Suivi de grossesse, partogramme, accouchement, nouveau-né.",
+    "permissions": [
+      "maternite.voir"
+    ]
+  },
+  {
+    "slug": "domicile",
+    "title": "Visites à domicile",
+    "summary": "Coordination, tournée du soignant, hors ligne, encaissement.",
+    "permissions": [
+      "visites_domicile.voir"
+    ]
+  },
+  {
+    "slug": "comptabilite",
+    "title": "Comptabilité",
+    "summary": "Dépenses, tiers payants, rapprochements, plan de comptes, exports.",
+    "permissions": [
+      "comptabilite.voir"
+    ]
+  },
+  {
+    "slug": "rh",
+    "title": "Ressources humaines",
+    "summary": "Personnel, planning, absences, honoraires.",
+    "permissions": [
+      "rh.voir"
+    ]
+  },
+  {
+    "slug": "qualite",
+    "title": "Qualité",
+    "summary": "Déclarer un incident (anonyme possible), suivi et actions.",
+    "permissions": []
+  },
+  {
+    "slug": "direction",
+    "title": "Direction",
+    "summary": "Tableaux de bord et exports.",
+    "permissions": [
+      "direction.voir"
+    ]
+  },
+  {
+    "slug": "administration",
+    "title": "Administration",
+    "summary": "Comptes, profils et droits, règles, double authentification, journal d'audit.",
+    "permissions": [
+      "administration.voir"
+    ]
+  },
+  {
+    "slug": "referentiels",
+    "title": "Référentiels : lits, salles, listes de choix",
+    "summary": "Structure de l’établissement et listes paramétrables, avec leurs garde-fous.",
+    "permissions": [
+      "referentiels.voir"
+    ]
+  }
+]

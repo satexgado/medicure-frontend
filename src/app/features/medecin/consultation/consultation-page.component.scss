@@ -1,0 +1,34 @@
+.consult {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1180px;
+
+  &__tab {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &__count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--color-sunken);
+    color: var(--color-text-mid);
+    font-size: 13px;
+  }
+
+  &__skeleton {
+    height: 320px;
+  }
+}

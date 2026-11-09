@@ -1,0 +1,41 @@
+<div class="page">
+  @if (order(); as o) {
+    <div>
+      <span class="page__eyebrow">Commande {{ o.code }} · {{ o.supplier }} · envoyée le {{ o.sent }}</span>
+      <h1 class="page__title">Réception de commande</h1>
+    </div>
+
+    @if ((orders()?.length ?? 0) > 1) {
+      <div class="chips" role="group" aria-label="Commandes à réceptionner">
+        @for (x of orders(); track x.id) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="x.id === o.id" (click)="pick(x.id)">{{ x.code }} · {{ x.status }}</button>
+        }
+      </div>
+    }
+
+    <section class="panel panel--flush" aria-label="Lignes de la commande">
+      <div class="ph-rec ph-rec--head"><span>Produit</span><span>Commandé</span><span>Reçu</span><span>N° de lot</span><span>Péremption</span><span>Prix unitaire</span></div>
+      @for (l of o.lines; track l.id) {
+        @let e = entry(l);
+        <div class="ph-rec">
+          <span class="ph-cell"><strong>{{ l.name }}</strong>@if (l.received) { <small class="adm-muted">Déjà reçu {{ l.received }} · reste {{ l.remaining }}</small> }</span>
+          <span>{{ l.ordered }}</span>
+          <input class="adm-input" inputmode="numeric" [class.ph-gap]="qty(l) !== l.remaining" [attr.aria-label]="'Quantité reçue ' + l.name" [value]="e.received" [disabled]="!canReceive()" (input)="edit(l, { received: $any($event.target).value })" />
+          <input class="adm-input" placeholder="Lot" [attr.aria-label]="'Lot ' + l.name" [value]="e.lot" [disabled]="!canReceive()" (input)="edit(l, { lot: $any($event.target).value })" />
+          <input class="adm-input" placeholder="MM/AAAA" [attr.aria-label]="'Péremption ' + l.name" [value]="e.expires" [disabled]="!canReceive()" (input)="edit(l, { expires: $any($event.target).value })" />
+          <input class="adm-input ph-right" inputmode="numeric" [attr.aria-label]="'Prix unitaire ' + l.name" [value]="e.price" [disabled]="!canReceive()" (input)="edit(l, { price: $any($event.target).value })" />
+        </div>
+      }
+    </section>
+
+    <div class="ph-foot">
+      <span class="adm-muted">{{ gaps() ? gaps() + ' écart(s) entre le reste à recevoir et la quantité reçue : un reliquat restera sur la commande.' : 'Quantités conformes à la commande.' }}</span>
+      @if (canReceive()) {
+        <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!ready()" [disabled]="!ready() || busy()" (click)="validate()">Valider l'entrée en stock</button>
+      }
+    </div>
+  } @else if (orders() !== null) {
+    <div><h1 class="page__title">Réception de commande</h1></div>
+    <div class="empty"><strong>Aucune commande à réceptionner</strong><span>Les commandes envoyées au fournisseur apparaissent ici jusqu'à leur réception complète.</span></div>
+  }
+</div>

@@ -1,0 +1,69 @@
+<div class="page">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Accueil et admission</span>
+      <h1 class="page__title">Rechercher un patient</h1>
+    </div>
+    @if (auth.hasPermission(Permission.DossierAdminCreer)) {
+      <a class="btn btn--secondary btn--lg" routerLink="/patients/nouveau" [queryParams]="createQuery()">
+        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>Nouveau dossier
+      </a>
+    }
+  </div>
+
+  <div class="search">
+    <span class="material-symbols-outlined search__icon" aria-hidden="true">search</span>
+    <input class="search__input" type="search" [value]="q()" (input)="onInput($any($event.target).value)"
+           placeholder="Nom, numéro de téléphone ou identifiant (MED-…)" aria-label="Rechercher un patient" autofocus />
+    @if (q()) {
+      <button class="btn btn--ghost" type="button" (click)="clear()">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>Effacer
+      </button>
+    }
+  </div>
+
+  <span class="page__eyebrow" role="status">{{ resultLabel() }}</span>
+
+  <div class="panel panel--flush">
+    <div class="row row--head">
+      <span>Patient</span><span>Âge</span><span>Téléphone</span><span>Quartier</span><span>Dernière visite</span><span></span>
+    </div>
+
+    @for (p of results(); track p.code) {
+      <button class="row row--item" type="button" (click)="open(p)">
+        <span class="row__who"><strong>{{ p.nom_complet }}</strong><small>{{ p.code }} · {{ sexLabel(p.sexe) }}</small></span>
+        <span>{{ p.age ?? '—' }} {{ p.age !== null ? 'ans' : '' }}</span>
+        <span>{{ p.telephone }}</span>
+        <span class="row__muted">{{ p.quartier ?? '—' }}</span>
+        <span>{{ formatDate(p.derniere_visite) }}</span>
+        <span class="row__open"><span class="row__open-label">Ouvrir la fiche</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
+      </button>
+    }
+
+    @if (failed()) {
+      <div class="empty" role="alert">
+        <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span></span>
+        <strong>La recherche n'a pas abouti</strong>
+        <span>Vérifiez votre connexion puis réessayez.</span>
+      </div>
+    } @else if (!loading() && results().length === 0) {
+      <div class="empty">
+        <span class="empty__icon"><span class="material-symbols-outlined" aria-hidden="true">person_search</span></span>
+        @if (q().trim()) {
+          <strong>Aucun patient trouvé pour « {{ q() }} »</strong>
+          <span>Vérifiez l'orthographe ou cherchez par téléphone avant de créer un dossier.</span>
+          @if (auth.hasPermission(Permission.DossierAdminCreer)) {
+            <a class="btn btn--primary btn--lg" routerLink="/patients/nouveau" [queryParams]="createQuery()">Créer un nouveau dossier</a>
+          }
+        } @else {
+          <strong>Aucun dossier patient</strong>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="skeleton skeleton--text row-skeleton"></div>
+    }
+    <div #sentinel class="sentinel" aria-hidden="true"></div>
+  </div>
+</div>

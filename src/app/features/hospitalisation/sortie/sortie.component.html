@@ -1,0 +1,44 @@
+<div class="hp-out">
+  @if (stay(); as s) {
+    <div class="hp-stack">
+      <div>
+        <span class="page__eyebrow">{{ s.patient.name }} · {{ s.bed?.code }} · J{{ s.day }}</span>
+        <h1 class="page__title">Sortie du patient</h1>
+      </div>
+
+      @for (st of s.steps; track st.key) {
+        <section class="panel hp-step" [class.hp-step--done]="st.done" [attr.aria-label]="st.label">
+          <div class="hp-step__row">
+            <span class="material-symbols-outlined hp-step__icon" aria-hidden="true">{{ st.done ? 'check_circle' : icons[st.key] }}</span>
+            <div class="hp-cell hp-grow"><strong class="hp-step__title">{{ st.label }}</strong><span class="adm-muted">{{ st.done && st.value ? st.value : hints[st.key] }}</span></div>
+            @if (canEdit()) {
+              <button type="button" class="btn" [class.btn--secondary]="!st.done" [class.btn--ghost]="st.done" (click)="start(st)">{{ st.done ? 'Modifier' : st.key === 'bill' ? 'Vérifier' : st.key === 'rdv' ? 'Proposer' : 'Rédiger' }}</button>
+            }
+          </div>
+          @if (open() === st.key) {
+            @if (st.key === 'rdv') {
+              <input class="adm-input" type="date" aria-label="Date du rendez-vous" [value]="draft()" (input)="draft.set($any($event.target).value)" />
+            } @else {
+              <textarea class="adm-input adm-input--area" rows="4" [attr.aria-label]="st.label" [value]="draft()" (input)="draft.set($any($event.target).value)"></textarea>
+            }
+            <div class="hp-step__act"><button type="button" class="btn btn--ghost" (click)="open.set(null)">Annuler</button><button type="button" class="btn btn--primary" [disabled]="busy()" (click)="save(st, draft())">Enregistrer</button></div>
+          }
+        </section>
+      }
+    </div>
+
+    <aside class="panel hp-bill" aria-label="Facture du séjour">
+      <strong class="hp-h2">Facture du séjour</strong>
+      @for (l of s.bill.lines; track l.label) { <div class="hp-bill__row"><span>{{ l.label }}</span><span>{{ fcfa(l.amount) }}</span></div> }
+      @if (s.bill.advance) { <div class="hp-bill__row"><span>Avance demandée</span><span>− {{ fcfa(s.bill.advance) }}</span></div> }
+      @if (s.advance_paid) { <div class="hp-bill__row"><span>dont encaissée à la caisse</span><span>{{ fcfa(s.advance_paid) }}</span></div> }
+      @if (s.control) { <div class="hp-bill__row"><span>Rendez-vous de contrôle</span><span>{{ s.control }}</span></div> }
+      <div class="hp-bill__row hp-bill__total"><span>Reste à payer (avant couverture)</span><span>{{ fcfa(s.bill.due > 0 ? s.bill.due : 0) }}</span></div>
+      @if (canValidate()) {
+        <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!allDone()" [disabled]="busy()" (click)="confirm()">Valider la sortie</button>
+      }
+      <span class="adm-muted">Le lit passe automatiquement « en nettoyage ». La couverture est appliquée par la caisse.</span>
+      <a class="btn btn--ghost" [routerLink]="['/hospitalisation/sejour', s.id]">Retour au dossier</a>
+    </aside>
+  }
+</div>

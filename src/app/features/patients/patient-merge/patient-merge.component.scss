@@ -1,0 +1,122 @@
+.merge {
+  &__skeleton {
+    height: 200px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    min-height: 56px;
+    border-bottom: 1px solid var(--color-divider);
+
+    &--head {
+      border-bottom-color: var(--color-border);
+
+      > span {
+        padding: 14px 20px;
+        color: var(--color-text-secondary);
+        font-weight: var(--font-weight-semibold);
+      }
+    }
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px;
+    border-left: 1px solid var(--color-border);
+
+    small {
+      color: var(--color-text-secondary);
+      font-size: 15px;
+    }
+
+    &--kept {
+      background: #f3f8f6;
+    }
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 20px;
+
+    small {
+      color: var(--color-warning-text);
+      font-size: 13px;
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  &__cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+      color: var(--color-accent);
+    }
+
+    &--on {
+      border: 2px solid var(--color-accent);
+      background: #f3f8f6;
+    }
+
+    &--same {
+      border-color: var(--color-divider);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) 20px;
+  }
+
+  &__history {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__events {
+    padding: 4px 20px;
+    gap: 0;
+  }
+
+  &__event {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: var(--space-4);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-divider);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .merge__row,
+  .merge__event {
+    grid-template-columns: 1fr;
+  }
+}

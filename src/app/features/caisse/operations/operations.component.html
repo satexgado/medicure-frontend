@@ -1,0 +1,55 @@
+<div class="page page--wide">
+  <div>
+    <span class="page__eyebrow">Aucune opération n'est supprimée : une annulation crée une opération inverse.</span>
+    <h1 class="page__title">Opérations du jour</h1>
+  </div>
+
+  <section class="panel panel--flush" aria-label="Opérations du jour">
+    <div class="cash-ops cash-ops--head"><span>Heure</span><span>Reçu</span><span>Patient</span><span>Mode</span><span class="cash-right">Montant</span><span>Statut</span><span></span></div>
+    @for (o of ops(); track o.id) {
+      <div class="cash-ops" [class.cash-ops--rev]="o.kind === 'reversal'">
+        <span>{{ o.time }}</span>
+        <span>{{ o.receipt ?? '—' }}</span>
+        <div><strong>{{ o.patient }}</strong>@if (o.note) { <span class="cash-muted">{{ o.note }}</span> }</div>
+        <span>{{ o.mode }}</span>
+        <strong class="cash-right" [class.cash-due]="o.amount < 0">{{ o.amount < 0 ? '− ' : '' }}{{ fcfa(abs(o.amount)) }}</strong>
+        <span><span class="status" [class]="'status status--' + tone(o)">{{ o.status }}</span></span>
+        <div class="cash-ops__act">
+          @if (o.receipt) { <button type="button" class="btn btn--ghost" (click)="openReceipt(o)">Reçu</button> }
+          @if (o.can_confirm && canConfirm()) { <button type="button" class="btn btn--primary" (click)="confirmMobile(o)">Confirmer</button> }
+          @if (o.can_cancel && canCancel()) { <button type="button" class="btn cash-btn-cancel" (click)="askCancel(o)">Annuler</button> }
+        </div>
+      </div>
+    } @empty {
+      @if (ops() !== null) {
+        <div class="empty"><strong>Aucune opération aujourd'hui</strong></div>
+      }
+    }
+  </section>
+</div>
+
+@if (cancelling(); as c) {
+  <div class="modal-backdrop" (click)="cancelling.set(null)">
+    <div class="modal cash-cancel" role="dialog" aria-modal="true" aria-label="Annuler et rembourser" (click)="$event.stopPropagation()">
+      <div class="modal__body">
+        <span class="modal__title">Annuler et rembourser ?</span>
+        <span>{{ c.receipt }} · {{ c.patient }} · {{ fcfa(c.amount) }} ({{ c.mode }}). Une opération inverse sera créée ; l'original reste visible.</span>
+        <strong>Motif <span class="req">*</span></strong>
+        <div class="chips" role="group" aria-label="Motif">
+          @for (r of reasons(); track r) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="reason() === r" [attr.aria-pressed]="reason() === r" (click)="reason.set(r)">{{ r }}</button>
+          }
+        </div>
+        <app-cash-approval kind="refund" [(approver)]="approver" [(pin)]="pin" />
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelling.set(null)">Retour</button>
+        <button type="button" class="btn lab-btn-danger" [disabled]="!ready()" (click)="confirmCancel()">Annuler et rembourser</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (receipt(); as r) {
+  <app-cash-receipt [receipt]="r.data" [paymentId]="r.paymentId" (closed)="receipt.set(null)" />
+}

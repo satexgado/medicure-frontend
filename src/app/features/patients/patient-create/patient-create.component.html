@@ -1,0 +1,143 @@
+<div class="create">
+  <form class="create__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div>
+      <span class="page__eyebrow">Identifiant permanent attribué à l'enregistrement : <b>{{ nextCode() }}</b></span>
+      <h1 class="page__title">Nouveau dossier patient</h1>
+    </div>
+
+    <section class="panel" aria-labelledby="t-identite">
+      <span class="panel__title" id="t-identite">Identité</span>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nom">Nom <span class="req" aria-hidden="true">*</span></label>
+          <input id="nom" class="input input--upper" formControlName="nom" autocomplete="off" required />
+        </div>
+        <div class="field">
+          <label for="prenoms">Prénoms <span class="req" aria-hidden="true">*</span></label>
+          <input id="prenoms" class="input" formControlName="prenoms" autocomplete="off" required />
+        </div>
+        <div class="field" role="group" aria-labelledby="l-sexe">
+          <span id="l-sexe" class="label">Sexe <span class="req" aria-hidden="true">*</span></span>
+          <div class="chips">
+            <button type="button" class="chip chip--grow" [class.chip--on]="form.value.sexe === 'F'" [attr.aria-pressed]="form.value.sexe === 'F'" (click)="setSexe('F')">Femme</button>
+            <button type="button" class="chip chip--grow" [class.chip--on]="form.value.sexe === 'M'" [attr.aria-pressed]="form.value.sexe === 'M'" (click)="setSexe('M')">Homme</button>
+          </div>
+        </div>
+        <div class="create__birth">
+          <div class="field">
+            <label for="dob">Date de naissance</label>
+            <input id="dob" class="input" formControlName="dob" placeholder="JJ/MM/AAAA" inputmode="numeric" [attr.aria-invalid]="birthInvalid()" />
+          </div>
+          <div class="field">
+            <label for="age">ou âge estimé</label>
+            <input id="age" class="input" formControlName="age" placeholder="ans" inputmode="numeric" />
+          </div>
+        </div>
+        @if (birthInvalid()) {
+          <p class="field-error form-grid__full" role="alert">Date invalide : saisissez JJ/MM/AAAA (ex. 08/08/1985).</p>
+        }
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-contact">
+      <span class="panel__title" id="t-contact">Contact</span>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tel">Téléphone <span class="req" aria-hidden="true">*</span></label>
+          <input id="tel" class="input" formControlName="tel" placeholder="Ex. 76 12 34 56" inputmode="tel" required />
+        </div>
+        <div class="field">
+          <label for="quartier">Adresse / quartier</label>
+          <input id="quartier" class="input" formControlName="quartier" placeholder="Ex. Malibougou, Kati" />
+        </div>
+        <div class="field form-grid__full">
+          <label for="repere">Repère</label>
+          <input id="repere" class="input" formControlName="repere" placeholder="Ex. derrière la pharmacie du marché" />
+        </div>
+        <div class="field">
+          <label for="urgNom">Contact d'urgence · nom et lien</label>
+          <input id="urgNom" class="input" formControlName="urgNom" placeholder="Ex. Mamadou Sangaré (frère)" />
+        </div>
+        <div class="field">
+          <label for="urgTel">Téléphone du contact</label>
+          <input id="urgTel" class="input" formControlName="urgTel" inputmode="tel" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-cover">
+      <span class="panel__title" id="t-cover">Couverture</span>
+      <div class="chips" role="group" aria-labelledby="t-cover">
+        @for (c of covers; track c) {
+          <button type="button" class="chip" [class.chip--on]="form.value.cover === c" [attr.aria-pressed]="form.value.cover === c" (click)="setCover(c)">{{ c }}</button>
+        }
+      </div>
+      @if (hasCover()) {
+        <div class="form-grid">
+          <div class="field">
+            <label for="org">Organisme</label>
+            <input id="org" class="input" formControlName="org" placeholder="Ex. AMO / INPS" />
+          </div>
+          <div class="field">
+            <label for="num">N° d'adhérent</label>
+            <input id="num" class="input" formControlName="num" />
+          </div>
+        </div>
+      }
+    </section>
+
+    @for (m of serverErrors(); track m) {
+      <p class="notice notice--danger" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ m }}</p>
+    }
+
+    <div class="create__actions">
+      <span class="page__eyebrow">{{ saveHint() }}</span>
+      <a class="btn btn--ghost btn--lg" routerLink="/patients">Annuler</a>
+      <button class="btn btn--primary btn--lg" type="submit" [disabled]="!canSave()">Enregistrer le dossier</button>
+    </div>
+  </form>
+
+  <aside class="create__side" aria-live="polite">
+    @if (showDup() && current(); as d) {
+      <section class="dup" aria-labelledby="dup-title">
+        <div class="dup__head">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <div>
+            <strong id="dup-title">{{ similar().length }} patient{{ similar().length > 1 ? 's similaires trouvés' : ' similaire trouvé' }}</strong>
+            <div>Vérifiez avant d'enregistrer pour éviter un doublon.</div>
+          </div>
+        </div>
+        <div class="chips dup__tabs">
+          @for (p of similar(); track p.code; let i = $index) {
+            <button type="button" class="chip chip--sm" [class.chip--on]="p.code === d.code" (click)="selectDup(i)">{{ p.nom_complet }}</button>
+          }
+        </div>
+        <div class="dup__table">
+          <div class="dup__row dup__row--head"><span>Champ</span><span>En cours de saisie</span><span>{{ d.code }}</span></div>
+          @for (r of rows(); track r.label) {
+            <div class="dup__row">
+              <span class="dup__label">{{ r.label }}</span>
+              <span>{{ r.a }}</span>
+              <span [class.dup__same]="r.same">
+                @if (r.same) { <span class="material-symbols-outlined" aria-label="identique">check</span> }
+                {{ r.b }}
+              </span>
+            </div>
+          }
+        </div>
+        <div class="dup__actions">
+          <button type="button" class="btn btn--primary btn--lg" (click)="sameAsExisting()">
+            <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>C'est le même patient · ouvrir son dossier
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg" (click)="confirmNew()">Nouveau patient · continuer la création</button>
+        </div>
+      </section>
+    } @else if (dupDismissed()) {
+      <p class="notice"><span class="material-symbols-outlined" aria-hidden="true">info</span>
+        Vous avez confirmé qu'il s'agit d'un nouveau patient. Ce choix est enregistré dans l'historique du dossier.</p>
+    } @else if (similar().length === 0) {
+      <p class="notice notice--plain"><span class="material-symbols-outlined verified" aria-hidden="true">verified_user</span>
+        Aucun patient similaire trouvé pour l'instant. La vérification se fait pendant la saisie du nom, des prénoms et du téléphone.</p>
+    }
+  </aside>
+</div>

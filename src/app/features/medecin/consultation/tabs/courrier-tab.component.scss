@@ -1,0 +1,23 @@
+.courrier {
+  max-width: 860px;
+  gap: 14px;
+
+  &__input {
+    height: 44px;
+  }
+
+  &__body {
+    padding: 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    line-height: 24px;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+  }
+}

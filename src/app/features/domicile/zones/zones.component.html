@@ -1,0 +1,37 @@
+<div class="page page--wide">
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Appliqué automatiquement aux nouvelles demandes</span>
+      <h1 class="page__title">Zones de visite</h1>
+    </div>
+    @if (canEdit()) {
+      <button type="button" class="btn btn--secondary" [disabled]="busy() === 'new'" (click)="add()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajouter une zone</button>
+    }
+  </div>
+
+  <section class="panel panel--flush" aria-label="Zones de visite">
+    <div class="home-zrow home-zrow--head"><span>Nom</span><span>Quartiers / communes</span><span>Forfait (FCFA)</span><span>Délai</span><span>Validation manuelle</span><span></span></div>
+    @for (z of store.zones(); track z.id) {
+      @let d = draft(z);
+      <div class="home-zrow">
+        <div class="home-zname"><span class="home-dot" [style.background]="z.color"></span>
+          <input class="adm-input" [attr.aria-label]="'Nom de la zone ' + z.name" [value]="d.name" [disabled]="!canEdit()" (input)="edit(z, { name: $any($event.target).value })" />
+        </div>
+        @if (z.is_fallback) {
+          <span class="adm-muted">Tout le reste (aucune liste)</span>
+        } @else {
+          <input class="adm-input" [attr.aria-label]="'Quartiers de ' + z.name" placeholder="Quartiers séparés par des virgules" [value]="d.neighborhoods" [disabled]="!canEdit()" (input)="edit(z, { neighborhoods: $any($event.target).value })" />
+        }
+        <input class="adm-input" inputmode="numeric" [attr.aria-label]="'Forfait de ' + z.name" [value]="d.fee" [disabled]="!canEdit()" (input)="edit(z, { fee: $any($event.target).value })" />
+        <input class="adm-input" [attr.aria-label]="'Délai de ' + z.name" [value]="d.delay_label" [disabled]="!canEdit()" (input)="edit(z, { delay_label: $any($event.target).value })" />
+        <button type="button" class="home-toggle" [class.home-toggle--on]="d.manual_validation" [disabled]="!canEdit()" [attr.aria-pressed]="d.manual_validation" (click)="edit(z, { manual_validation: !d.manual_validation })">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ d.manual_validation ? 'toggle_on' : 'toggle_off' }}</span>{{ d.manual_validation ? 'Oui' : 'Non' }}
+        </button>
+        <div class="home-act">
+          @if (dirty(z)) { <button type="button" class="btn btn--primary" [disabled]="busy() === z.id" (click)="save(z)">Enregistrer</button> }
+        </div>
+      </div>
+    }
+  </section>
+  <span class="adm-muted">Le forfait est le prix du tarif « Domicile » de la zone : il se modifie ici ou dans le paramétrage des tarifs, jamais à deux endroits. Les modifications s'appliquent aux demandes créées après l'enregistrement.</span>
+</div>

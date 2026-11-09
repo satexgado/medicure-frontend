@@ -1,0 +1,32 @@
+<div class="qj" (click)="close()">
+  <div class="qj__box" role="dialog" aria-modal="true" aria-label="Aller à un écran" (click)="$event.stopPropagation()">
+    <div class="qj__field">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input #field type="text" class="qj__input" autocomplete="off" spellcheck="false" placeholder="Aller à… (nom d'un écran)"
+             role="combobox" aria-expanded="true" aria-controls="qj-list" aria-label="Nom de l'écran"
+             [attr.aria-activedescendant]="results().length ? 'qj-' + index() : null"
+             [value]="query()" (input)="type(field.value)" (keydown)="onKey($event)" />
+    </div>
+    <ul class="qj__list" id="qj-list" role="listbox" aria-label="Écrans">
+      @for (item of results(); track item.path; let i = $index) {
+        <li class="qj__item" role="option" [id]="'qj-' + i" [class.qj__item--on]="i === index()" [attr.aria-selected]="i === index()"
+            (click)="go(item)" (mousemove)="index.set(i)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+          <span class="qj__label">{{ item.label }}@if (pinned(item)) { <span class="sr-only"> (épinglé)</span> }</span>
+          <span class="qj__group">{{ groupOf(item) }}</span>
+          @if (canPin(item)) {
+            <button type="button" class="qj__pin" [class.qj__pin--on]="pinned(item)" tabindex="-1" aria-hidden="true"
+                    [attr.title]="pinned(item) ? 'Retirer de « Principal »' : 'Épingler en tête de « Principal »'"
+                    (click)="$event.stopPropagation(); pin(item)">
+              <span class="material-symbols-outlined">{{ pinned(item) ? 'keep' : 'keep_off' }}</span>
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="qj__empty">Aucun écran ne correspond à « {{ query() }} ».</li>
+      }
+    </ul>
+    <p class="qj__notice" role="status">{{ notice() }}</p>
+    <p class="qj__hint">↑ ↓ pour choisir · Entrée pour ouvrir · Ctrl Entrée pour épingler ou retirer · Échap pour fermer</p>
+  </div>
+</div>

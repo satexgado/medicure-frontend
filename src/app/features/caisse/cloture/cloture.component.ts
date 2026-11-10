@@ -7,11 +7,14 @@ import { dayLong, localToday } from '../../../core/utils/time.util';
 import { Closing } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
 import { fcfa, signed, toAmount } from '../data/cash.util';
+import { RouterLink } from '@angular/router';
+import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { MissingRightComponent } from '../../../shared/ui/missing-right/missing-right.component';
 
 /** Clôture de caisse : totaux par mode, fond de caisse, espèces comptées, écart justifié ; la clôture verrouille la journée. */
 @Component({
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent, MissingRightComponent],
   selector: 'app-cash-cloture',
   templateUrl: './cloture.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +31,8 @@ export class CashClotureComponent {
   protected readonly counted = signal('');
   protected readonly justification = signal('');
   protected readonly busy = signal(false);
+  /** Confirmation du geste irréversible : la modale nomme ses conséquences chiffrées. */
+  protected readonly confirmOpen = signal(false);
 
   protected readonly canClose = computed(() => this.auth.hasPermission(Permission.CashCloseDay));
   protected readonly locked = computed(() => this.closing()?.day.locked ?? false);
@@ -54,6 +59,7 @@ export class CashClotureComponent {
   protected close(): void {
     const counted = this.countedValue();
     if (counted === null || !this.ready()) return;
+    this.confirmOpen.set(false);
     this.busy.set(true);
     this.api.close({ counted, justification: this.justification().trim() || undefined }).subscribe({
       next: (c) => {

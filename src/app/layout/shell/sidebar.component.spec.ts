@@ -57,11 +57,15 @@ describe('SidebarComponent', () => {
     const hrefs = links(el);
     // Les 4 écrans de la caisse (où la personne agit) occupent « Principal » et ne se répètent pas dans leur section, qui disparaît.
     expect(hrefs.filter((h) => h === '/caisse/jour')).toHaveLength(1);
-    expect(hrefs.filter((h) => h === '/caisse/impayes')).toHaveLength(1);
+    expect(hrefs.filter((h) => h === '/caisse/operations')).toHaveLength(1);
+    // Impayés et Clôture sont des onglets de leurs pages, pas des entrées du menu ; l'onglet allume l'entrée qui le porte.
+    expect(hrefs).not.toContain('/caisse/impayes');
+    expect(hrefs).not.toContain('/caisse/cloture');
+    expect(el.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/caisse/jour');
     expect(Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Caisse'))).toBeUndefined();
-    // « Rechercher » (lecture, hors Principal) reste dans sa section « Patients », repliée.
-    const patients = Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Patients'));
-    expect(patients?.getAttribute('aria-expanded')).toBe('false');
+    // « Rechercher » et « Nouveau dossier » complètent « Principal » (4 entrées) : leur section « Patients » disparaît.
+    expect(hrefs).toEqual(expect.arrayContaining(['/patients', '/patients/nouveau']));
+    expect(Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Patients'))).toBeUndefined();
   });
 
   it("surligne l'entrée parente d'une page de détail et la marque aria-current", async () => {
@@ -75,8 +79,8 @@ describe('SidebarComponent', () => {
     const { fixture, el, state } = await render([Permission.CaisseVoir, Permission.PharmacieVoir], '/caisse/jour');
     const pharmacie = () => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Pharmacie'))!;
     expect(pharmacie().getAttribute('aria-expanded')).toBe('false');
-    // Lecture seule partout : la caisse occupe « Principal » (4 entrées), la pharmacie reste repliée.
-    expect(links(el)).not.toContain('/pharmacie/dispensation');
+    // Lecture seule partout : « Principal » prend les écrans par rang (caisse, puis pharmacie) ; le reste de la pharmacie reste replié.
+    expect(links(el)).toContain('/pharmacie/dispensation');
     expect(links(el)).not.toContain('/pharmacie/catalogue');
 
     pharmacie().click();
@@ -133,7 +137,7 @@ describe('SidebarComponent : quotidien et « Autres écrans »', () => {
   it('la page courante rangée dans « Autres écrans » ouvre cette section et reste surlignée', async () => {
     const { el } = await render([Permission.DirectionVoir, Permission.CaisseVoir], '/caisse/impayes');
     expect(others(el)?.getAttribute('aria-expanded')).toBe('true');
-    expect(el.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/caisse/impayes');
+    expect(el.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/caisse/jour');
   });
 
   it('« Mes patients » n’apparaît que pour un compte ayant une fiche praticien', async () => {
@@ -194,21 +198,21 @@ describe('Écrans épinglés', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const input = el.querySelector<HTMLInputElement>('input')!;
-    input.value = 'cloture';
+    input.value = 'journee';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
     fixture.detectChanges();
-    expect(state.pins()).toEqual(['/caisse/cloture']);
+    expect(state.pins()).toEqual(['/caisse/operations']);
     expect(el.querySelector('.qj__notice')?.textContent).toContain('épinglé');
-    expect(JSON.parse(localStorage.getItem('medicure.nav.pins.7') ?? '[]')).toEqual(['/caisse/cloture']);
+    expect(JSON.parse(localStorage.getItem('medicure.nav.pins.7') ?? '[]')).toEqual(['/caisse/operations']);
 
     // Rendu de la barre : l'écran épinglé est le premier de « Principal », affiché une seule fois.
     const sidebar = TestBed.createComponent(SidebarComponent);
     sidebar.detectChanges();
     const principal = Array.from((sidebar.nativeElement as HTMLElement).querySelectorAll('#sb-principal + ul a')).map((a) => a.getAttribute('href'));
-    expect(principal[0]).toBe('/caisse/cloture');
-    expect(principal.filter((h) => h === '/caisse/cloture')).toHaveLength(1);
+    expect(principal[0]).toBe('/caisse/operations');
+    expect(principal.filter((h) => h === '/caisse/operations')).toHaveLength(1);
 
     // Même raccourci : on le retire.
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));

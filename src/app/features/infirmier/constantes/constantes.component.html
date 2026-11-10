@@ -6,7 +6,8 @@
         <span><strong>Liste des patients du service non accessible.</strong> Votre profil peut consulter les dossiers médicaux mais pas la liste des patients suivis par les soignants : ouvrez un patient depuis son dossier.</span>
       </div>
     }
-        <div class="inf-chips" role="group" aria-label="Patient">
+        @if (!embedded()) {
+    <div class="inf-chips" role="group" aria-label="Patient">
       @for (p of store.patients(); track p.code) {
         <button type="button" class="inf-choice" [class.inf-choice--on]="code() === p.code" [attr.aria-pressed]="code() === p.code" (click)="choose(p.code)">
           {{ p.room }} · {{ p.nom_complet.split(' ')[0] }}
@@ -17,6 +18,7 @@
     @if (current(); as p) {
       <h1 class="inf-title">Constantes · <span [mcPatient]="p.code">{{ p.nom_complet }}</span></h1>
     }
+    }
 
     <div class="inf-tiles">
       @for (t of tiles(); track t.key) {
@@ -24,7 +26,7 @@
                 [attr.aria-pressed]="active() === t.key">
           <span class="inf-tile__label">{{ t.label }}</span>
           <span class="inf-tile__value">{{ t.display }}<small> {{ t.unit }}</small></span>
-          <span class="inf-tile__flag">{{ t.flag }}</span>
+          <span class="inf-tile__flag">{{ t.flag }}@if (!t.flag && t.display === '—' && t.before !== null) { avant : {{ t.before }} {{ t.unit }} }</span>
         </button>
       }
       <div class="inf-tile inf-tile--calc" aria-label="IMC calculé">

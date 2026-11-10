@@ -8,5 +8,6 @@ export const HOSPITALISATION_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'plan' },
   { path: 'plan', ...voir, loadComponent: () => import('./plan/plan.component').then((m) => m.PlanComponent) },
   { path: 'sejour/:id', ...voir, loadComponent: () => import('./sejour/sejour.component').then((m) => m.SejourComponent) },
-  { path: 'sortie/:id', ...voir, loadComponent: () => import('./sortie/sortie.component').then((m) => m.SortieComponent) },
+  // La sortie est un onglet du séjour ; l'ancienne adresse y renvoie.
+  { path: 'sortie/:id', redirectTo: ({ params }) => `/hospitalisation/sejour/${params['id']}?onglet=sortie` },
 ];

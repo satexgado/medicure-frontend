@@ -5,7 +5,12 @@
     <a class="btn btn--secondary" routerLink="/medecin/journee">Retour à mes patients</a>
   </div>
 } @else if (store.data()) {
-  <div class="consult">
+  <div class="consult" [class.consult--dossier]="file.dossierOpen()">
+    <div class="consult__head">
+      <h1 class="page__title">Consultation</h1>
+      <span class="status" [class]="store.data()!.status === 'cloturee' ? 'status' : 'status status--primary'">{{ store.data()!.status === 'cloturee' ? 'Clôturée' : 'En cours' }}</span>
+      <span class="consult__meta">Début {{ store.data()!.started_at }}@if (store.savedAt(); as at) { · Enregistré automatiquement à {{ at }} }</span>
+    </div>
     @if (banner(); as text) {
       <p class="notice notice--warning" role="status"><mc-icon name="lock" aria-hidden="true"></mc-icon>{{ text }}</p>
     }
@@ -13,6 +18,7 @@
     <div class="tabs consult__tabs" role="tablist">
       @for (t of tabs(); track t.key) {
         <button class="tabs__tab consult__tab" type="button" role="tab" [class.tabs__tab--on]="store.tab() === t.key" [attr.aria-selected]="store.tab() === t.key" (click)="store.setTab(t.key)">
+          @if (guide.enabled()) { <span class="consult__n" aria-hidden="true">{{ $index + 1 }}</span> }
           <mc-icon [name]="t.icon" aria-hidden="true"></mc-icon>{{ t.label }}
           @if (t.count) {
             <span class="consult__count">{{ t.count }}</span>
@@ -25,6 +31,7 @@
       @case ('exam') { <app-exam-tab /> }
       @case ('ordo') { <app-ordo-tab /> }
       @case ('lab') { <app-lab-tab /> }
+      @case ('img') { <app-img-tab /> }
       @case ('plan') { <app-plan-tab /> }
       @case ('courrier') { <app-courrier-tab /> }
       @case ('close') { <app-close-tab /> }

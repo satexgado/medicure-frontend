@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { errorText } from '../../../core/utils/http-error.util';
 import { PAYMENT_MODES } from './cash.model';
-import { fcfa, signed, toAmount } from './cash.util';
+import { daysSince, fcfa, signed, toAmount } from './cash.util';
 
 describe('cash.util', () => {
   it('formate les montants en FCFA avec séparateur de milliers', () => {
@@ -30,5 +30,17 @@ describe('cash.util', () => {
     expect(errorText(new HttpErrorResponse({ status: 422, error: { errors: { amount: ['Montant invalide.'] } } }))).toBe('Montant invalide.');
     expect(errorText(new HttpErrorResponse({ status: 422, error: { message: 'Cette facture est déjà soldée.' } }))).toBe('Cette facture est déjà soldée.');
     expect(errorText(new HttpErrorResponse({ status: 500 }))).toBe("L'opération a été refusée.");
+  });
+});
+
+describe('daysSince', () => {
+  it('compte les jours entiers depuis une date jj/mm/aaaa', () => {
+    expect(daysSince('01/11/2026', new Date(2026, 10, 10, 15, 30))).toBe(9);
+    expect(daysSince('10/11/2026', new Date(2026, 10, 10, 8, 0))).toBe(0);
+  });
+
+  it('renvoie 0 pour une date illisible ou dans le futur', () => {
+    expect(daysSince('hier', new Date(2026, 10, 10))).toBe(0);
+    expect(daysSince('20/11/2026', new Date(2026, 10, 10))).toBe(0);
   });
 });

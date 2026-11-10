@@ -10,6 +10,10 @@ export class PatientFileStore {
   readonly file = signal<MedicalFile | null>(null);
   readonly error = signal<'notfound' | 'forbidden' | 'failed' | null>(null);
   readonly kind = signal<string | null>(null);
+  /** L'écran courant est une consultation : le bandeau propose le bouton « Dossier ». */
+  readonly consulting = signal(false);
+  /** Tiroir « Dossier » ouvert (sans voile : la consultation reste utilisable). */
+  readonly dossierOpen = signal(false);
 
   readonly allergies = computed(() => this.file()?.allergies.map((a) => a.substance) ?? []);
 

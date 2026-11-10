@@ -32,3 +32,36 @@
     height: 320px;
   }
 }
+
+.consult {
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  &__meta {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  &__n {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  // Tiroir « Dossier » ouvert : la consultation lui laisse sa place (sans voile : on continue d'écrire).
+  @media (min-width: 1100px) {
+    &--dossier {
+      padding-right: 456px;
+    }
+  }
+}

@@ -26,10 +26,10 @@ export class PharmacyService {
   private readonly api = `${environment.apiUrl}/pharmacy`;
 
   /** Pastilles du menu : ordonnances à délivrer. */
-  readonly counts = signal({ prescriptions: 0, low: 0 });
+  readonly counts = signal<{ prescriptions: number; low: number; first?: { prescriptions: string | null } }>({ prescriptions: 0, low: 0 });
 
   refreshCounts(): void {
-    this.http.get<{ prescriptions: number; low: number }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
+    this.http.get<{ prescriptions: number; low: number; first?: { prescriptions: string | null } }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
   }
 
   dashboard(): Observable<PharmacyDashboard> {

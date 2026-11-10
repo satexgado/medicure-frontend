@@ -27,14 +27,26 @@
         <span class="cash-muted">Justification : {{ c.justification }}</span>
       }
       @if (c.pending > 0 && !locked()) {
-        <div class="notice notice--warning" role="status"><mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>{{ c.pending }} paiement(s) mobile en attente : confirmez ou abandonnez-les avant de clôturer.</div>
+        <div class="notice notice--warning" role="status"><mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>
+          <span>{{ c.pending }} paiement(s) mobile en attente : confirmez ou abandonnez-les avant de clôturer. <a routerLink="/caisse/operations">Voir les opérations</a></span></div>
       }
       @if (canClose()) {
-        <button type="button" class="btn btn--primary btn--lg" [disabled]="!ready()" (click)="close()">
-          <mc-icon name="lock" aria-hidden="true"></mc-icon>{{ locked() ? 'Journée verrouillée' : 'Clôturer et verrouiller la journée' }}
+        <button type="button" class="btn btn--primary btn--lg" [disabled]="!ready()" (click)="confirmOpen.set(true)">
+          <mc-icon name="lock" aria-hidden="true"></mc-icon>{{ locked() ? 'Journée verrouillée' : 'Clôturer et verrouiller la journée…' }}
         </button>
+      } @else {
+        <mc-missing-right title="Vous pouvez lire le comptage, pas clôturer la journée." right="Caisse · clôturer la journée" />
       }
       <span class="cash-muted">La clôture verrouille la journée. Une erreur constatée ensuite se corrige par une opération datée du jour suivant.</span>
     </aside>
   }
 </div>
+
+@if (confirmOpen()) {
+  @if (closing(); as c) {
+    <app-confirm-modal title="Clôturer la journée du {{ today }} ?" confirmLabel="Clôturer définitivement" [busy]="busy()" (confirmed)="close()" (cancelled)="confirmOpen.set(false)">
+      Total encaissé {{ fcfa(c.total) }} · espèces attendues {{ fcfa(c.expected_cash) }}, comptées {{ fcfa(countedValue() ?? 0) }} (écart {{ gap() === null ? "—" : signed(gap()!) }}{{ needJustification() ? ", justification enregistrée" : "" }}).
+      Plus aucune opération ne sera possible sur cette journée : une erreur constatée ensuite se corrige par une opération datée du jour suivant.
+    </app-confirm-modal>
+  }
+}

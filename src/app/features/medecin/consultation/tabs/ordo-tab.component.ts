@@ -7,10 +7,11 @@ import { Drug, PrescriptionEvent, PrescriptionLine } from '../../data/medical.mo
 import { MedicalService } from '../../data/medical.service';
 import { ConsultationStore } from '../consultation.store';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
+import { MissingRightComponent } from '../../../../shared/ui/missing-right/missing-right.component';
 
 /** Onglet « Ordonnance » : ajout depuis le catalogue, alerte allergie non bloquante, historique après validation. */
 @Component({
-  imports: [IconComponent],
+  imports: [MissingRightComponent, IconComponent],
   selector: 'app-ordo-tab',
   templateUrl: './ordo-tab.component.html',
   styleUrl: './ordo-tab.component.scss',
@@ -36,8 +37,11 @@ export class OrdoTabComponent {
   protected readonly canEdit = computed(() => !this.store.readOnly() && this.auth.hasPermission(Permission.PrescriptionsSoinsModifier));
   protected readonly canValidate = computed(() => !this.store.readOnly() && this.auth.hasPermission(Permission.PrescriptionsSoinsValider));
 
+  /** Le catalogue de médicaments est refusé (403) : on le dit au lieu d'afficher un catalogue vide. */
+  protected readonly forbidden = signal(false);
+
   constructor() {
-    this.api.drugs().subscribe((d) => this.drugs.set(d));
+    this.api.drugs().subscribe({ next: (d) => this.drugs.set(d), error: (e: { status?: number }) => this.forbidden.set(e.status === 403) });
   }
 
   protected edit(l: PrescriptionLine): void {

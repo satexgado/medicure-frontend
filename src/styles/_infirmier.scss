@@ -408,3 +408,15 @@
   .inf-conflict__versions { grid-template-columns: 1fr; }
   .inf-keypad, .inf-form { position: static; }
 }
+
+// Carte de soin : lien « Ouvrir le patient » et soin touché depuis la liste.
+.inf-open {
+  align-self: flex-start;
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.inf-card--focus {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}

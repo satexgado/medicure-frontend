@@ -18,10 +18,10 @@ export class HomeCareService {
   private readonly api = `${environment.apiUrl}/home`;
 
   /** Pastilles du menu : demandes nouvelles et demandes hors zone à valider. */
-  readonly counts = signal({ new: 0, to_validate: 0 });
+  readonly counts = signal<{ new: number; to_validate: number; first?: { new: string | null; to_validate: string | null } }>({ new: 0, to_validate: 0 });
 
   refreshCounts(): void {
-    this.http.get<{ new: number; to_validate: number }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
+    this.http.get<{ new: number; to_validate: number; first?: { new: string | null; to_validate: string | null } }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
   }
 
   queue(): Observable<VisitQueue> {

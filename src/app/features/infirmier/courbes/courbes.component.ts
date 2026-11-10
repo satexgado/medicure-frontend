@@ -31,6 +31,8 @@ export class CourbesComponent {
   protected readonly store = inject(NursingStore);
 
   readonly patient = input<string>();
+  /** Intégré à l'écran « Patient » : pas de sélecteur ni de titre. */
+  readonly embedded = input(false);
   private readonly picked = signal<string | null>(null);
   protected readonly code = computed(() => this.picked() ?? this.patient() ?? this.store.patients()[0]?.code ?? null);
   protected readonly current = computed(() => this.store.patients().find((p) => p.code === this.code()) ?? null);

@@ -22,7 +22,18 @@
       <button type="button" class="btn btn--secondary btn--lg" (click)="print()">
         <mc-icon name="print" aria-hidden="true"></mc-icon>Imprimer l'ordonnance
       </button>
-      <button type="button" class="btn btn--primary close__submit" [disabled]="!canClose() || store.busy()" (click)="close()">Clôturer la consultation</button>
+      <button type="button" class="btn btn--primary close__submit" [disabled]="!canClose() || store.busy()" (click)="ask()">Clôturer la consultation…</button>
     </section>
   </div>
+}
+
+@if (store.confirmClose()) {
+  @if (c(); as c) {
+    <app-confirm-modal title="Clôturer la consultation ?" confirmLabel="Clôturer définitivement" [busy]="store.busy()" (confirmed)="close()" (cancelled)="store.confirmClose.set(false)">
+      {{ c.acts.length }} acte(s) pour {{ fcfa(c.acts_total) }} seront envoyés à la caisse. La consultation passera en lecture seule.
+      @if (!c.recap.prescription_validated && c.recap.prescription_count > 0) {
+        <strong> L’ordonnance n’est pas validée.</strong> <button type="button" class="btn btn--ghost btn--sm" (click)="goToPrescription()">Aller à l’ordonnance</button>
+      }
+    </app-confirm-modal>
+  }
 }

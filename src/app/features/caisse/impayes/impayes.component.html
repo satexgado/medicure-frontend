@@ -8,9 +8,9 @@
     <div class="cash-unpaid cash-unpaid--head"><span>Patient</span><span>Facture</span><span>Depuis</span><span class="cash-right">Reste dû</span><span>Dernière relance</span><span></span></div>
     @for (u of rows(); track u.code) {
       <div class="cash-unpaid">
-        <div><strong [mcPatient]="u.patient.code">{{ u.patient.nom_complet }}</strong><span class="cash-muted">{{ u.patient_phone }}</span></div>
+        <div><strong [mcPatient]="u.patient.code">{{ u.patient.nom_complet }}</strong><span class="cash-muted mono">{{ u.patient_phone }}</span></div>
         <span>{{ u.origin }}<small class="cash-muted"> · {{ u.code }}</small></span>
-        <span>{{ u.since }}</span>
+        <span>{{ u.since }}<small class="cash-muted"> · {{ age(u.since) }} j</small></span>
         <strong class="cash-right cash-due">{{ fcfa(u.due) }}</strong>
         <span>{{ u.last_reminder }}</span>
         <div class="cash-unpaid__act">

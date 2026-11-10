@@ -1,3 +1,6 @@
+@if (forbidden()) {
+  <mc-missing-right title="Le catalogue d’analyses n’est pas accessible à votre profil." right="Laboratoire · voir" />
+} @else {
 <div class="lab">
   <div class="lab__groups">
     @for (g of groups(); track g.name) {
@@ -30,9 +33,12 @@
       <button type="button" class="chip chip--grow" [class.chip--on]="!store.urgent()" [disabled]="!canEdit()" (click)="store.setUrgent(false)">Non</button>
       <button type="button" class="chip chip--grow" [class.chip--on]="store.urgent()" [class.lab__urgent]="store.urgent()" [disabled]="!canEdit()" (click)="store.setUrgent(true)">Oui, urgent</button>
     </div>
+    <label class="lab__field"><span class="lab__strong">Renseignements cliniques</span>
+      <textarea class="input" rows="3" maxlength="1000" [disabled]="!canEdit()" [value]="store.clinicalInfo()" (input)="store.setClinicalInfo($any($event.target).value)" placeholder="Pourquoi ces examens ? (facultatif, lu par le laboratoire)"></textarea></label>
     @if (requestInfo(); as info) {
       <span class="lab__muted">Demande {{ info }}.</span>
     }
     <span class="lab__muted">Statut après envoi : Demande créée. Le laboratoire voit la demande immédiatement.</span>
   </aside>
 </div>
+}

@@ -56,6 +56,6 @@ export class TableauComponent {
   }
 
   protected open(r: ErRow): void {
-    void this.router.navigate([r.level ? '/urgences/fiche' : '/urgences/triage', r.id]);
+    void this.router.navigate(['/urgences/visite', r.id]);
   }
 }

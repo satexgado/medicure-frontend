@@ -1,10 +1,12 @@
 <div class="hp-out">
   @if (stay(); as s) {
     <div class="hp-stack">
-      <div>
-        <span class="page__eyebrow"><span [mcPatient]="s.patient.code">{{ s.patient.name }}</span> · {{ s.bed?.code }} · J{{ s.day }}</span>
-        <h1 class="page__title">Sortie du patient</h1>
-      </div>
+      @if (!embedded()) {
+        <div>
+          <span class="page__eyebrow"><span [mcPatient]="s.patient.code">{{ s.patient.name }}</span> · {{ s.bed?.code }} · J{{ s.day }}</span>
+          <h1 class="page__title">Sortie du patient</h1>
+        </div>
+      }
 
       @for (st of s.steps; track st.key) {
         <section class="panel hp-step" [class.hp-step--done]="st.done" [attr.aria-label]="st.label">
@@ -35,10 +37,20 @@
       @if (s.control) { <div class="hp-bill__row"><span>Rendez-vous de contrôle</span><span>{{ s.control }}</span></div> }
       <div class="hp-bill__row hp-bill__total"><span>Reste à payer (avant couverture)</span><span>{{ fcfa(s.bill.due > 0 ? s.bill.due : 0) }}</span></div>
       @if (canValidate()) {
-        <button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!allDone()" [disabled]="busy()" (click)="confirm()">Valider la sortie</button>
+        <button type="button" class="btn btn--primary btn--lg" [disabled]="busy() || !allDone()" (click)="confirm()">Valider la sortie…</button>
+        @if (!allDone()) { <span class="adm-muted">Encore {{ missing().length }} étape{{ missing().length > 1 ? 's' : '' }} : {{ missing().join(', ') }}.</span> }
+      } @else {
+        <span class="adm-muted">La validation de la sortie revient à un médecin (droit « Hospitalisation · valider »).</span>
+        <button type="button" class="btn btn--secondary" [disabled]="busy() || !allDone() || asked()" (click)="ask()">{{ asked() ? 'Demande envoyée' : 'Demander la validation' }}</button>
+        @if (!allDone()) { <span class="adm-muted">Terminez d’abord : {{ missing().join(', ') }}.</span> }
       }
       <span class="adm-muted">Le lit passe automatiquement « en nettoyage ». La couverture est appliquée par la caisse.</span>
-      <a class="btn btn--ghost" [routerLink]="['/hospitalisation/sejour', s.id]">Retour au dossier</a>
+      @if (!embedded()) { <a class="btn btn--ghost" [routerLink]="['/hospitalisation/sejour', s.id]">Retour au dossier</a> }
     </aside>
+    @if (confirming()) {
+      <app-confirm-modal title="Valider la sortie ?" confirmLabel="Valider la sortie" [busy]="busy()" (confirmed)="doConfirm()" (cancelled)="confirming.set(false)">
+        Le lit {{ s.bed?.code }} passera en nettoyage, la facture du séjour ({{ fcfa(s.bill.total) }}, reste à payer avant couverture {{ fcfa(s.bill.due > 0 ? s.bill.due : 0) }}) sera envoyée à la caisse@if (s.control) { et le rendez-vous de contrôle du {{ s.control }} est réservé }. Cette action ne peut pas être annulée.
+      </app-confirm-modal>
+    }
   }
 </div>

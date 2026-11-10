@@ -104,3 +104,6 @@
     }
   }
 }
+
+.lab__field { display: flex; flex-direction: column; gap: var(--space-1); }
+.lab__strong { font-weight: var(--font-weight-bold); }

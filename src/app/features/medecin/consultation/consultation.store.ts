@@ -5,7 +5,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { Consultation, ConsultationPatch, Drug, PlanItem, PlanPayload, PrescriptionLine } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
 
-export type ConsultationTab = 'exam' | 'ordo' | 'lab' | 'plan' | 'courrier' | 'close';
+export type ConsultationTab = 'exam' | 'ordo' | 'lab' | 'img' | 'plan' | 'courrier' | 'close';
 
 /** État d'une consultation partagé par ses six onglets (fourni au niveau de la route). */
 @Injectable()
@@ -17,11 +17,17 @@ export class ConsultationStore {
   readonly failed = signal(false);
   readonly tab = signal<ConsultationTab>('exam');
   readonly busy = signal(false);
+  /** Heure du dernier enregistrement réussi (« Enregistré automatiquement à HH:MM »). */
+  readonly savedAt = signal<string | null>(null);
+  /** Modale de confirmation de la clôture (geste irréversible). */
+  readonly confirmClose = signal(false);
   /** Étendue de l'aperçu des soins (24 h ou 72 h). */
   readonly range = signal(24);
   /** Analyses cochées : mise à jour immédiate à l'écran, envoyée au serveur après une courte pause. */
   readonly selectedTests = signal<string[]>([]);
   readonly urgent = signal(false);
+  /** Renseignements cliniques joints à la demande d'analyses (facultatifs). */
+  readonly clinicalInfo = signal('');
   private labTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly readOnly = computed(() => {
@@ -41,6 +47,12 @@ export class ConsultationStore {
 
   setTab(tab: ConsultationTab): void {
     this.tab.set(tab);
+  }
+
+  /** Recharge la consultation après une action faite hors du store (demande d'imagerie…). */
+  refresh(): void {
+    const id = this.id();
+    if (id !== null) this.load(id);
   }
 
   patch(patch: ConsultationPatch): void {
@@ -83,11 +95,17 @@ export class ConsultationStore {
     this.scheduleLabSync();
   }
 
+  setClinicalInfo(value: string): void {
+    if (this.readOnly()) return;
+    this.clinicalInfo.set(value);
+    this.scheduleLabSync();
+  }
+
   private scheduleLabSync(): void {
     if (this.labTimer) clearTimeout(this.labTimer);
     this.labTimer = setTimeout(() => {
       this.labTimer = null;
-      this.act((id) => this.api.syncLab(id, this.selectedTests(), this.urgent()));
+      this.act((id) => this.api.syncLab(id, this.selectedTests(), this.urgent(), this.clinicalInfo()));
     }, 350);
   }
 
@@ -163,6 +181,7 @@ export class ConsultationStore {
 
   private apply(c: Consultation): void {
     const previous = this.data();
+    if (previous) this.savedAt.set(new Date().toTimeString().slice(0, 5)); // une réponse après une modification = enregistrement
     // Les réponses de modification ne rappellent pas `can_modify` : on garde la valeur connue.
     const merged = { ...c, can_modify: c.can_modify ?? previous?.can_modify ?? false };
     this.data.set(merged);
@@ -170,6 +189,7 @@ export class ConsultationStore {
     if (this.labTimer === null) {
       this.selectedTests.set(merged.lab.selected);
       this.urgent.set(merged.lab.urgent);
+      this.clinicalInfo.set(merged.lab.clinical_info ?? '');
     }
 
     // L'aperçu du plan suit l'étendue choisie (les modifications renvoient 24 h par défaut).

@@ -85,4 +85,6 @@ export interface NewRequestBody {
   urgent: boolean;
   clinical: string | null;
   origin: string | null;
+  /** Consultation d'où part la demande (compteur d'onglet, récapitulatif de clôture). */
+  consultation_id?: number | null;
 }

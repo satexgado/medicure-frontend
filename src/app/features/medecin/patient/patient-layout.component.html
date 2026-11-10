@@ -13,6 +13,11 @@
     </div>
     <div class="band__cell"><small>Identifiant</small><strong>{{ f.patient.code }}</strong></div>
     <div class="band__cell"><small>Couverture</small><strong>{{ coverage() }}</strong></div>
+    @if (store.consulting()) {
+      <button type="button" class="btn btn--secondary band__dossier" [attr.aria-expanded]="store.dossierOpen()" (click)="store.dossierOpen.set(!store.dossierOpen())">
+        <mc-icon name="folder_shared" aria-hidden="true"></mc-icon>Dossier <kbd>D</kbd>
+      </button>
+    }
     @if (f.allergies.length) {
       <div class="band__allergy" role="alert">
         <mc-icon name="allergy" aria-hidden="true"></mc-icon>Allergies : {{ store.allergies().join(', ') }}
@@ -22,6 +27,7 @@
     }
   </section>
   <router-outlet />
+  <app-dossier-drawer />
 } @else {
   <div class="skeleton band__skeleton" aria-busy="true"></div>
 }

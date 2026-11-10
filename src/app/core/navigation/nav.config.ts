@@ -14,6 +14,14 @@ export const BADGE_TONE: Record<NavBadge, BadgeTone> = {
   waiting: 'info', duplicates: 'info',
 };
 
+/** Verbe du bouton d'action de l'accueil pour chaque pastille (le bouton ouvre l'écran de l'entrée). */
+export const BADGE_ACTION: Record<NavBadge, string> = {
+  critical: 'Lire', lateCare: 'Voir', nurseLate: 'Faire', cashUnpaid: 'Voir',
+  toConfirm: 'Confirmer', callbacks: 'Appeler', labCollections: 'Prélever', labEntry: 'Saisir', labValidation: 'Valider',
+  cashToCollect: 'Encaisser', homeNew: 'Voir', homeValidate: 'Valider', phPrescriptions: 'Délivrer',
+  waiting: 'Voir', duplicates: 'Voir',
+};
+
 /**
  * Domaines du menu ; `top` (Accueil) et `footer` (Aide, Mon compte) vivent hors des sections repliables ;
  * `autres` regroupe, repliés, les écrans visibles mais où la personne ne peut pas agir.
@@ -68,6 +76,10 @@ export interface NavItem {
    * dans « Principal ». Absent = agir équivaut à voir (tableaux de bord et écrans de lecture : leur quotidien, c'est de les lire).
    */
   act?: Permission[];
+  /** Onglet d'un autre écran : absent des listes du menu (barre, Principal, Autres écrans), présent pour les onglets, l'accueil et le saut rapide. Valeur = adresse de l'entrée du menu qui le porte. */
+  tabOf?: string;
+  /** Libellé de l'onglet quand il diffère de celui de l'entrée de menu (ex. entrée « Journée », onglet « Opérations »). */
+  tabLabel?: string;
   /** Réservé aux comptes ayant une fiche praticien (les autres n'y verraient qu'un message d'impasse). */
   practitioner?: boolean;
   /** Pastille de comptage (ex. doublons en attente). */
@@ -86,7 +98,7 @@ export const MAX_PRINCIPAL = 4;
 export const MAX_PINS = 8;
 
 /** Accueil, Aide et Mon compte ont leur place fixe : on ne les épingle pas. */
-export const isPinnable = (item: NavItem): boolean => item.group !== 'top' && item.group !== 'footer';
+export const isPinnable = (item: NavItem): boolean => item.group !== 'top' && item.group !== 'footer' && !item.tabOf;
 
 const P = Permission;
 
@@ -107,10 +119,7 @@ export const NAV_ITEMS: NavItem[] = [
 
   { label: 'Mes patients', icon: 'stethoscope', path: '/medecin/journee', group: 'soins', permissions: [P.DossierMedicalVoir], act: [P.DossierMedicalModifier], practitioner: true, badge: 'critical', primary: 3, match: ['/medecin/patient', '/medecin/consultation'] },
   { label: 'Suivi des soins', icon: 'assignment', path: '/medecin/suivi', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], practitioner: true, badge: 'lateCare', primary: 4 },
-  { label: 'Mes soins', icon: 'medication', path: '/infirmier/soins', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], act: [P.PrescriptionsSoinsModifier], badge: 'nurseLate', primary: 5, match: ['/infirmier/conflits'] },
-  { label: 'Constantes', icon: 'monitor_heart', path: '/infirmier/constantes', group: 'soins', permissions: [P.DossierMedicalVoir], act: [P.DossierMedicalModifier] },
-  { label: 'Courbes', icon: 'show_chart', path: '/infirmier/courbes', group: 'soins', permissions: [P.DossierMedicalVoir], act: [P.DossierMedicalModifier] },
-  { label: 'Transmissions', icon: 'forum', path: '/infirmier/transmissions', group: 'soins', permissions: [P.DossierMedicalVoir], act: [P.DossierMedicalModifier] },
+  { label: 'Mes soins', icon: 'medication', path: '/infirmier/soins', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], act: [P.PrescriptionsSoinsModifier], badge: 'nurseLate', primary: 5, match: ['/infirmier/conflits', '/infirmier/patient'] },
 
   { label: 'Suivi des demandes', icon: 'view_kanban', path: '/laboratoire/suivi', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider] },
   { label: 'Prélèvements', icon: 'colorize', path: '/laboratoire/prelevements', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier], badge: 'labCollections', primary: 9 },
@@ -135,9 +144,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Commandes et rapports', icon: 'shopping_cart', path: '/pharmacie/commandes', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], primary: 2.3 },
 
   { label: 'À encaisser', icon: 'point_of_sale', path: '/caisse/jour', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseCreer], badge: 'cashToCollect', primary: 1 },
-  { label: 'Impayés', icon: 'pending_actions', path: '/caisse/impayes', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseModifier], badge: 'cashUnpaid', primary: 1.1 },
-  { label: 'Opérations', icon: 'receipt_long', path: '/caisse/operations', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseModifier, P.CaisseCreer], primary: 1.2 },
-  { label: 'Clôture de caisse', icon: 'lock', path: '/caisse/cloture', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CashCloseDay], primary: 1.3 },
+  { label: 'Impayés', icon: 'pending_actions', path: '/caisse/impayes', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseModifier], badge: 'cashUnpaid', tabOf: '/caisse/jour' },
+  { label: 'Journée', tabLabel: 'Opérations', icon: 'receipt_long', path: '/caisse/operations', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseModifier, P.CaisseCreer], primary: 1.2, match: ['/caisse/journee'] },
+  { label: 'Clôture de caisse', tabLabel: 'Clôture', icon: 'lock', path: '/caisse/cloture', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CashCloseDay], tabOf: '/caisse/operations' },
 
   { label: 'Synthèse comptable', icon: 'query_stats', path: '/comptabilite/synthese', group: 'compta', permissions: [P.ComptabiliteVoir], primary: 18 },
   { label: 'Dépenses', icon: 'payments', path: '/comptabilite/depenses', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteCreer], primary: 18.1 },

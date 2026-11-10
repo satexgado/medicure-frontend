@@ -11,13 +11,16 @@ import { fcfa, toAmount } from '../data/cash.util';
 import { CashReceiptComponent } from '../recu/recu.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
+import { HelpTipComponent } from '../../../shared/ui/help-tip/help-tip.component';
+import { MissingRightComponent } from '../../../shared/ui/missing-right/missing-right.component';
+import { GuideService } from '../../../core/guide/guide.service';
 
 const SEARCH_DELAY_MS = 300;
 
 /** « À encaisser » : file des factures du jour, détail avec l'origine de chaque ligne, remise autorisée et paiement. */
 @Component({
   selector: 'app-cash-jour',
-  imports: [PatientLinkDirective, IconComponent, CashApprovalComponent, CashReceiptComponent],
+  imports: [PatientLinkDirective, IconComponent, CashApprovalComponent, CashReceiptComponent, HelpTipComponent, MissingRightComponent],
   templateUrl: './jour.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -25,6 +28,7 @@ export class CashJourComponent {
   private readonly api = inject(CashService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  protected readonly guide = inject(GuideService);
 
   /** Facture ouverte depuis une autre page (?facture=FAC-…). */
   readonly facture = input<string>();

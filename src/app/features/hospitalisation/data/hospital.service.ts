@@ -54,6 +54,10 @@ export class HospitalService {
     return this.http.put<StayView>(`${this.api}/stays/${id}/steps/${step}`, { value });
   }
 
+  requestValidation(id: number): Observable<{ notified: number }> {
+    return this.http.post<{ notified: number }>(`${this.api}/stays/${id}/request-validation`, {});
+  }
+
   discharge(id: number): Observable<{ stay: StayView; plan: HospitalPlan }> {
     return this.http.post<{ stay: StayView; plan: HospitalPlan }>(`${this.api}/stays/${id}/discharge`, {});
   }

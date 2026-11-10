@@ -4,7 +4,7 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { VitalKey, VitalsInput } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 interface Def {
@@ -47,6 +47,8 @@ export class ConstantesComponent {
 
   /** Patient demandé dans l'adresse (?patient=MED-…). */
   readonly patient = input<string>();
+  /** Intégré à l'écran « Patient » : pas de sélecteur ni de titre (le bandeau du patient les remplace). */
+  readonly embedded = input(false);
 
   protected readonly keys = KEYS;
   protected readonly pains = Array.from({ length: 11 }, (_, i) => i);
@@ -61,14 +63,17 @@ export class ConstantesComponent {
   protected readonly busy = signal(false);
 
   protected readonly tiles = computed(() => {
-    const norms = this.store.histories()[this.code() ?? '']?.norms ?? {};
+    const history = this.store.histories()[this.code() ?? ''];
+    const norms = history?.norms ?? {};
+    const last = history?.rows.find((r) => r.status !== 'superseded');
     return DEFS.map((d) => {
       const raw = this.values()[d.key] ?? '';
       const n = num(raw);
       const [lo, hi] = norms[d.key] ?? [null, null];
       const below = n !== null && lo !== null && n < lo;
       const above = n !== null && hi !== null && n > hi;
-      return { ...d, display: raw === '' ? '—' : raw, flag: below ? 'En dessous de la norme' : above ? 'Au-dessus de la norme' : '', out: below || above };
+      const prev = last ? last[d.key as keyof typeof last] : null;
+      return { ...d, before: typeof prev === 'number' ? String(prev).replace('.', ',') : null, display: raw === '' ? '—' : raw, flag: below ? 'En dessous de la norme' : above ? 'Au-dessus de la norme' : '', out: below || above };
     });
   });
 
@@ -114,6 +119,7 @@ export class ConstantesComponent {
     this.busy.set(true);
     const ok = await this.store.saveVitals(code, patient.nom_complet, payload);
     this.busy.set(false);
-    if (ok) void this.router.navigate(['/infirmier/courbes'], { queryParams: { patient: code } });
+    // Après la saisie, on montre la tendance : même écran « Patient », onglet Courbes.
+    if (ok) void this.router.navigate(['/infirmier/patient', code], { queryParams: { onglet: 'courbes' } });
   }
 }

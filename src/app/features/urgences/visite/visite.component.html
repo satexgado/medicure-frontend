@@ -1,0 +1,149 @@
+@if (visit(); as v) {
+  <div class="page page--wide">
+    <h1 class="sr-only">Visite aux urgences {{ v.code }}</h1>
+    <section class="panel er-sheet-head" aria-label="Patient">
+      <span class="er-level er-level--lg" [style.background]="v.level ? styles[v.level].bg : 'var(--color-border)'" [style.color]="v.level ? styles[v.level].fg : 'var(--color-text-primary)'"><strong>{{ v.level ?? '?' }}</strong><small>{{ v.level_label ?? 'À trier' }}</small></span>
+      <div class="er-cell"><strong class="er-name" [mcPatient]="v.patient_code">{{ v.name }}</strong><span class="adm-muted">{{ v.sex === 'F' ? 'Femme' : v.sex === 'M' ? 'Homme' : 'Sexe ?' }} · {{ v.age ?? 'âge ?' }} · {{ v.motif ?? 'Motif à préciser' }} · arrivé à {{ v.arrived }} ({{ v.arrival_mode ?? '—' }}) · box {{ v.box ?? '—' }}</span></div>
+      <strong class="er-elapsed er-elapsed--lg" [class.er-late]="v.overdue">{{ elapsed(v) }}</strong>
+    </section>
+
+    <div class="er-visit">
+      <!-- Colonne fixe : ce qu'il faut savoir tout de suite -->
+      <aside class="panel er-side" aria-label="Le patient en bref">
+        @if (v.patient_info.linked) {
+          @if (v.patient_info.allergies?.length) {
+            <div class="er-allergy" role="alert"><mc-icon name="allergy" aria-hidden="true"></mc-icon><span>Allergies : {{ v.patient_info.allergies!.join(', ') }}</span></div>
+          } @else {
+            <p class="er-side__none">Aucune allergie connue au dossier.</p>
+          }
+          <section>
+            <strong class="er-h">Constantes de triage</strong>
+            @if (savedVitals().length) {
+              <div class="er-side__vitals">@for (f of savedVitals(); track f.key) { <span><small>{{ f.label }}</small><strong class="mono">{{ f.value }}</strong></span> }</div>
+              <small class="adm-muted">Prises à {{ v.triaged_at ?? '—' }}@if (v.triaged_by) { par {{ v.triaged_by }} }</small>
+            } @else { <small class="adm-muted">Pas encore de constantes.</small> }
+          </section>
+          <section>
+            <strong class="er-h">Antécédents</strong>
+            @if (v.patient_info.antecedents?.length) { <ul class="er-side__list">@for (a of v.patient_info.antecedents; track a) { <li>{{ a }}</li> }</ul> }
+            @else { <small class="adm-muted">Aucun antécédent au dossier.</small> }
+          </section>
+          @if (v.patient_info.couverture !== undefined) {
+            <section>
+              <strong class="er-h">Couverture</strong>
+              <span>{{ v.patient_info.couverture }}</span>
+            </section>
+            <section>
+              <strong class="er-h">À prévenir</strong>
+              @if (v.patient_info.urgence_nom || v.patient_info.urgence_tel) {
+                <span>{{ v.patient_info.urgence_nom ?? '—' }}</span>
+                @if (v.patient_info.urgence_tel) { <a class="mono" [href]="'tel:' + v.patient_info.urgence_tel">{{ v.patient_info.urgence_tel }}</a> }
+              } @else { <small class="adm-muted">Personne à prévenir non renseignée.</small> }
+              @if (v.patient_info.telephone) { <small class="adm-muted">Patient : <a class="mono" [href]="'tel:' + v.patient_info.telephone">{{ v.patient_info.telephone }}</a></small> }
+            </section>
+          }
+        } @else {
+          <p class="er-side__none"><mc-icon name="person_search" aria-hidden="true"></mc-icon> Dossier non rattaché : identité à rapprocher. Allergies et antécédents seront visibles dès que le dossier sera trouvé.</p>
+          @if (savedVitals().length) {
+            <section>
+              <strong class="er-h">Constantes de triage</strong>
+              <div class="er-side__vitals">@for (f of savedVitals(); track f.key) { <span><small>{{ f.label }}</small><strong class="mono">{{ f.value }}</strong></span> }</div>
+              <small class="adm-muted">Prises à {{ v.triaged_at ?? '—' }}@if (v.triaged_by) { par {{ v.triaged_by }} }</small>
+            </section>
+          }
+        }
+      </aside>
+
+      <div class="er-main">
+        @if (v.unknown && !closed()) {
+          <section class="er-unknown" aria-label="Identité à compléter">
+            <strong><mc-icon name="person_search" aria-hidden="true"></mc-icon>Identité à compléter · dossiers existants possibles</strong>
+            @if (canEdit()) {
+              <div class="er-unknown__row">
+                <input class="adm-input" placeholder="Rechercher un dossier (nom, prénom, identifiant)" aria-label="Rechercher un dossier" (input)="search($any($event.target).value)" />
+                <button type="button" class="er-dashed" [disabled]="busy()" (click)="newDossier()">Nouveau dossier</button>
+              </div>
+              <div class="er-matches">@for (m of found(); track m.code) { <button type="button" class="er-match" (click)="link(m)"><strong>{{ m.name }}</strong><small class="adm-muted">{{ m.code }} · {{ m.age ?? '?' }} ans</small></button> }</div>
+            }
+          </section>
+        }
+
+        <section class="panel er-card" id="triage" aria-label="Triage">
+          <strong class="er-h">1 · Triage</strong>
+          <div class="er-levels" role="group" aria-label="Niveau de gravité">
+            @for (l of v.options.levels; track l.level) {
+              <button type="button" class="er-lv" [class.er-lv--on]="level() === l.level" [attr.aria-pressed]="level() === l.level" [style.background]="styles[l.level].bg" [style.color]="styles[l.level].fg" [disabled]="!canEdit() || closed()" (click)="level.set(l.level)">
+                <strong>{{ l.level }}</strong><span>{{ l.label }}</span><small>{{ l.delay === 0 ? 'sans délai' : '≤ ' + l.delay + ' min' }}</small>
+              </button>
+            }
+          </div>
+          <div class="er-vitals">
+            @for (f of vitalFields; track f.key) {
+              <label class="er-vital"><span>{{ f.label }}</span><input placeholder="—" [value]="vitals()[f.key] ?? ''" [disabled]="!canEdit() || closed()" (input)="setVital(f.key, $any($event.target).value)" /></label>
+            }
+          </div>
+          <div class="er-boxes" role="group" aria-label="Box">
+            @for (b of v.options.boxes; track b) {
+              <button type="button" class="er-pick er-pick--box" [class.er-pick--on]="box() === b" [attr.aria-pressed]="box() === b" [disabled]="!canEdit() || closed()" (click)="box.set(box() === b ? null : b)">{{ b === 'Couloir' ? b : 'Box ' + b }}</button>
+            }
+          </div>
+          @if (canEdit() && !closed()) {
+            <button type="button" class="btn btn--primary" [disabled]="level() === null || busy()" (click)="saveTriage()">{{ v.level === null ? 'Valider le triage' : 'Nouvelle prise' }}</button>
+          } @else if (!canEdit()) {
+            <small class="adm-muted">Lecture seule : le triage se fait avec le droit « Urgences · modifier ».</small>
+          }
+        </section>
+
+        <div class="er-sheet-grid">
+          <section class="panel er-card" id="soins" aria-label="Actes réalisés">
+            <strong class="er-h">2 · Soins : actes réalisés</strong>
+            <div class="er-chips">
+              @for (a of v.options.acts; track a) {
+                <button type="button" class="er-act" [class.er-act--on]="has(v.acts, a)" [disabled]="!canEdit() || closed()" (click)="act(a)"><mc-icon [name]="has(v.acts, a) ? 'check' : 'add'" aria-hidden="true"></mc-icon>{{ a }}</button>
+              }
+            </div>
+            @for (l of v.acts; track l.label) { <span class="adm-muted">{{ l.at }} · {{ l.label }} · {{ l.by }}</span> }
+          </section>
+
+          <section class="panel er-card" id="analyses" aria-label="Analyses urgentes">
+            <strong class="er-h">3 · Analyses urgentes</strong>
+            <div class="er-chips">
+              @for (a of v.options.labs; track a) { <button type="button" class="er-act" [class.er-act--urgent]="has(v.labs, a)" [disabled]="!canEdit() || closed()" (click)="lab(a)">{{ a }}</button> }
+            </div>
+            <span class="adm-muted">Envoyées au laboratoire avec le badge URGENT (dossier du patient et médecin responsable requis).</span>
+          </section>
+
+          <section class="panel er-card" aria-label="Médecin responsable">
+            <strong class="er-h">Médecin responsable</strong>
+            <div class="er-chips">
+              @for (d of v.options.doctors; track d.id) { <button type="button" class="chip chip--sm" [class.chip--on]="v.practitioner_id === d.id" [disabled]="!canEdit() || closed()" (click)="doctor(d.id)">{{ d.name }}</button> }
+            </div>
+          </section>
+
+          <section class="panel er-card" aria-label="Observations">
+            <label class="er-h" for="er-obs">Observations</label>
+            <textarea id="er-obs" class="adm-input adm-input--area" rows="4" placeholder="Saisie possible après la prise en charge" [value]="obs()" [disabled]="!canEdit() || closed()" (input)="obs.set($any($event.target).value)"></textarea>
+            @if (canEdit() && !closed()) { <button type="button" class="btn btn--secondary er-save" [disabled]="busy()" (click)="saveNotes()">Enregistrer les observations</button> }
+          </section>
+        </div>
+
+        <section id="orientation" aria-label="Orientation">
+          <strong class="er-h">4 · Orientation</strong>
+          @if (!canOrient() && !closed()) { <p class="adm-muted">Le médecin décide de l’orientation du patient (droit « Urgences · valider »).</p> }
+          <div class="er-orient" role="group" aria-label="Orientation">
+            @for (o of orientations(); track o.code) {
+              <button type="button" class="er-or" [class.er-or--on]="v.orientation === o.code" [attr.aria-pressed]="v.orientation === o.code" [disabled]="!canOrient() || closed()" (click)="orient(o.code, o.label)">
+                <mc-icon [name]="icons[o.code]" aria-hidden="true"></mc-icon>{{ o.label }}
+              </button>
+            }
+          </div>
+          @if (v.orientation_note) {
+            <div class="er-note"><mc-icon name="info" aria-hidden="true"></mc-icon><span>{{ v.orientation_note }}</span>
+              @if (v.orientation === 'hosp') { <a routerLink="/hospitalisation/plan">Ouvrir le plan des lits</a> }
+              <a routerLink="/urgences/tableau">Retour au tableau</a></div>
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+}

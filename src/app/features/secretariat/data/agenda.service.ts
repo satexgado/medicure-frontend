@@ -13,6 +13,10 @@ export class AgendaService {
 
   /** Pastilles du menu : liste d'attente et appels à passer. */
   readonly waitingCount = signal(0);
+  /** Premier élément de chaque pastille (nom, heure) pour l'accueil. */
+  readonly firstToConfirm = signal<string | null>(null);
+  readonly firstWaiting = signal<string | null>(null);
+  readonly firstCallback = signal<string | null>(null);
   readonly callbackCount = signal(0);
 
   options(): Observable<AgendaOptions> {
@@ -93,8 +97,27 @@ export class AgendaService {
 
   /** Recalcule les pastilles du menu (liste d'attente, appels en attente, demandes à confirmer). */
   refreshCounts(): void {
-    this.toConfirm().subscribe({ next: (r) => this.toConfirmCount.set(r.length), error: () => undefined });
-    this.waitingList().subscribe({ next: (r) => this.waitingCount.set(r.entries.length), error: () => undefined });
-    this.callBacks().subscribe({ next: (r) => this.callbackCount.set(r.filter((c) => !c.done).length), error: () => undefined });
+    this.toConfirm().subscribe({
+      next: (r) => {
+        this.toConfirmCount.set(r.length);
+        this.firstToConfirm.set(r[0] ? `${r[0].patient.nom_complet} · ${r[0].start}` : null);
+      },
+      error: () => undefined,
+    });
+    this.waitingList().subscribe({
+      next: (r) => {
+        this.waitingCount.set(r.entries.length);
+        this.firstWaiting.set(r.entries[0] ? `${r.entries[0].patient.nom_complet} · ${r.entries[0].want}` : null);
+      },
+      error: () => undefined,
+    });
+    this.callBacks().subscribe({
+      next: (r) => {
+        const open = r.filter((c) => !c.done);
+        this.callbackCount.set(open.length);
+        this.firstCallback.set(open[0] ? `${open[0].patient.nom_complet} · ${open[0].what}` : null);
+      },
+      error: () => undefined,
+    });
   }
 }

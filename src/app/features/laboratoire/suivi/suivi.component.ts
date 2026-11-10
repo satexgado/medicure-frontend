@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { DemandeDrawerComponent } from './demande-drawer.component';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -7,19 +8,23 @@ import { dayLong, localToday } from '../../../core/utils/time.util';
 import { BOARD_ACTIONS, LabBoard, LabCard } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText, screenFor } from '../data/lab.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const REFRESH_MS = 60_000;
 
 /** Tableau de suivi des demandes : 7 colonnes (une par statut), urgentes en tête, accès direct à l'étape suivante. */
 @Component({
-  imports: [PatientLinkDirective, IconComponent],
+  imports: [PatientLinkDirective, IconComponent, DemandeDrawerComponent],
   selector: 'app-lab-suivi',
   templateUrl: './suivi.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabSuiviComponent {
+  /** Demande ouverte dans le tiroir (`?demande=`) : Retour du navigateur la ferme. */
+  readonly demande = input<string>();
+
   private readonly api = inject(LabService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -40,6 +45,10 @@ export class LabSuiviComponent {
     this.load();
     const timer = setInterval(() => this.load(), REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  protected openDemande(code: string | null): void {
+    void this.router.navigate([], { queryParams: { demande: code }, queryParamsHandling: 'merge' });
   }
 
   protected load(): void {

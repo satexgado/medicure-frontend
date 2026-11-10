@@ -29,6 +29,7 @@ La cloche de l'en-tête affiche les notifications de l'application (planning pub
 
 ## Se repérer : la barre latérale
 - **Votre menu s'adapte à ce que vous pouvez faire** : les écrans où vous pouvez **agir** (selon vos droits) sont en haut ; ceux que vous pouvez seulement **consulter** sont rangés, repliés, dans **« Autres écrans »** (avec leur domaine en légende). Rien n'est caché : Ctrl K les trouve tous. « Mes patients » et « Suivi des soins » n'apparaissent que pour un compte relié à une fiche de médecin.
+- **Onglets** : les écrans voisins (rendez-vous, caisse, soins, pharmacie) sont aussi en onglets au-dessus de la page ; une pastille sur un onglet signale un travail en attente. En passant de Constantes à Courbes, le patient choisi est conservé.
 - **Accueil** : la page d'accueil liste ce qui demande votre attention (rouge d'abord) et vos écrans du métier.
 - **Principal** : en haut, les 4 écrans de votre métier (selon vos droits), puis les **sections** (Laboratoire, Pharmacie, Caisse…). La section de la page où vous êtes est ouverte ; cliquez sur un titre pour ouvrir ou replier les autres (votre choix est retenu sur cet appareil).
 - L'écran où vous êtes est **surligné**, même sur une page de détail (dossier, séjour, intervention…).

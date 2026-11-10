@@ -12,6 +12,7 @@
       <button type="button" class="cash-q" [class.cash-q--on]="current() === r.code" [attr.aria-pressed]="current() === r.code" (click)="pick(r.code)">
         <span class="cash-q__line"><strong>{{ r.patient.nom_complet }}</strong><strong>{{ fcfa(r.due) }}</strong></span>
         <span class="cash-q__line"><span class="cash-q__origin">{{ r.origin }}</span><span class="status" [class]="'status status--' + tone[r.status]">{{ r.status }}</span></span>
+        <span class="cash-q__line"><span class="cash-muted mono">{{ r.patient_phone || 'Sans téléphone' }}</span></span>
       </button>
     } @empty {
       @if (rows() !== null) {
@@ -33,7 +34,7 @@
           </div>
           <span class="status" [class]="'status status--' + tone[inv.status]">{{ inv.status }}</span>
         </div>
-        <div class="cash-lines cash-lines--head"><span>Acte · origine</span><span>Montant</span><span>Part couverte</span><span>Patient</span></div>
+        <div class="cash-lines cash-lines--head"><span>Acte · origine</span><span>Montant</span><span>Part couverte<mc-help-tip text="Part couverte : ce que l’organisme (AMO, mutuelle) paie à la place du patient. La caisse l’enverra en bordereau." /></span><span>Patient</span></div>
         @for (l of inv.lines; track $index) {
           <div class="cash-lines">
             <div><strong>{{ l.label }}</strong><span class="cash-muted">{{ l.origin }}</span></div>
@@ -47,8 +48,9 @@
               <button type="button" class="cash-link" [attr.aria-expanded]="discOpen()" (click)="discOpen.set(!discOpen())">
                 <mc-icon [name]="discOpen() ? 'expand_less' : 'add'" aria-hidden="true"></mc-icon>Remise
               </button>
+              <mc-help-tip text="Remise : réduction de 50 % au plus, autorisée par un responsable avec son propre code de signature." />
             } @else {
-              <span class="cash-muted">Remise</span>
+              <span class="cash-muted">Remise<mc-help-tip text="Remise : réduction de 50 % au plus, autorisée par un responsable avec son propre code de signature." /></span>
             }
             <span class="cash-muted">{{ inv.discount.percent ? inv.discount.percent + ' % autorisée par ' + inv.discount.by : 'Aucune' }}</span>
           </div>
@@ -85,22 +87,23 @@
               <button type="button" class="btn btn--ghost btn--lg" [disabled]="busy()" (click)="abandonPending()">Abandonner</button>
             </div>
           } @else {
+            @if (guide.enabled()) { <span class="cash-field__label"><span class="cash-step">1</span> Choisissez le mode</span> }
             <div class="cash-modes" role="group" aria-label="Mode de paiement">
               @for (m of modes; track m.label) {
                 <button type="button" class="chip" [class.chip--on]="mode() === m.label" [attr.aria-pressed]="mode() === m.label" (click)="mode.set(m.label)">{{ m.label }}</button>
               }
             </div>
-            <label class="cash-field"><span class="cash-field__label">Montant payé maintenant</span>
+            <label class="cash-field"><span class="cash-field__label">@if (guide.enabled()) { <span class="cash-step">2</span> }Montant payé maintenant</span>
               <input class="cash-input cash-input--big" inputmode="numeric" aria-label="Montant payé maintenant" [value]="amount()" (input)="amount.set($any($event.target).value)" />
               <span class="cash-muted">{{ hint() }}</span></label>
             @switch (kind()) {
               @case ('cash') {
-                <label class="cash-field"><span class="cash-field__label">Espèces reçues</span>
+                <label class="cash-field"><span class="cash-field__label">@if (guide.enabled()) { <span class="cash-step">3</span> }Espèces reçues</span>
                   <input class="cash-input" inputmode="numeric" aria-label="Espèces reçues" [value]="cash()" (input)="cash.set($any($event.target).value)" /></label>
                 <div class="cash-change" [class.cash-change--short]="change() < 0"><span>{{ change() >= 0 ? 'Monnaie à rendre' : 'Manque' }}</span><span>{{ fcfa(change() < 0 ? -change() : change()) }}</span></div>
               }
               @case ('mobile') {
-                <label class="cash-field"><span class="cash-field__label">Numéro {{ mode() }}</span>
+                <label class="cash-field"><span class="cash-field__label">@if (guide.enabled()) { <span class="cash-step">3</span> }Numéro {{ mode() }}</span>
                   <input class="cash-input" inputmode="tel" aria-label="Numéro de téléphone" [value]="phone()" (input)="phone.set($any($event.target).value)" /></label>
               }
               @default {
@@ -113,6 +116,8 @@
             </button>
           }
         </section>
+      } @else {
+        <mc-missing-right title="Consultation seule : vous voyez les factures et leur reste dû." right="Caisse · créer" />
       }
     </div>
   } @else if (rows() !== null && rows()!.length === 0) {

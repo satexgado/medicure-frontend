@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ThemeService } from '../../core/theme/theme.service';
 import { ICON_MAP } from '../../shared/ui/icon/icon-map';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { PatientLinkDirective } from '../../shared/patient-drawer/patient-link.directive';
 
 /**
  * Page de style vivante (développement seulement, route `/design-system`) : jetons, composants et icônes dans le thème courant.
@@ -9,7 +10,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
  */
 @Component({
   selector: 'app-design-system',
-  imports: [IconComponent],
+  imports: [IconComponent, PatientLinkDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page--wide ds">
@@ -104,6 +105,17 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
           <button type="button" class="btn btn--secondary" (click)="modal.set(true)">Ouvrir une modale</button>
           <button type="button" class="btn btn--secondary" (click)="toast.set(!toast())">Basculer un toast</button>
         </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">Fiche patient rapide et onglets de section</h2>
+        <p>Un nom de patient souligné en pointillés ouvre la fiche rapide (tiroir lecture seule) :
+          <strong [mcPatient]="'MED-003187'" mcPatientName="SANGARÉ Kadiatou">SANGARÉ Kadiatou</strong>
+          <span class="adm-muted"> (exemple du jeu de démonstration ; directive <code>[mcPatient]</code>, jamais sur un titre ni dans un bouton).</span></p>
+        <div class="tabs" role="presentation">
+          <span class="tabs__tab tabs__tab--on">À encaisser</span><span class="tabs__tab">Impayés</span><span class="tabs__tab">Opérations</span>
+        </div>
+        <p class="adm-muted">Les onglets de section (<code>&lt;mc-section-tabs [paths]&gt;</code>) reprennent libellé, droit et pastille de l’entrée du menu.</p>
       </section>
 
       <section class="panel">

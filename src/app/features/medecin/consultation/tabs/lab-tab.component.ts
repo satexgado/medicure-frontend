@@ -5,6 +5,7 @@ import { LabGroup } from '../../data/medical.model';
 import { MedicalService } from '../../data/medical.service';
 import { ConsultationStore } from '../consultation.store';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
+import { MissingRightComponent } from '../../../../shared/ui/missing-right/missing-right.component';
 
 /** « 7 500 FCFA » : séparateur de milliers à l'espace, comme dans toutes les maquettes. */
 export function fcfa(n: number): string {
@@ -13,7 +14,7 @@ export function fcfa(n: number): string {
 
 /** Onglet « Analyses » : sélection par famille, total, urgence ; la demande est visible du laboratoire dès sa création. */
 @Component({
-  imports: [IconComponent],
+  imports: [IconComponent, MissingRightComponent],
   selector: 'app-lab-tab',
   templateUrl: './lab-tab.component.html',
   styleUrl: './lab-tab.component.scss',
@@ -25,6 +26,8 @@ export class LabTabComponent {
 
   protected readonly fcfa = fcfa;
   protected readonly groups = signal<LabGroup[]>([]);
+  /** Le catalogue est refusé (403) : on le dit au lieu d'afficher un catalogue vide. */
+  protected readonly forbidden = signal(false);
   protected readonly canEdit = computed(() => !this.store.readOnly() && this.auth.hasPermission(Permission.LaboratoireCreer));
 
   protected readonly selected = computed(() => {
@@ -38,7 +41,7 @@ export class LabTabComponent {
   });
 
   constructor() {
-    inject(MedicalService).labTests().subscribe((g) => this.groups.set(g));
+    inject(MedicalService).labTests().subscribe({ next: (g) => this.groups.set(g), error: (e: { status?: number }) => this.forbidden.set(e.status === 403) });
   }
 
   protected isSelected(code: string): boolean {

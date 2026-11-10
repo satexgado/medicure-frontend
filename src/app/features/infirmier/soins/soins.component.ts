@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { toMinutes } from '../../../core/utils/time.util';
@@ -24,7 +25,7 @@ const REFRESH_MS = 60_000;
 
 /** « Mes soins » : soins du jour par heure ou par patient, réalisés d'un geste (Fait) ou avec motif (Non fait, Reporter). */
 @Component({
-  imports: [PatientLinkDirective, IconComponent],
+  imports: [PatientLinkDirective, IconComponent, RouterLink],
   selector: 'app-soins',
   templateUrl: './soins.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +33,12 @@ const REFRESH_MS = 60_000;
 export class SoinsComponent {
   protected readonly store = inject(NursingStore);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  /** Intégré à l'écran « Patient » : ne montre que les soins de ce patient (sans regroupement ni compteurs de service). */
+  readonly patient = input<string | null>(null);
+  /** Soin touché depuis la liste : mis en évidence. */
+  readonly focus = input<number | null>(null);
 
   protected readonly statusView = STATUS_VIEW;
   private readonly choices = inject(ChoicesService);
@@ -48,7 +55,8 @@ export class SoinsComponent {
   protected readonly reasons = computed(() => (this.sheet()?.kind === 'rep' ? this.choices.nursing().reporte : this.choices.nursing().non_fait));
 
   protected readonly groups = computed<Group[]>(() => {
-    const tasks = this.store.tasks();
+    const only = this.patient();
+    const tasks = this.store.tasks().filter((t) => !only || t.patient.code === only);
     const nowH = Math.floor(toMinutes(this.store.now() || '00:00') / 60);
     if (this.view() === 'heure') {
       const hours = [...new Set(tasks.map((t) => t.time.slice(0, 2)))].sort();
@@ -62,9 +70,20 @@ export class SoinsComponent {
   });
 
   constructor() {
+    // Le soin touché est ramené en vue quand la liste est affichée.
+    effect(() => {
+      const id = this.focus();
+      if (id !== null && this.store.tasks().length) setTimeout(() => document.getElementById('soin-' + id)?.scrollIntoView({ block: 'center' }));
+    });
     void this.store.loadTasks();
     const timer = setInterval(() => void this.store.loadTasks(), REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  /** Toucher la carte (hors boutons et liens) ouvre l'écran du patient avec ce soin. */
+  protected openPatient(t: NurseTask, event: Event): void {
+    if (this.patient() || (event.target as HTMLElement).closest('button, a, .patient-link')) return;
+    void this.router.navigate(['/infirmier/patient', t.patient.code], { queryParams: { soin: t.id } });
   }
 
   protected barColor(t: NurseTask): string {

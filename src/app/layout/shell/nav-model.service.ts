@@ -1,5 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { NAV_GROUPS, NAV_ITEMS, NavBadge, NavItem, actPermissions } from '../../core/navigation/nav.config';
+import { GROUP_LABEL, NAV_GROUPS, NAV_ITEMS, NavBadge, NavItem, actPermissions } from '../../core/navigation/nav.config';
 import { buildSections, principalItems, splitDaily } from '../../core/navigation/nav.util';
 import { AuthService } from '../../core/services/auth.service';
 import { CashService } from '../../features/caisse/data/cash.service';
@@ -40,12 +40,42 @@ export class NavModel {
   /** Les écrans visibles mais où elle ne peut pas agir (section « Autres écrans »). */
   readonly others = computed(() => this.split().others);
   readonly top = computed(() => this.visible().filter((i) => i.group === 'top'));
-  readonly principal = computed(() => principalItems(this.daily(), this.state.pins(), this.visible()));
-  readonly sections = computed(() => buildSections(NAV_GROUPS, this.daily(), this.principal(), this.others()));
+  /** Les onglets d'un autre écran (`tabOf`) ne sont pas des entrées du menu : ils vivent dans la barre d'onglets de leur page. */
+  private readonly inMenu = (i: NavItem): boolean => !i.tabOf;
+  readonly principal = computed(() => principalItems(this.daily().filter(this.inMenu), this.state.pins(), this.visible().filter(this.inMenu)));
+  readonly sections = computed(() => buildSections(NAV_GROUPS, this.daily().filter(this.inMenu), this.principal(), this.others().filter(this.inMenu)));
+
+  /** Domaines où la personne consulte sans agir (« Autres écrans ») : sert l'encart « votre profil consulte » de l'accueil. */
+  readonly readOnlyGroups = computed(() => [...new Set(this.others().filter((i) => i.group !== 'top' && i.group !== 'footer').map((i) => GROUP_LABEL[i.group]))]);
+
+  /** Premier élément de la pastille d'une entrée (nom, heure ; jamais de donnée médicale), ou null. */
+  first(item: NavItem): string | null {
+    return item.badge ? this.firstOf(item.badge) : null;
+  }
 
   /** Compteur de la pastille d'une entrée (0 = pas de pastille). */
   badge(item: NavItem): number {
     return item.badge ? this.count(item.badge) : 0;
+  }
+
+  private firstOf(badge: NavBadge): string | null {
+    switch (badge) {
+      case 'toConfirm': return this.agenda.firstToConfirm();
+      case 'waiting': return this.agenda.firstWaiting();
+      case 'callbacks': return this.agenda.firstCallback();
+      case 'critical': return this.medical.firstCritical();
+      case 'lateCare': return this.medical.firstLateCare();
+      case 'nurseLate': return this.nursing.firstLate();
+      case 'labCollections': return this.lab.counts().first?.collections ?? null;
+      case 'labEntry': return this.lab.counts().first?.entry ?? null;
+      case 'labValidation': return this.lab.counts().first?.validation ?? null;
+      case 'cashToCollect': return this.cash.counts().first?.to_collect ?? null;
+      case 'cashUnpaid': return this.cash.counts().first?.unpaid ?? null;
+      case 'homeNew': return this.home.counts().first?.new ?? null;
+      case 'homeValidate': return this.home.counts().first?.to_validate ?? null;
+      case 'phPrescriptions': return this.pharmacy.counts().first?.prescriptions ?? null;
+      default: return null;
+    }
   }
 
   private count(badge: NavBadge): number {

@@ -10,6 +10,8 @@ Choisissez le lit, le patient, le motif, le médecin, la durée prévue et l'**a
 Lit cible libre et motif de la liste ; l'ancien lit passe en nettoyage.
 
 ## Sortie en quatre étapes
+La sortie est l’onglet **« Sortie · n / 4 »** du séjour (l’ancienne adresse y renvoie). « Valider la sortie… » reste grisé tant qu’il manque une étape (la liste est écrite sous le bouton), puis une fenêtre rappelle ce qui va se passer (lit en nettoyage, facture à la caisse, rendez-vous de contrôle) ; l’action est définitive. Sans le droit « valider », le bouton **« Demander la validation »** prévient les médecins habilités (cloche).
+
 Compte rendu, ordonnance de sortie, **rendez-vous de contrôle**, facture. La sortie crée le forfait journalier à la caisse et **réserve réellement le rendez-vous de contrôle** chez le médecin du séjour (au premier créneau libre du jour choisi). Sans créneau libre, la sortie se fait quand même et le secrétariat fixe le rendez-vous.
 
 ## Prescrire pendant le séjour

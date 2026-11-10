@@ -12,8 +12,8 @@ const consultation = (over: Partial<Consultation>): Consultation => ({
   model_fields_spec: {}, motif: null, histoire: null, examen: null, model_fields: {}, hypotheses: null, diagnosis: null, conclusion: null,
   today_vitals: null, prescription: { validated_at: null, lines: [] }, lab: { code: null, status: null, urgent: false, selected: [], total: 0 },
   plan: { range: 24, base: '2026-10-29T09:00:00+00:00', items: [] }, documents: {},
-  recap: { diagnosis: null, prescription_count: 0, prescription_validated: false, pending_allergy_alerts: 0, lab_count: 0, lab_urgent: false, care_items: 0 },
-  acts: [], acts_total: 0, counts: { ordo: 0, lab: 0, plan: 0 }, ...over,
+  recap: { diagnosis: null, prescription_count: 0, prescription_validated: false, pending_allergy_alerts: 0, lab_count: 0, lab_urgent: false, care_items: 0, img_count: 0 },
+  acts: [], acts_total: 0, counts: { ordo: 0, lab: 0, plan: 0, img: 0 }, imaging: [], ...over,
 });
 
 describe('ConsultationStore', () => {

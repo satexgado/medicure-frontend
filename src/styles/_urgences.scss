@@ -73,3 +73,12 @@
   &__level { height: 72px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); font-size: 40px; font-weight: var(--font-weight-bold); }
   &__name { font-size: 30px; font-weight: var(--font-weight-bold); } &__motif { color: var(--color-text-secondary); }
   &__time { font-size: 36px; font-weight: var(--font-weight-bold); &--late { color: var(--color-danger-text); } } &__box { font-size: 30px; font-weight: var(--font-weight-bold); } }
+
+// ---- Visite (colonne patient fixe + soins) ----
+.er-visit { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.er-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.er-side { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 14px; padding: 16px; section { display: flex; flex-direction: column; gap: 4px; } &__none { margin: 0; color: var(--color-text-secondary); } &__list { margin: 0; padding-left: 18px; } &__vitals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; span { display: flex; flex-direction: column; small { color: var(--color-text-secondary); font-size: var(--text-xs); } strong { font-size: var(--text-lg); } } } }
+.er-allergy { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-danger); color: var(--color-on-danger); font-weight: var(--font-weight-bold); }
+.er-main .er-levels { gap: 8px; }
+.er-main .er-lv { min-height: 88px; strong { font-size: 28px; } span { font-size: var(--text-sm); } }
+@media (max-width: 1000px) { .er-visit { grid-template-columns: 1fr; } .er-side { position: static; } .er-sheet-grid { grid-template-columns: 1fr; } .er-main .er-levels { grid-template-columns: repeat(5, minmax(0, 1fr)); } .er-vitals { grid-template-columns: repeat(3, 1fr); } }

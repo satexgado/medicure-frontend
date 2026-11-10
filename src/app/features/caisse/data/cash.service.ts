@@ -12,10 +12,10 @@ export class CashService {
   /** Journée de caisse en cours (mise à jour par chaque lecture) : alimente le bandeau « journée clôturée ». */
   readonly day = signal<CashDay | null>(null);
   /** Pastilles du menu : à encaisser aujourd'hui, impayés des jours précédents. */
-  readonly counts = signal({ to_collect: 0, unpaid: 0 });
+  readonly counts = signal<{ to_collect: number; unpaid: number; first?: { to_collect: string | null; unpaid: string | null } }>({ to_collect: 0, unpaid: 0 });
 
   refreshCounts(): void {
-    this.http.get<{ to_collect: number; unpaid: number }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
+    this.http.get<{ to_collect: number; unpaid: number; first?: { to_collect: string | null; unpaid: string | null } }>(`${this.api}/counts`).subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
   }
 
   queue(q = ''): Observable<{ day: CashDay; invoices: CashInvoiceRow[] }> {

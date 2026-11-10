@@ -90,8 +90,12 @@ export interface MedicalFile {
   traitements: { label: string; neutral: boolean }[];
   vitals: {
     latest: Vitals | null;
+    /** 3 dernières prises datées, de la plus récente à la plus ancienne (tiroir « Dossier » de la consultation). */
+    recent: (Vitals & { date: string })[];
     series: { tension: number[]; pouls: number[]; temperature: number[]; poids: number[] };
   };
+  /** Résultats VALIDÉS récents : biologie (drapeau H/B/C du serveur) et conclusions d'imagerie. */
+  recent_results: RecentResult[];
   chronology: ChronologyEvent[];
   open_consultation_id: number | null;
 }
@@ -161,7 +165,7 @@ export interface Consultation {
   conclusion: string | null;
   today_vitals: Vitals | null;
   prescription: { validated_at: string | null; lines: PrescriptionLine[] };
-  lab: { code: string | null; status: string | null; urgent: boolean; selected: string[]; total: number };
+  lab: { code: string | null; status: string | null; urgent: boolean; clinical_info?: string | null; selected: string[]; total: number };
   plan: { range: number; base: string; items: PlanItem[] };
   documents: Record<string, { recipient: string | null; body: string | null }>;
   recap: {
@@ -172,10 +176,22 @@ export interface Consultation {
     lab_count: number;
     lab_urgent: boolean;
     care_items: number;
+    img_count: number;
   };
   acts: Act[];
   acts_total: number;
-  counts: { ordo: number; lab: number; plan: number };
+  counts: { ordo: number; lab: number; plan: number; img: number };
+  /** Demandes d'imagerie faites depuis cette consultation (hors annulées). */
+  imaging: { id: number; code: string; exam: string; urgent: boolean; status: string }[];
+}
+
+export interface RecentResult {
+  type: 'lab' | 'imagerie';
+  label: string;
+  value: string | null;
+  unit: string | null;
+  flag: string | null;
+  date: string | null;
 }
 
 export interface Drug {

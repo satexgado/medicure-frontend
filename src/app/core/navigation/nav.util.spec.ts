@@ -34,7 +34,7 @@ describe('activeItem', () => {
       ['/bloc/intervention/3', '/bloc/planning'],
       ['/hospitalisation/sejour/4', '/hospitalisation/plan'],
       ['/hospitalisation/sortie/4', '/hospitalisation/plan'],
-      ['/urgences/fiche/9', '/urgences/tableau'],
+      ['/urgences/visite/9', '/urgences/tableau'],
       ['/urgences/arrivee', '/urgences/tableau'],
       ['/maternite/dossier/2', '/maternite/dossiers'],
       ['/patients/MED-000001', '/patients'],
@@ -73,7 +73,7 @@ describe('bloc « Principal » et sections', () => {
 
   it('suit les permissions de la personne, pas un nom de rôle', () => {
     const caissier = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
-    expect(principalItems(caissier).map((i) => i.path)).toEqual(['/caisse/jour', '/caisse/impayes', '/caisse/operations', '/caisse/cloture']);
+    expect(principalItems(caissier).map((i) => i.path)).toEqual(['/caisse/jour', '/caisse/operations']);
     expect(principalItems(NAV_ITEMS.filter((i) => i.permissions.length === 0))).toEqual([]);
   });
 
@@ -84,13 +84,13 @@ describe('bloc « Principal » et sections', () => {
 
   it('met les écrans épinglés en tête, complète avec les écrans par défaut jusqu\'à 4, et ignore ceux qu\'on ne voit plus', () => {
     const caisse = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
-    const principal = principalItems(caisse, ['/caisse/cloture', '/aide', '/pharmacie/catalogue']);
-    // La clôture épinglée passe devant les écrans par défaut de la caisse ; l'Aide et l'écran non permis sont ignorés.
-    expect(principal.map((i) => i.path)).toEqual(['/caisse/cloture', '/caisse/jour', '/caisse/impayes', '/caisse/operations']);
+    const principal = principalItems(caisse, ['/caisse/operations', '/aide', '/pharmacie/catalogue']);
+    // La journée épinglée passe devant « À encaisser » ; l'Aide et l'écran non permis sont ignorés.
+    expect(principal.map((i) => i.path)).toEqual(['/caisse/operations', '/caisse/jour']);
   });
 
   it('au-delà de 4 épinglés, seuls les épinglés restent', () => {
-    const pins = ['/caisse/jour', '/caisse/impayes', '/caisse/operations', '/caisse/cloture', '/qualite/suivi'];
+    const pins = ['/caisse/jour', '/caisse/operations', '/pharmacie/catalogue', '/pharmacie/stock', '/qualite/suivi'];
     const principal = principalItems(NAV_ITEMS, pins);
     expect(principal.map((i) => i.path)).toEqual(pins);
   });

@@ -17,6 +17,7 @@ export interface CashPatient {
 export interface CashInvoiceRow {
   code: string;
   patient: CashPatient;
+  patient_phone: string;
   origin: string;
   status: InvoiceStatus;
   due: number;
@@ -81,7 +82,6 @@ export interface PaymentOutcome {
 }
 
 export interface UnpaidRow extends CashInvoiceRow {
-  patient_phone: string;
   channel: 'portail' | 'téléphone';
   last_reminder: string;
 }

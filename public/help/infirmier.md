@@ -3,6 +3,9 @@
 ## Soins
 Les soins s'affichent par heure et par patient. Marquez un soin **fait**, **non fait** (motif obligatoire) ou **reporté**. Un soin déjà traité en ligne ne se retraite pas.
 
+## Écran « Patient »
+Depuis « Mes soins », touchez la carte d’un soin : l’écran du patient s’ouvre avec son lit, son motif, son médecin et ses **allergies en rouge**, puis quatre onglets — **Soins, Constantes, Courbes, Transmissions** — sans rechoisir le patient. L’onglet reste dans l’adresse : « Retour » et le rechargement le gardent. Les anciens écrans Constantes, Courbes et Transmissions du menu n’existent plus (leurs liens renvoient ici). Un onglet du dossier affiche le droit manquant plutôt qu’une erreur si votre profil ne peut pas le lire.
+
 ## Constantes
 Saisissez les valeurs ; l'IMC se calcule seul. Une valeur hors norme est **signalée sans jamais bloquer** la saisie. Les normes sont réglables par l'administration (Paramétrage → Règles).
 

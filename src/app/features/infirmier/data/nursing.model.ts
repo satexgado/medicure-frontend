@@ -5,6 +5,13 @@ export interface NursePatient {
   nom_complet: string;
   room: string;
   allergies: string[];
+  /** Bandeau de l’écran « Patient » : identité utile au soin, issue du séjour en cours. */
+  sexe?: 'F' | 'M' | null;
+  age?: number | null;
+  motif?: string | null;
+  day?: number | null;
+  doctor?: string | null;
+  bed?: string | null;
 }
 
 export interface NurseTask {

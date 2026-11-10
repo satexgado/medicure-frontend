@@ -1,13 +1,13 @@
 <div class="inf-page inf-trans">
   <section class="inf-trans__list" aria-label="Transmissions des équipes précédentes">
-    <h1 class="inf-title">Transmissions des équipes précédentes</h1>
+    @if (!embedded()) { <h1 class="inf-title">Transmissions des équipes précédentes</h1> }
     @if (store.denied()) {
       <div class="notice notice--warning" role="alert">
         <mc-icon name="lock" aria-hidden="true"></mc-icon>
         <span><strong>Liste des patients du service non accessible.</strong> Votre profil peut consulter les dossiers médicaux mais pas la liste des patients suivis par les soignants : ouvrez un patient depuis son dossier.</span>
       </div>
     }
-        @for (t of store.transmissions(); track t.id) {
+        @for (t of shown(); track t.id) {
       <article class="inf-note">
         <div class="inf-note__head"><strong [mcPatient]="t.patient.code">{{ t.patient.nom_complet }}</strong><span>{{ t.when }}</span></div>
         <span class="status status--info inf-note__cible">Cible : {{ t.cible }}</span>
@@ -27,6 +27,7 @@
   @if (canWrite()) {
     <aside class="inf-form" aria-label="Nouvelle transmission">
       <h2>Nouvelle transmission</h2>
+      @if (!embedded()) {
       <div class="inf-chips inf-chips--sm" role="group" aria-label="Patient">
         @for (p of store.patients(); track p.code) {
           <button type="button" class="inf-choice inf-choice--sm" [class.inf-choice--on]="code() === p.code" [attr.aria-pressed]="code() === p.code" (click)="choose(p.code)">
@@ -34,13 +35,14 @@
           </button>
         }
       </div>
-      <strong>Cible</strong>
+      }
+      <strong>Cible<mc-help-tip text="Cible : le problème ou le besoin du patient visé (douleur, plaie, alimentation…). Une transmission ciblée dit ce qui est constaté, ce qui est fait et le résultat." /></strong>
       <div class="inf-chips inf-chips--sm" role="group" aria-label="Cible">
         @for (c of cibles(); track c) {
           <button type="button" class="inf-choice inf-choice--sm" [class.inf-choice--on]="cible() === c" [attr.aria-pressed]="cible() === c" (click)="cible.set(c)">{{ c }}</button>
         }
       </div>
-      <textarea class="inf-input inf-input--area" rows="5" maxlength="2000" placeholder="Observation, action réalisée, résultat attendu" aria-label="Transmission"
+      <textarea class="inf-input inf-input--area" rows="5" maxlength="2000" placeholder="Constaté : … · Fait : … · Résultat : …" aria-label="Transmission"
                 [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
       <button type="button" class="inf-btn inf-btn--primary inf-btn--block" [disabled]="!canSend()" (click)="send()">Transmettre à l'équipe suivante</button>
     </aside>

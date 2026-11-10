@@ -48,7 +48,7 @@ export class ArriveeComponent {
       next: (v) => {
         this.busy.set(false);
         this.toast.success('Arrivée enregistrée.');
-        void this.router.navigate(['/urgences/triage', v.id]);
+        void this.router.navigate(['/urgences/visite', v.id]);
       },
       error: (e) => {
         this.busy.set(false);

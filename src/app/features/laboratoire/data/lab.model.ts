@@ -47,6 +47,7 @@ export interface LabDetail extends LabCard {
   age_sexe: string;
   prescriber: { name: string; phone: string | null };
   editable: boolean;
+  clinical_info: string | null;
   results: LabResultRow[];
 }
 
@@ -60,6 +61,8 @@ export interface LabCounts {
   collections: number;
   entry: number;
   validation: number;
+  /** Premier élément de chaque file (nom, urgence) pour l'accueil. */
+  first?: { collections: string | null; entry: string | null; validation: string | null };
 }
 
 export interface LabLabel {

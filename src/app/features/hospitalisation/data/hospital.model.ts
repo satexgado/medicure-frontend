@@ -34,7 +34,7 @@ export interface StayView {
   code: string;
   status: 'En cours' | 'Sorti';
   motif: string;
-  patient: { code: string; name: string; age: number | null; sex: string | null; allergies: string[] };
+  patient: { code: string; name: string; age: number | null; sex: string | null; allergies: string[]; phone?: string | null; coverage?: string; emergency_name?: string | null; emergency_phone?: string | null };
   bed: { id: number; code: string; service: string } | null;
   day: number;
   expected_days: number;

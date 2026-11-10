@@ -14,6 +14,9 @@ export class MedicalService {
   /** Pastilles du menu : résultats critiques non pris en compte, soins en retard. */
   readonly pendingCritical = signal(0);
   readonly lateCare = signal(0);
+  /** Premier élément des pastilles pour l'accueil : nom et horaire seulement (aucune valeur de résultat). */
+  readonly firstCritical = signal<string | null>(null);
+  readonly firstLateCare = signal<string | null>(null);
 
   // ---- Espace médecin ----
   day(): Observable<DoctorDay> {
@@ -41,6 +44,9 @@ export class MedicalService {
       next: (a) => {
         this.pendingCritical.set(a.pending_critical);
         this.lateCare.set(a.late_care_count);
+        const c = a.critical.find((x) => !x.acknowledged_at);
+        this.firstCritical.set(c ? `${c.patient.nom_complet} · ${c.test} · ${c.validated_at}` : null);
+        this.firstLateCare.set(a.late_care ? `${a.late_care.patient} · prévu à ${a.late_care.scheduled}` : null);
       },
       error: () => undefined,
     });
@@ -112,8 +118,8 @@ export class MedicalService {
   }
 
   // ---- Analyses ----
-  syncLab(id: number, tests: string[], urgent: boolean): Observable<Consultation> {
-    return this.http.put<Consultation>(`${this.api}/consultations/${id}/lab-request`, { tests, urgent });
+  syncLab(id: number, tests: string[], urgent: boolean, clinicalInfo?: string): Observable<Consultation> {
+    return this.http.put<Consultation>(`${this.api}/consultations/${id}/lab-request`, { tests, urgent, clinical_info: clinicalInfo ?? null });
   }
 
   // ---- Plan de soins ----

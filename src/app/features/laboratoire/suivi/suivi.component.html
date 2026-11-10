@@ -45,6 +45,7 @@
             @if (d.critical) {
               <span class="lab-card__crit"><mc-icon name="priority_high" aria-hidden="true"></mc-icon>Résultat critique</span>
             }
+            <button type="button" class="btn btn--ghost btn--sm lab-card__open" (click)="openDemande(d.code)">Ouvrir la demande</button>
             @if (action(d); as label) {
               <button type="button" class="lab-card__action" (click)="run(d)">{{ label }}</button>
             }
@@ -53,4 +54,5 @@
       </section>
     }
   </div>
+  @if (demande(); as code) { <app-lab-demande [code]="code" (closed)="openDemande(null)" /> }
 </div>

@@ -8,6 +8,7 @@ import { MedicalService } from '../../data/medical.service';
 import { PatientFileStore } from '../../data/patient-file.store';
 import { ConsultationStore } from '../consultation.store';
 import { fcfa } from './lab-tab.component';
+import { ConfirmModalComponent } from '../../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 
 interface RecapLine {
@@ -18,7 +19,7 @@ interface RecapLine {
 
 /** Onglet « Clôture » : actes envoyés en facturation, récapitulatif (jamais bloquant), impression, clôture. */
 @Component({
-  imports: [IconComponent],
+  imports: [IconComponent, ConfirmModalComponent],
   selector: 'app-close-tab',
   templateUrl: './close-tab.component.html',
   styleUrl: './close-tab.component.scss',
@@ -51,6 +52,7 @@ export class CloseTabComponent {
       lines.push({ icon: 'warning', text: `${r.pending_allergy_alerts} alerte allergie non traitée (non bloquant)`, tone: 'warn' });
     }
     lines.push({ icon: 'check_circle', text: `${r.lab_count} analyse(s) demandée(s)${r.lab_urgent ? ' en urgence' : ''}`, tone: 'ok' });
+    if (r.img_count) lines.push({ icon: 'check_circle', text: `${r.img_count} examen(s) d'imagerie demandé(s) (facturés à leur réalisation)`, tone: 'ok' });
     lines.push({ icon: 'check_circle', text: `${r.care_items} consigne(s) envoyée(s) aux infirmiers`, tone: 'ok' });
 
     return lines;
@@ -62,7 +64,18 @@ export class CloseTabComponent {
     this.api.prescriptionPdf(id).subscribe({ next: openBlob, error: () => this.toast.error("L'ordonnance n'a pas pu être générée.") });
   }
 
+  /** Le bouton ouvre d'abord la confirmation : la clôture est définitive. */
+  protected ask(): void {
+    this.store.confirmClose.set(true);
+  }
+
+  protected goToPrescription(): void {
+    this.store.confirmClose.set(false);
+    this.store.setTab('ordo');
+  }
+
   protected close(): void {
+    this.store.confirmClose.set(false);
     this.store.close(() => {
       this.file.reload(); // la chronologie du dossier porte maintenant cette consultation
       void this.router.navigate(['/medecin/journee']);

@@ -8,23 +8,31 @@
       <span class="hp-allergy" [class.hp-allergy--on]="s.patient.allergies.length"><mc-icon name="allergy" aria-hidden="true"></mc-icon>{{ s.patient.allergies.length ? 'Allergie : ' + s.patient.allergies.join(', ') : 'Aucune allergie connue' }}</span>
     </section>
     <span class="adm-muted">Motif : {{ s.motif }}</span>
+    @if (s.patient.coverage !== undefined) {
+      <span class="adm-muted">Couverture : {{ s.patient.coverage }}@if (s.patient.phone) { · Patient : <a class="mono" [href]="'tel:' + s.patient.phone">{{ s.patient.phone }}</a> }@if (s.patient.emergency_name || s.patient.emergency_phone) { · À prévenir : {{ s.patient.emergency_name ?? '—' }} @if (s.patient.emergency_phone) { <a class="mono" [href]="'tel:' + s.patient.emergency_phone">{{ s.patient.emergency_phone }}</a> } }</span>
+    }
 
     <div class="hp-tabs">
       <div class="tabs" role="tablist">
         @for (t of tabs; track t.key) {
-          <button type="button" class="tabs__tab" role="tab" [class.tabs__tab--on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button>
+          <button type="button" class="tabs__tab" role="tab" [class.tabs__tab--on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="select(t.key)">{{ t.label }}</button>
+        }
+        @if (canDischarge() && s.status === 'En cours') {
+          <button type="button" class="tabs__tab" role="tab" [class.tabs__tab--on]="tab() === 'sortie'" [attr.aria-selected]="tab() === 'sortie'" (click)="select('sortie')">Sortie · {{ doneSteps() }} / {{ s.steps.length }}</button>
         }
       </div>
       @if (s.status === 'En cours' && canPrescribe()) {
         <button type="button" class="btn btn--outline" (click)="prescribe()"><mc-icon name="medication" aria-hidden="true"></mc-icon>Prescrire</button>
       }
-      @if (s.status === 'En cours' && canDischarge()) {
-        <a class="btn btn--primary" [routerLink]="['/hospitalisation/sortie', s.id]"><mc-icon name="logout" aria-hidden="true"></mc-icon>Préparer la sortie</a>
+      @if (s.status === 'En cours' && canDischarge() && tab() !== 'sortie') {
+        <button type="button" class="btn btn--primary" (click)="select('sortie')"><mc-icon name="logout" aria-hidden="true"></mc-icon>Préparer la sortie</button>
       }
     </div>
 
     @if (prescribeError()) { <p class="notice notice--error" role="alert">{{ prescribeError() }}</p> }
-    @if (!canClinical()) {
+    @if (tab() === 'sortie') {
+      <app-hospital-discharge [id]="id()" [embedded]="true" (changed)="stay.set($event)" />
+    } @else if (!canClinical()) {
       <div class="empty"><strong>Dossier médical réservé</strong><span>Les prescriptions, soins, constantes et examens du séjour ne s'affichent qu'avec le droit d'accès au dossier médical.</span></div>
     } @else {
       <section class="panel panel--flush" aria-label="Contenu de l'onglet">

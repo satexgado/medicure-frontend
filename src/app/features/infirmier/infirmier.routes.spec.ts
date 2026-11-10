@@ -8,16 +8,21 @@ describe('INFIRMIER_ROUTES', () => {
 
   it('chaque écran exige au moins ce que demande la route serveur qui le nourrit', () => {
     expect(needs('soins')).toEqual([Permission.PrescriptionsSoinsVoir]);
-    expect(needs('constantes')).toEqual([Permission.DossierMedicalVoir]);
-    expect(needs('courbes')).toEqual([Permission.DossierMedicalVoir]);
-    expect(needs('transmissions')).toEqual([Permission.DossierMedicalVoir]);
+    // L'écran « Patient » s'ouvre avec l'un OU l'autre droit ; chaque onglet dit lui-même celui qui manque.
+    expect(needs('patient/:code')).toEqual([Permission.PrescriptionsSoinsVoir, Permission.DossierMedicalVoir]);
   });
 
   it('le menu exige les mêmes droits que la route : personne ne voit un écran qu\'il ne peut pas ouvrir, ni l\'inverse', () => {
-    for (const path of ['soins', 'constantes', 'courbes', 'transmissions']) {
-      const entry = NAV_ITEMS.find((i) => i.path === `/infirmier/${path}`);
-      expect(entry?.permissions, path).toEqual(needs(path));
+    const entry = NAV_ITEMS.find((i) => i.path === '/infirmier/soins');
+    expect(entry?.permissions).toEqual(needs('soins'));
+  });
+
+  it('constantes, courbes et transmissions ne sont plus des écrans du menu : ils redirigent vers l\'écran « Patient »', () => {
+    for (const path of ['constantes', 'courbes', 'transmissions']) {
+      expect(NAV_ITEMS.find((i) => i.path === `/infirmier/${path}`), path).toBeUndefined();
+      expect(typeof children.find((r) => r.path === path)?.redirectTo, path).toBe('function');
     }
+    expect(NAV_ITEMS.find((i) => i.path === '/infirmier/soins')?.match).toContain('/infirmier/patient');
   });
 
   it("les conflits de synchronisation exigent « modifier » : l'API qui les sert le refuse à une simple lecture", () => {

@@ -6,7 +6,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { UnpaidRow } from '../data/cash.model';
 import { CashService } from '../data/cash.service';
-import { fcfa } from '../data/cash.util';
+import { daysSince, fcfa } from '../data/cash.util';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
@@ -25,6 +25,7 @@ export class CashImpayesComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly fcfa = fcfa;
+  protected readonly age = daysSince;
   protected readonly rows = signal<UnpaidRow[] | null>(null);
   protected readonly total = signal(0);
   protected readonly count = signal(0);

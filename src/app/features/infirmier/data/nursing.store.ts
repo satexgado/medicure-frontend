@@ -76,6 +76,11 @@ export class NursingStore {
     return this.rawTasks().map((t) => (waiting.has(t.id) ? { ...t, unsynced: true } : t));
   });
   readonly lateCount = computed(() => this.rawTasks().filter((t) => t.status === 'À faire' && t.late_minutes > 0).length);
+  /** Premier soin en retard (le plus en retard), pour l'accueil. */
+  readonly firstLate = computed(() => {
+    const t = this.rawTasks().filter((x) => x.status === 'À faire' && x.late_minutes > 0).sort((a, b) => b.late_minutes - a.late_minutes)[0];
+    return t ? `${t.patient.room} · ${t.acte} · +${t.late_minutes} min` : null;
+  });
   readonly todoCount = computed(() => this.rawTasks().filter((t) => t.status === 'À faire').length);
 
   constructor() {

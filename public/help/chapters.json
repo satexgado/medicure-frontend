@@ -3,7 +3,12 @@
     "slug": "demarrer",
     "title": "Se connecter et sécuriser son compte",
     "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, menu du compte, mode sombre, barre latérale et saut rapide (Ctrl K).",
-    "permissions": []
+    "permissions": [],
+    "first_steps": [
+      "Le menu de gauche : « Principal » regroupe vos écrans du quotidien.",
+      "Cliquez sur le nom d’un patient : sa fiche rapide s’ouvre sans quitter l’écran.",
+      "Ctrl K cherche n’importe quel écran que vous pouvez voir."
+    ]
   },
   {
     "slug": "patients",
@@ -11,6 +16,11 @@
     "summary": "Créer, rechercher, fusionner un dossier ; couverture ; portail du patient.",
     "permissions": [
       "dossier_admin.voir"
+    ],
+    "first_steps": [
+      "« Rechercher » : tapez un nom, un téléphone ou un identifiant MED.",
+      "Avant de créer un dossier, regardez les doublons proposés.",
+      "La couverture (mutuelle, taux, validité) se règle dans la fiche du patient."
     ]
   },
   {
@@ -19,6 +29,11 @@
     "summary": "Rendez-vous, liste d'attente, annulations, rappels, horaires par médecin.",
     "permissions": [
       "agenda.voir"
+    ],
+    "first_steps": [
+      "« Ma journée » : l’agenda, la liste d’attente et les patients à prévenir sont en onglets au-dessus.",
+      "Cliquez un créneau libre de l’agenda pour réserver.",
+      "Une demande du portail attend votre confirmation dans « Ma journée »."
     ]
   },
   {
@@ -27,6 +42,11 @@
     "summary": "Journée, dossier, ordonnance, plan de soins, clôture.",
     "permissions": [
       "dossier_medical.voir"
+    ],
+    "first_steps": [
+      "Ouvrez « Mes patients » : la file du jour.",
+      "Appelez le patient, puis « Démarrer la consultation ».",
+      "Les onglets se suivent ; la clôture envoie les actes à la caisse."
     ]
   },
   {
@@ -35,6 +55,11 @@
     "summary": "Soins par heure, constantes, transmissions, travail hors ligne.",
     "permissions": [
       "prescriptions_soins.voir"
+    ],
+    "first_steps": [
+      "« Mes soins » liste vos soins par heure.",
+      "Touchez une carte : « Fait », « Non fait » ou « Reporter ».",
+      "Constantes et transmissions se saisissent depuis le patient."
     ]
   },
   {
@@ -43,6 +68,11 @@
     "summary": "Prélèvements, saisie, validation signée, résultats critiques, corrections.",
     "permissions": [
       "laboratoire.voir"
+    ],
+    "first_steps": [
+      "Le tableau de suivi montre chaque demande par étape.",
+      "Prélevez, saisissez les résultats, puis faites valider.",
+      "Un résultat critique exige l’appel tracé du prescripteur avant la transmission."
     ]
   },
   {
@@ -59,6 +89,11 @@
     "summary": "Factures, paiements, remises, annulations, avances, clôture.",
     "permissions": [
       "caisse.voir"
+    ],
+    "first_steps": [
+      "« À encaisser » liste les factures du jour.",
+      "Choisissez la facture, le mode de paiement et le montant.",
+      "Le soir, comptez la caisse puis clôturez la journée."
     ]
   },
   {
@@ -67,6 +102,11 @@
     "summary": "Dispensation, lots, entrées, transferts, inventaire.",
     "permissions": [
       "pharmacie.voir"
+    ],
+    "first_steps": [
+      "« Dispensation » liste les ordonnances à délivrer.",
+      "Une allergie non levée bloque la délivrance.",
+      "Chaque ligne délivrée part à la caisse."
     ]
   },
   {

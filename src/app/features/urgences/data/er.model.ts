@@ -45,7 +45,22 @@ export interface ErOptions {
   levels: ErLevel[];
 }
 
+/** Colonne patient de la visite : `linked` faux = dossier non rattaché (identité à rapprocher), rien d'autre n'est servi. */
+export interface ErPatientInfo {
+  linked: boolean;
+  allergies?: string[];
+  antecedents?: string[];
+  /** Absents sans le droit administratif. */
+  telephone?: string | null;
+  couverture?: string;
+  urgence_nom?: string | null;
+  urgence_tel?: string | null;
+}
+
 export interface ErVisitView extends ErRow {
+  triaged_at: string | null;
+  triaged_by: string | null;
+  patient_info: ErPatientInfo;
   vitals: Record<string, string>;
   acts: { label: string; at: string; by: string }[];
   labs: { label: string; code: string; request: string }[];

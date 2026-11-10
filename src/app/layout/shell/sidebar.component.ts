@@ -46,7 +46,8 @@ export class SidebarComponent {
   protected readonly principal = this.model.principal;
   protected readonly sections = this.model.sections;
   private readonly active = computed(() => activeItem(this.url(), this.model.visible()));
-  protected readonly activePath = computed(() => this.active()?.path ?? null);
+  /** Un onglet (`tabOf`) allume l'entrée de menu qui le porte. */
+  protected readonly activePath = computed(() => this.active()?.tabOf ?? this.active()?.path ?? null);
   /** Section de la page courante : ouverte d'office (y compris « Autres écrans » quand l'écran actif en fait partie). */
   private readonly activeGroup = computed(() => {
     const path = this.activePath();

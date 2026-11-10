@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChoicesService } from '../../../core/services/choices.service';
 import { NursingStore } from '../data/nursing.store';
+import { HelpTipComponent } from '../../../shared/ui/help-tip/help-tip.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Transmissions ciblées : lecture de celles des équipes précédentes, saisie d'une nouvelle pour l'équipe suivante. */
 @Component({
-  imports: [PatientLinkDirective, IconComponent],
+  imports: [PatientLinkDirective, IconComponent, HelpTipComponent],
   selector: 'app-transmissions',
   templateUrl: './transmissions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,8 +21,12 @@ export class TransmissionsComponent {
   private readonly choices = inject(ChoicesService);
   protected readonly cibles = computed(() => this.choices.nursing().cibles);
   protected readonly canWrite = computed(() => this.auth.hasPermission(Permission.DossierMedicalModifier));
+  /** Patient demandé (écran « Patient ») ; intégré : pas de sélecteur, liste limitée à ce patient. */
+  readonly patient = input<string>();
+  readonly embedded = input(false);
   private readonly picked = signal<string | null>(null);
-  protected readonly code = computed(() => this.picked() ?? this.store.patients()[0]?.code ?? null);
+  protected readonly code = computed(() => this.picked() ?? this.patient() ?? this.store.patients()[0]?.code ?? null);
+  protected readonly shown = computed(() => (this.embedded() ? this.store.transmissions().filter((t) => t.patient.code === this.code()) : this.store.transmissions()));
   protected readonly cible = linkedSignal(() => this.cibles()[0] ?? '');
   protected readonly text = signal('');
   protected readonly busy = signal(false);

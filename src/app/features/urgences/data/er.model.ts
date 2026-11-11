@@ -75,6 +75,8 @@ export interface ErMatch {
   name: string;
   age: number | null;
   sex: string | null;
+  /** Pastille « Allergie » pour choisir le bon dossier (jamais l'allergie elle-même). */
+  has_allergy: boolean;
 }
 
 export interface Registration {
@@ -83,6 +85,8 @@ export interface Registration {
   age_label?: string;
   motif?: string;
   arrival_mode?: string;
+  /** Dossier retrouvé à l'enregistrement : rattache le passage d'emblée (évite un doublon). */
+  patient?: string;
 }
 
 /** Couleurs des niveaux de gravité (maquette) : fond et texte. */

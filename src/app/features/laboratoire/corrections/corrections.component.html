@@ -1,5 +1,6 @@
-<div class="page lab-narrow">
+<div [class.page]="!embedded()" [class.lab-narrow]="!embedded()">
   @if (current(); as d) {
+    @if (!embedded()) {
     <div class="lab-head">
       <div>
         <span class="page__eyebrow">{{ d.code }} · <span [mcPatient]="d.patient.code">{{ d.patient.nom_complet }}</span> · {{ d.tests.join(', ') }} · {{ d.status }}</span>
@@ -11,6 +12,7 @@
         }
       </div>
     </div>
+    }
 
     <section class="panel panel--flush">
       @for (r of d.results; track r.id) {
@@ -43,6 +45,6 @@
       <div class="notice"><mc-icon name="notifications" aria-hidden="true"></mc-icon><span>{{ l }}</span></div>
     }
   } @else if (rows() !== null) {
-    <div class="empty"><strong>Aucun résultat publié à corriger</strong></div>
+    <div class="empty"><strong>{{ embedded() ? 'Rien à corriger : la demande n’est pas encore publiée' : 'Aucun résultat publié à corriger' }}</strong></div>
   }
 </div>

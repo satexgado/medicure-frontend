@@ -6,3 +6,6 @@
 - **Soins** : actes, analyses urgentes (envoyées au laboratoire, il faut un dossier et un médecin responsable), observations.
 - **Orientation** : retour à domicile, hospitalisation, bloc ou transfert ; un passage orienté est clos.
 - **Affichage mural** : identité réduite, rafraîchi toutes les 30 secondes.
+
+## Nouvelle arrivée
+« Nouvelle arrivée » (ou la touche **N**) ouvre un tiroir sans quitter le tableau. Tous les champs sont facultatifs. Avec **Identité connue**, choisissez le dossier proposé avant d'en créer un : cela évite un doublon et apporte les allergies à la visite. **Enregistrer et trier** ouvre la visite sur le triage ; **Enregistrer seulement** laisse le patient dans « À trier ».

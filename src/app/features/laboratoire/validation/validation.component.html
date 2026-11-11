@@ -1,9 +1,11 @@
-<div class="page page--wide lab-split lab-split--valid">
+<div class="lab-split lab-split--valid" [class.page]="!embedded()" [class.page--wide]="!embedded()">
   <div class="lab-main">
-    <div>
-      <span class="page__eyebrow">Seul un résultat validé peut sortir du laboratoire</span>
-      <h1 class="page__title">À valider</h1>
-    </div>
+    @if (!embedded()) {
+      <div>
+        <span class="page__eyebrow">Seul un résultat validé peut sortir du laboratoire</span>
+        <h1 class="page__title">Valider un lot</h1>
+      </div>
+    }
 
     @for (v of rows(); track v.code) {
       <article class="lab-panel" [class.lab-panel--on]="selected().has(v.code)">
@@ -25,7 +27,7 @@
       </article>
     } @empty {
       @if (rows() !== null) {
-        <div class="empty"><strong>Rien à valider</strong></div>
+        <div class="empty"><strong>{{ embedded() ? 'Cette demande n’est pas (ou plus) en attente de validation' : 'Rien à valider' }}</strong></div>
       }
     }
   </div>

@@ -51,3 +51,56 @@ describe('Écran « Patient » de l’infirmier', () => {
     expect((f.nativeElement as HTMLElement).querySelector('[aria-selected="true"]')?.textContent).toContain('Constantes');
   });
 });
+
+describe('Écran « Patient » ouvert sans soin touché', () => {
+  const both = [Permission.PrescriptionsSoinsVoir, Permission.DossierMedicalVoir];
+  const task = (id: number, time: string, status = 'À faire') => ({ id, time, scheduled_at: `2026-11-10 ${time}`, patient: { code: 'MED-000001', nom_complet: 'DIARRA Awa', room: '—', allergies: [] }, acte: 'Paracétamol 1 g', note: null, prescriber: 'Dr Keïta', status, late_minutes: 0, by: null, at: null, reason: null, rescheduled_to: null });
+
+  it('ouvre les constantes par défaut et dit qu’aucun soin n’est prévu', () => {
+    const f = setup(both);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[aria-selected="true"]')?.textContent).toContain('Constantes');
+    expect(el.textContent).toContain('Aucun soin prévu aujourd’hui');
+  });
+
+  it('avec un soin touché (?soin=), ouvre les soins et n’affiche pas la ligne neutre', () => {
+    const f = setup(both);
+    f.componentRef.setInput('soin', '7');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[aria-selected="true"]')?.textContent).toContain('Soins');
+    expect(el.querySelector('.ip__next')).toBeNull();
+  });
+
+  it('annonce le prochain soin et le nombre d’autres soins, avec un compteur sur l’onglet', () => {
+    const f = setup(both);
+    const store = TestBed.inject(NursingStore);
+    (store as unknown as { rawTasks: { set(v: unknown): void } }).rawTasks.set([task(1, '14:00'), task(2, '18:00'), task(3, '20:00')]);
+    store.now.set('10:00');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.ip__next')?.textContent).toContain('Pas de soin à faire maintenant');
+    expect(el.querySelector('.ip__next')?.textContent).toContain('Prochain soin : 14:00 · Paracétamol 1 g · 2 autres aujourd’hui');
+    expect(el.querySelector('[role="tab"]')?.textContent).toContain('3');
+    expect(el.querySelector('.ip__next button')?.textContent).toContain('Voir le soin');
+  });
+
+  it('un patient des urgences porte « Urg. » et un dossier provisoire dit « non renseignées »', () => {
+    const f = setup(both);
+    TestBed.inject(NursingStore).banners.set({ 'MED-000001': { code: 'MED-000001', nom_complet: 'SANOU Mariam', room: '—', allergies: [], motif: 'Dyspnée', place: { kind: 'urgences', label: 'Urg.', box: 'C', level: 2 }, allergies_known: false } });
+    f.detectChanges();
+    const text = (f.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Urg.');
+    expect(text).toContain('Dyspnée');
+    expect(text).toContain('Allergies : non renseignées');
+    expect(text).not.toContain('Aucune allergie connue');
+  });
+
+  it('le lien de retour porte le nom de l’écran d’origine', () => {
+    const f = setup(both);
+    f.componentRef.setInput('from', 'lits');
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('.ip__back')?.textContent).toContain('Plan des lits');
+  });
+});

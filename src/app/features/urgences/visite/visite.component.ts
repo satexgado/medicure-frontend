@@ -6,6 +6,10 @@ import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { AdmissionDrawerComponent } from '../../hospitalisation/admission/admission-drawer.component';
+import { HospitalPlan, PlanBed } from '../../hospitalisation/data/hospital.model';
+import { HospitalService } from '../../hospitalisation/data/hospital.service';
+import { MissingRightComponent } from '../../../shared/ui/missing-right/missing-right.component';
 import { ErMatch, ErVisitView, LEVEL_STYLE, ORIENTATION_ICONS, duration } from '../data/er.model';
 import { ErService } from '../data/er.service';
 
@@ -21,7 +25,7 @@ const VITALS = [
  */
 @Component({
   selector: 'app-er-visit',
-  imports: [PatientLinkDirective, IconComponent, RouterLink],
+  imports: [PatientLinkDirective, IconComponent, RouterLink, AdmissionDrawerComponent, MissingRightComponent],
   templateUrl: './visite.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +36,7 @@ export class VisiteComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly hospital = inject(HospitalService);
 
   protected readonly styles = LEVEL_STYLE;
   protected readonly icons = ORIENTATION_ICONS;
@@ -45,6 +50,12 @@ export class VisiteComponent {
   protected readonly busy = signal(false);
   protected readonly canEdit = computed(() => this.auth.hasPermission(Permission.UrgencesModifier));
   protected readonly canOrient = computed(() => this.auth.hasPermission(Permission.UrgencesValider));
+  protected readonly canAdmit = computed(() => this.auth.hasPermission(Permission.HospitalisationCreer));
+  /** Plan des lits chargé à l'ouverture du tiroir d'admission (lits libres, médecins). */
+  protected readonly admitPlan = signal<HospitalPlan | null>(null);
+  protected readonly admitting = signal(false);
+  protected readonly admittedStay = signal<number | null>(null);
+  protected readonly freeBeds = computed<PlanBed[]>(() => (this.admitPlan()?.beds ?? []).filter((b) => b.status === 'libre'));
   protected readonly closed = computed(() => this.visit()?.orientation != null);
   protected readonly orientations = computed(() => Object.entries(this.visit()?.options.orientations ?? {}).map(([code, label]) => ({ code, label })));
   /** Constantes de triage lues telles que le serveur les a gardées (jamais celles en cours de saisie). */
@@ -129,6 +140,36 @@ export class VisiteComponent {
 
   protected orient(code: string, label: string): void {
     this.run(this.api.orient(Number(this.id()), code), `Orientation : ${label}.`);
+  }
+
+  // ---- Admission en hospitalisation (tiroir partagé avec le plan des lits) ----
+
+  protected openAdmission(): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.hospital.plan().subscribe({
+      next: (p) => {
+        this.busy.set(false);
+        if (!p.beds.some((b) => b.status === 'libre')) return this.toast.error('Aucun lit libre pour le moment : libérez ou débloquez un lit depuis le plan des lits.');
+        this.admitPlan.set(p);
+        this.admitting.set(true);
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.toast.error(errorText(e));
+      },
+    });
+  }
+
+  protected admitted(e: { plan: HospitalPlan; stayId: number }): void {
+    this.admitting.set(false);
+    this.admittedStay.set(e.stayId);
+  }
+
+  /** Médecin de la visite s'il est proposé à l'admission, sinon le premier de la liste. */
+  protected visitDoctor(): number | null {
+    const id = this.visit()?.practitioner_id ?? null;
+    return this.admitPlan()?.doctors.some((d) => d.id === id) ? id : null;
   }
 
   // ---- Identité ----

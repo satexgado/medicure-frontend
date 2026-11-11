@@ -19,3 +19,6 @@ Le **médecin responsable** du séjour utilise « Prescrire » : une consultatio
 
 ## Bloquer un lit
 Sur le plan, l'icône à droite d'un lit libre le bloque (motif obligatoire : maintenance, désinfection) ; sur un lit bloqué, elle le débloque. Ajouter ou désactiver des lits : Administration → Référentiels.
+
+## Admettre un patient
+Touchez un lit libre du plan des lits, ou utilisez **Admettre…** sur une visite d'urgences orientée « Hospitalisation » : le tiroir s'ouvre prérempli (patient, motif, médecin). Le lit se change dans le tiroir ; les allergies du dossier s'affichent ; la phrase sous le bouton dit ce qui manque. Sans le droit « Hospitalisation · créer », le plan est en lecture seule.

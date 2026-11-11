@@ -1,10 +1,15 @@
 <div class="lab-cr">
   <div class="lab-cr__bar">
     <div class="lab-filters" role="group" aria-label="Compte rendu">
-      @for (c of list(); track c.code) {
-        <button type="button" class="chip chip--sm" [class.chip--on]="currentCode() === c.code" [attr.aria-pressed]="currentCode() === c.code" (click)="pick(c.code)">{{ c.patient.nom_complet }} · {{ c.code }}</button>
+      @if (!embedded()) {
+        @for (c of list(); track c.code) {
+          <button type="button" class="chip chip--sm" [class.chip--on]="currentCode() === c.code" [attr.aria-pressed]="currentCode() === c.code" (click)="pick(c.code)">{{ c.patient.nom_complet }} · {{ c.code }}</button>
+        }
       }
     </div>
+    @if (canTransmit() && toTransmit()) {
+      <button type="button" class="btn btn--secondary btn--lg" [disabled]="busy()" (click)="transmit()"><mc-icon name="send" aria-hidden="true"></mc-icon>Transmettre au prescripteur</button>
+    }
     @if (canExport() && report()) {
       <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="print()">
         <mc-icon name="picture_as_pdf" aria-hidden="true"></mc-icon>Imprimer / PDF
@@ -41,7 +46,7 @@
       @for (n of r.notes; track n) { <em>{{ n }}</em> }
       <footer class="lab-sheet__sign"><span>Validé électroniquement par</span><strong>{{ r.signer }}</strong></footer>
     </article>
-  } @else if (list() !== null && list()!.length === 0) {
+  } @else if (list() !== null && (list()!.length === 0 || embedded())) {
     <div class="empty"><strong>Aucun compte rendu disponible</strong><span>Un compte rendu n'existe qu'après la validation.</span></div>
   }
 </div>

@@ -53,6 +53,8 @@ export class PatientDrawerComponent {
     return s === 'F' ? 'Femme' : s === 'M' ? 'Homme' : null;
   });
   /** « Prendre un rendez-vous » : droit de réservation ET fiche administrative lisible (le formulaire cherche le patient). */
+  /** Écran de soins de l'infirmier : soins ou dossier médical en lecture suffisent à l'ouvrir. */
+  protected readonly canCare = computed(() => this.auth.hasPermission(Permission.PrescriptionsSoinsVoir) || this.auth.hasPermission(Permission.DossierMedicalVoir));
   protected readonly canBook = computed(() => this.auth.hasPermission(Permission.AgendaCreer) && !!this.data()?.administratif);
   protected readonly vitals = computed<VitalLine[]>(() => this.vitalLines(this.data()?.clinique?.constantes ?? null));
   protected readonly firstInvoice = computed(() => this.data()?.solde?.invoices[0]?.code ?? null);

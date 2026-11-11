@@ -60,6 +60,8 @@ export class NursingStore {
 
   private readonly rawTasks = signal<NurseTask[]>([]);
   readonly patients = signal<NursePatient[]>([]);
+  /** Bandeaux lus patient par patient (l'écran « Patient » s'ouvre aussi pour qui n'a pas de soin aujourd'hui). */
+  readonly banners = signal<Record<string, NursePatient>>({});
   readonly transmissions = signal<Transmission[]>([]);
   readonly histories = signal<Record<string, VitalsHistory>>({});
   readonly conflicts = signal<SyncConflictView[]>([]);
@@ -107,6 +109,10 @@ export class NursingStore {
 
   async loadPatients(): Promise<void> {
     await this.read(this.api.patients(), 'patients', (r) => this.patients.set(r));
+  }
+
+  async loadBanner(code: string): Promise<void> {
+    await this.read(this.api.patient(code), `banner.${code}`, (r) => this.banners.update((b) => ({ ...b, [code]: r })));
   }
 
   async loadTransmissions(): Promise<void> {

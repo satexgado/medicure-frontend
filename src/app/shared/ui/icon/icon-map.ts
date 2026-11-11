@@ -98,6 +98,7 @@ export const ICON_MAP: Readonly<Record<string, string>> = {
   local_hospital: 'hospital',
   local_pharmacy: 'prescription-bottle-alt',
   local_shipping: 'truck',
+  send: 'paper-plane',
   location_on: 'map-marker-alt',
   lock: 'lock',
   lock_clock: 'clock',

@@ -12,3 +12,6 @@ Demande créée → prélèvement → échantillon reçu → analyse en cours �
 - **Compte rendu PDF** : disponible après validation.
 
 Le patient ne voit un résultat qu'une fois **transmis** au prescripteur.
+
+## Un seul écran : le suivi des demandes
+Les écrans Prélèvements, Saisie, Validation, Corrections et Compte rendu n'existent plus au menu : leurs **étapes sont dans le tiroir de la demande** (barre « Prélèvement · Saisie · Validation · Compte rendu · Correction » ; les étapes futures sont grisées, une étape passée se relit d'un clic). Les filtres **À prélever / À saisir / À valider** reprennent les anciennes pastilles ; **Valider un lot** garde la validation groupée (cases + code de signature). Les anciens liens (signets) ouvrent le tiroir à la bonne étape.

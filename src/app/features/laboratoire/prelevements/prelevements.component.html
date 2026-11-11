@@ -1,9 +1,11 @@
-<div class="page page--wide lab-split">
+<div class="lab-split" [class.page]="!embedded()" [class.page--wide]="!embedded()">
   <div class="lab-main">
-    <div>
-      <span class="page__eyebrow">Demandes à prélever</span>
-      <h1 class="page__title">Prélèvements</h1>
-    </div>
+    @if (!embedded()) {
+      <div>
+        <span class="page__eyebrow">Demandes à prélever</span>
+        <h1 class="page__title">Prélèvements</h1>
+      </div>
+    }
 
     @for (c of cards(); track c.code) {
       <article class="lab-panel" [class.lab-panel--on]="current()?.code === c.code" (click)="select(c)">
@@ -39,7 +41,7 @@
       </article>
     } @empty {
       @if (cards() !== null) {
-        <div class="empty"><strong>Aucun prélèvement en attente</strong></div>
+        <div class="empty"><strong>{{ embedded() ? 'Prélèvement et réception faits' : 'Aucun prélèvement en attente' }}</strong>@if (embedded()) { <span>Les étiquettes restent imprimables depuis la demande.</span> }</div>
       }
     }
   </div>

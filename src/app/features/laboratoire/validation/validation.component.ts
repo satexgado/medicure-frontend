@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LabDetail, ValidationOutcome } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Validation signée par lot ; un résultat critique passe d'abord par l'appel tracé du prescripteur. */
@@ -21,6 +22,9 @@ export class LabValidationComponent {
   private readonly auth = inject(AuthService);
 
   readonly code = input<string>();
+  /** Étape du tiroir de demande : une seule demande. Sans cela, c'est le mode « Valider un lot » du tableau de suivi. */
+  readonly embedded = input(false);
+  readonly changed = output<void>();
 
   protected readonly rows = signal<LabDetail[] | null>(null);
   protected readonly selected = signal<Set<string>>(new Set());
@@ -48,7 +52,8 @@ export class LabValidationComponent {
 
   private load(initial = false): void {
     this.api.validation().subscribe({
-      next: (rows) => {
+      next: (all) => {
+        const rows = this.embedded() ? all.filter((r) => r.code === this.code()) : all;
         this.rows.set(rows);
         if (initial) {
           const wanted = this.code();
@@ -123,5 +128,6 @@ export class LabValidationComponent {
     this.callAt.set(new Date().toTimeString().slice(0, 5));
     if (!queue.length) this.pin.set('');
     this.load();
+    this.changed.emit();
   }
 }

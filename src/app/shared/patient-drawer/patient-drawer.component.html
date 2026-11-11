@@ -167,6 +167,9 @@
         @if (d.clinique) {
           <button type="button" class="btn btn--secondary" (click)="go(['/medecin/patient', d.identite.code])"><mc-icon name="folder_shared" aria-hidden="true"></mc-icon>Dossier médical</button>
         }
+        @if (canCare()) {
+          <button type="button" class="btn btn--secondary" (click)="go(['/infirmier/patient', d.identite.code], { from: 'recherche' })"><mc-icon name="medication" aria-hidden="true"></mc-icon>Écran de soins</button>
+        }
         @if (d.administratif) {
           <button type="button" class="btn btn--secondary" (click)="go(['/patients', d.identite.code])"><mc-icon name="person" aria-hidden="true"></mc-icon>Fiche patient</button>
         }

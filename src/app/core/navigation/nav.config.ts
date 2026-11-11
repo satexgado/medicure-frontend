@@ -2,14 +2,14 @@ import { Permission } from '../models/auth/permission.enum';
 
 export type NavBadge =
   | 'duplicates' | 'waiting' | 'callbacks' | 'critical' | 'lateCare' | 'nurseLate' | 'labCollections' | 'labEntry'
-  | 'labValidation' | 'cashToCollect' | 'cashUnpaid' | 'toConfirm' | 'homeNew' | 'homeValidate' | 'phPrescriptions';
+  | 'labValidation' | 'labQueue' | 'cashToCollect' | 'cashUnpaid' | 'toConfirm' | 'homeNew' | 'homeValidate' | 'phPrescriptions';
 
 /** Sens d'une pastille : rouge = critique ou en retard, ocre = à traiter, neutre = pour information. */
 export type BadgeTone = 'alert' | 'todo' | 'info';
 
 export const BADGE_TONE: Record<NavBadge, BadgeTone> = {
   critical: 'alert', lateCare: 'alert', nurseLate: 'alert', cashUnpaid: 'alert',
-  toConfirm: 'todo', callbacks: 'todo', labCollections: 'todo', labEntry: 'todo', labValidation: 'todo',
+  toConfirm: 'todo', callbacks: 'todo', labCollections: 'todo', labEntry: 'todo', labValidation: 'todo', labQueue: 'todo',
   cashToCollect: 'todo', homeNew: 'todo', homeValidate: 'todo', phPrescriptions: 'todo',
   waiting: 'info', duplicates: 'info',
 };
@@ -17,7 +17,7 @@ export const BADGE_TONE: Record<NavBadge, BadgeTone> = {
 /** Verbe du bouton d'action de l'accueil pour chaque pastille (le bouton ouvre l'écran de l'entrée). */
 export const BADGE_ACTION: Record<NavBadge, string> = {
   critical: 'Lire', lateCare: 'Voir', nurseLate: 'Faire', cashUnpaid: 'Voir',
-  toConfirm: 'Confirmer', callbacks: 'Appeler', labCollections: 'Prélever', labEntry: 'Saisir', labValidation: 'Valider',
+  toConfirm: 'Confirmer', callbacks: 'Appeler', labCollections: 'Prélever', labEntry: 'Saisir', labValidation: 'Valider', labQueue: 'Traiter',
   cashToCollect: 'Encaisser', homeNew: 'Voir', homeValidate: 'Valider', phPrescriptions: 'Délivrer',
   waiting: 'Voir', duplicates: 'Voir',
 };
@@ -121,12 +121,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Suivi des soins', icon: 'assignment', path: '/medecin/suivi', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], practitioner: true, badge: 'lateCare', primary: 4 },
   { label: 'Mes soins', icon: 'medication', path: '/infirmier/soins', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], act: [P.PrescriptionsSoinsModifier], badge: 'nurseLate', primary: 5, match: ['/infirmier/conflits', '/infirmier/patient'] },
 
-  { label: 'Suivi des demandes', icon: 'view_kanban', path: '/laboratoire/suivi', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider] },
-  { label: 'Prélèvements', icon: 'colorize', path: '/laboratoire/prelevements', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier], badge: 'labCollections', primary: 9 },
-  { label: 'Saisie des résultats', icon: 'edit_note', path: '/laboratoire/saisie', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier], badge: 'labEntry', primary: 10 },
-  { label: 'Validation', icon: 'verified', path: '/laboratoire/validation', group: 'labo', permissions: [P.LaboratoireValider], badge: 'labValidation', primary: 11 },
-  { label: 'Corrections', icon: 'history_edu', path: '/laboratoire/corrections', group: 'labo', permissions: [P.LaboratoireValider] },
-  { label: 'Compte rendu', icon: 'description', path: '/laboratoire/compte-rendu', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider] },
+  { label: 'Suivi des demandes', icon: 'view_kanban', path: '/laboratoire/suivi', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider], badge: 'labQueue', primary: 9, match: ['/laboratoire'] },
 
   { label: "Demandes d'imagerie", icon: 'radiology', path: '/imagerie/demandes', group: 'imagerie', permissions: [P.ImagerieVoir], act: [P.ImagerieCreer, P.ImagerieModifier], primary: 12, match: ['/imagerie/programmer', '/imagerie/compte-rendu'] },
   { label: 'Vue prescripteur', icon: 'folder_shared', path: '/imagerie/prescripteur', group: 'imagerie', permissions: [P.ImagerieVoir], act: [P.ImagerieCreer, P.ImagerieModifier], primary: 12.1 },

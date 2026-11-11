@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LabCard, LabLabel } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
 import { errorText } from '../data/lab.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Prélèvements : demandes à prélever puis à réceptionner, aperçu des étiquettes de tube. */
@@ -22,6 +23,10 @@ export class LabPrelevementsComponent {
 
   /** Demande ouverte depuis le tableau ou une étiquette scannée (?code=DEM-…). */
   readonly code = input<string>();
+  /** Étape du tiroir de demande : une seule demande (`code`), sans en-tête ni sélecteur. */
+  readonly embedded = input(false);
+  /** Une étape a avancé : le tiroir relit la demande. */
+  readonly changed = output<void>();
 
   protected readonly cards = signal<LabCard[] | null>(null);
   protected readonly picked = signal<string | null>(null);
@@ -32,7 +37,8 @@ export class LabPrelevementsComponent {
   protected readonly current = computed<LabCard | null>(() => {
     const list = this.cards() ?? [];
     const wanted = this.picked() ?? this.code();
-    return list.find((c) => c.code === wanted) ?? list[0] ?? null;
+    // Dans le tiroir, jamais une autre demande par défaut.
+    return list.find((c) => c.code === wanted) ?? (this.embedded() ? null : (list[0] ?? null));
   });
 
   constructor() {
@@ -47,6 +53,12 @@ export class LabPrelevementsComponent {
   }
 
   private load(): void {
+    if (this.embedded()) {
+      const code = this.code();
+      if (!code) return;
+      this.api.detail(code).subscribe({ next: (d) => { this.cards.set([d]); this.api.refreshCounts(); }, error: () => this.cards.set([]) });
+      return;
+    }
     this.api.collections().subscribe({
       next: (l) => {
         this.cards.set(l);
@@ -84,6 +96,7 @@ export class LabPrelevementsComponent {
         this.toast.success(`${message} à ${updated.status === 'Échantillon reçu' ? updated.received_at : updated.collected_at}.`);
         this.busy.set(false);
         this.load();
+        this.changed.emit();
       },
       error: (e) => {
         this.busy.set(false);

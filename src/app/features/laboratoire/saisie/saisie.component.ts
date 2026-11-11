@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
@@ -22,6 +22,9 @@ export class LabSaisieComponent {
   private readonly auth = inject(AuthService);
 
   readonly code = input<string>();
+  /** Étape du tiroir de demande : une seule demande, sans en-tête ni sélecteur. */
+  readonly embedded = input(false);
+  readonly changed = output<void>();
 
   protected readonly cards = signal<LabCard[] | null>(null);
   protected readonly picked = signal<string | null>(null);
@@ -30,6 +33,7 @@ export class LabSaisieComponent {
   protected readonly canModify = computed(() => this.auth.hasPermission(Permission.LaboratoireModifier));
 
   protected readonly currentCode = computed(() => {
+    if (this.embedded()) return this.code() ?? null;
     const list = this.cards() ?? [];
     const wanted = this.picked() ?? this.code();
     return (list.find((c) => c.code === wanted) ?? list[0])?.code ?? null;
@@ -40,7 +44,7 @@ export class LabSaisieComponent {
   });
 
   constructor() {
-    this.api.entry().subscribe({ next: (l) => this.cards.set(l), error: () => this.cards.set([]) });
+    if (!this.embedded()) this.api.entry().subscribe({ next: (l) => this.cards.set(l), error: () => this.cards.set([]) });
     effect(() => {
       const code = this.currentCode();
       untracked(() => {
@@ -61,6 +65,7 @@ export class LabSaisieComponent {
       next: (d) => {
         this.detail.set(d);
         this.api.refreshCounts();
+        this.changed.emit();
       },
       error: (e) => {
         this.toast.error(errorText(e));
@@ -78,7 +83,9 @@ export class LabSaisieComponent {
       next: () => {
         this.toast.success(`${d.patient.nom_complet} : résultats en attente de validation.`);
         this.api.refreshCounts();
-        void this.router.navigate(['/laboratoire/validation'], { queryParams: { code: d.code } });
+        this.busy.set(false);
+        if (this.embedded()) this.changed.emit();
+        else void this.router.navigate(['/laboratoire/suivi'], { queryParams: { demande: d.code, etape: 'validation' } });
       },
       error: (e) => {
         this.busy.set(false);

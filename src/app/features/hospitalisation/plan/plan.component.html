@@ -14,6 +14,9 @@
   </div>
 
   @if (plan(); as p) {
+    @if (!canAdmit()) {
+      <p class="notice" role="note"><mc-icon name="lock" aria-hidden="true"></mc-icon><span><strong>Lecture seule.</strong> Vous voyez l'occupation des lits. Admettre, transférer ou bloquer un lit demande le droit « Hospitalisation · créer ».</span></p>
+    }
     <div class="hp-bar">
       <div class="segmented" role="tablist" aria-label="Service">
         @for (s of p.services; track s.code) {
@@ -68,36 +71,8 @@
 }
 
 @if (admission(); as a) {
-  <aside class="adm-drawer" role="dialog" aria-label="Admission">
-    <div class="adm-drawer__head">
-      <div class="hp-title"><strong>Admission</strong><span class="adm-muted">Lit {{ a.bed.code }}</span></div>
-      <button type="button" class="btn btn--ghost" (click)="admission.set(null)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button>
-    </div>
-    <div class="adm-drawer__body">
-      <div class="hp-field">
-        <span>Patient</span>
-        @if (a.patient; as pt) {
-          <div class="hp-picked"><span><strong>{{ pt.name }}</strong><small class="adm-muted"> {{ pt.code }}</small></span>
-            @if (!a.bed.reserved) { <button type="button" class="btn btn--ghost" (click)="edit({ patient: null })">Changer</button> }</div>
-        } @else {
-          <input class="adm-input" placeholder="Nom, prénom ou identifiant" aria-label="Rechercher le patient" (input)="search($any($event.target).value)" />
-          @for (f of found(); track f.code) {
-            <button type="button" class="hp-pat" (click)="pick(f)"><strong>{{ f.name }}</strong><small class="adm-muted">{{ f.age ?? '?' }} ans · {{ f.code }}</small></button>
-          }
-        }
-      </div>
-      <label class="adm-field"><span>Motif d'hospitalisation</span>
-        <input class="adm-input" placeholder="Ex. Paludisme grave" [value]="a.motif" (input)="edit({ motif: $any($event.target).value })" /></label>
-      <div class="hp-field"><span>Médecin responsable</span>
-        <div class="chips">@for (d of plan()?.doctors; track d.id) { <button type="button" class="chip chip--sm" [class.chip--on]="a.doctorId === d.id" (click)="edit({ doctorId: d.id })">{{ d.name }}</button> }</div></div>
-      <div class="hp-field"><span>Sortie prévue</span>
-        <div class="chips">@for (n of plan()?.expected_days; track n) { <button type="button" class="chip chip--grow" [class.chip--on]="a.days === n" (click)="edit({ days: n })">{{ n }} jours</button> }</div></div>
-      <label class="adm-field"><span>Avance demandée (FCFA)</span>
-        <input class="adm-input" inputmode="numeric" [value]="a.advance" (input)="edit({ advance: $any($event.target).value })" />
-        <small class="adm-muted">Notée au séjour et déduite de la facture de sortie ; l'admission ne dépend pas du paiement en cas d'urgence.</small></label>
-    </div>
-    <div class="adm-drawer__foot"><button type="button" class="btn btn--primary btn--lg" [class.btn--off]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirmAdmission()">Admettre</button></div>
-  </aside>
+  <app-admission-drawer [initialBed]="a.bed" [candidates]="candidates()" [doctors]="plan()?.doctors ?? []" [expectedDays]="plan()?.expected_days ?? []"
+    [initialPatient]="a.patient" [locked]="!!a.bed.reserved" (closed)="admission.set(null)" (admitted)="admitted($event)" />
 }
 
 @if (transfer(); as t) {

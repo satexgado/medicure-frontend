@@ -17,6 +17,11 @@ export class NursingService {
     return this.http.get<NursePatient[]>(`${this.api}/nurse/patients`);
   }
 
+  /** Bandeau d'un patient, qu'il ait ou non un soin aujourd'hui. */
+  patient(code: string): Observable<NursePatient> {
+    return this.http.get<NursePatient>(`${this.api}/nurse/patients/${encodeURIComponent(code)}`);
+  }
+
   transmissions(): Observable<Transmission[]> {
     return this.http.get<Transmission[]>(`${this.api}/nurse/transmissions`);
   }

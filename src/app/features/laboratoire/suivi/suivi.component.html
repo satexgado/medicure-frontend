@@ -6,6 +6,10 @@
     </div>
     <div class="lab-filters">
       <button type="button" class="chip chip--sm" [class.chip--on]="urgentOnly()" [attr.aria-pressed]="urgentOnly()" (click)="toggleUrgent()">Urgents seulement</button>
+      <button type="button" class="chip chip--sm" [class.chip--on]="queue() === 'collect'" [attr.aria-pressed]="queue() === 'collect'" (click)="setQueue('collect')">À prélever · {{ counts().collections }}</button>
+      <button type="button" class="chip chip--sm" [class.chip--on]="queue() === 'entry'" [attr.aria-pressed]="queue() === 'entry'" (click)="setQueue('entry')">À saisir · {{ counts().entry }}</button>
+      <button type="button" class="chip chip--sm" [class.chip--on]="queue() === 'validate'" [attr.aria-pressed]="queue() === 'validate'" (click)="setQueue('validate')">À valider · {{ counts().validation }}</button>
+      @if (canLot()) { <button type="button" class="btn btn--secondary btn--sm" (click)="openLot(true)"><mc-icon name="verified" aria-hidden="true"></mc-icon>Valider un lot</button> }
       @if (board(); as b) {
         <select class="lab-select" aria-label="Service" [value]="service()" (change)="setService($any($event.target).value)">
           <option value="">Tous services</option>
@@ -30,7 +34,7 @@
   }
 
   <div class="lab-board">
-    @for (c of board()?.columns ?? []; track c.title) {
+    @for (c of columns(); track c.title) {
       <section class="lab-col" [attr.aria-label]="c.title">
         <header><strong>{{ c.title }}</strong><span class="lab-col__count">{{ c.cards.length }}</span></header>
         @for (d of c.cards; track d.code) {
@@ -54,5 +58,11 @@
       </section>
     }
   </div>
-  @if (demande(); as code) { <app-lab-demande [code]="code" (closed)="openDemande(null)" /> }
+  @if (demande(); as code) { <app-lab-demande [code]="code" [etape]="etape() ?? null" (closed)="openDemande(null)" (changed)="load()" /> }
+  @if (lot() && canLot()) {
+    <div class="lab-lot" role="dialog" aria-modal="true" aria-label="Valider un lot">
+      <div class="lab-lot__bar"><span></span><button type="button" class="btn btn--ghost" (click)="openLot(false)"><mc-icon name="close" aria-hidden="true"></mc-icon>Fermer</button></div>
+      <app-lab-validation />
+    </div>
+  }
 </div>

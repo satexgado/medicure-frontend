@@ -9,7 +9,9 @@
         <span class="er-count" [style.background]="style(c.level).bg" [style.color]="style(c.level).fg" [attr.aria-label]="'Niveau ' + c.level + ' : ' + c.count">{{ c.level }} · {{ c.count }}</span>
       }
       @if (canRegister()) {
-        <a class="btn er-new" routerLink="/urgences/arrivee"><mc-icon name="add" aria-hidden="true"></mc-icon>Nouvelle arrivée</a>
+        <button type="button" class="btn er-new" (click)="openArrival(true)"><mc-icon name="add" aria-hidden="true"></mc-icon>Nouvelle arrivée<kbd class="kbd">N</kbd></button>
+      } @else {
+        <span class="adm-muted">Enregistrer une arrivée demande le droit « Urgences · créer ».</span>
       }
     </div>
   </div>
@@ -61,4 +63,8 @@
       }
     </div>
   </div>
+}
+
+@if (arrivee() && canRegister() && !wall()) {
+  <app-er-arrival-drawer (closed)="openArrival(false)" (saved)="arrived($event)" />
 }

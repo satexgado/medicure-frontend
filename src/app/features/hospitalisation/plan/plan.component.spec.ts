@@ -18,7 +18,7 @@ describe('PlanComponent (plan des lits)', () => {
   let http: HttpTestingController;
   let page: {
     rooms: () => { name: string; beds: PlanBed[] }[]; service: { set: (s: string) => void }; admission: () => { bed: PlanBed; motif: string } | null; transfer: () => { from: PlanBed; to: PlanBed } | null;
-    canConfirm: () => boolean; click: (b: PlanBed) => void; edit: (p: object) => void; dragStart: (b: PlanBed, e: DragEvent) => void; drop: (b: PlanBed, e: DragEvent) => void; title: (b: PlanBed) => string;
+    candidates: () => PlanBed[]; click: (b: PlanBed) => void; edit: (p: object) => void; dragStart: (b: PlanBed, e: DragEvent) => void; drop: (b: PlanBed, e: DragEvent) => void; title: (b: PlanBed) => string;
   };
 
   function open(permissions: string[]) {
@@ -55,7 +55,7 @@ describe('PlanComponent (plan des lits)', () => {
     open(['hospitalisation.creer']);
     page.click(PLAN.beds[1]);
     expect(page.admission()?.bed.code).toBe('101 B');
-    expect(page.canConfirm()).toBe(false); // ni patient ni motif
+    expect(page.candidates().map((b) => b.code)).toEqual(['101 B']); // lits libres du même service
   });
 
   it('glisser un patient vers un lit libre ouvre le transfert, mais pas vers un lit occupé ni sans le droit de modifier', () => {

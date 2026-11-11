@@ -112,6 +112,10 @@
 
 // ---- Deux colonnes : liste + aperçu / signature ----
 .lab-split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-6); align-items: start; &--valid { grid-template-columns: minmax(0, 1fr) 340px; } }
+// Étape intégrée au tiroir de demande (780 px) : une seule colonne ; mode « Valider un lot » : tiroir large.
+.ld__step-body .lab-split, .lab-lot .lab-split { grid-template-columns: 1fr; }
+.lab-lot { position: fixed; inset: 0; z-index: var(--z-drawer); background: var(--color-bg); overflow-y: auto; padding: var(--space-5); }
+.lab-lot__bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
 .lab-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 
 .lab-panel {

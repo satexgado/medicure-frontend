@@ -69,6 +69,7 @@ export class NavModel {
       case 'labCollections': return this.lab.counts().first?.collections ?? null;
       case 'labEntry': return this.lab.counts().first?.entry ?? null;
       case 'labValidation': return this.lab.counts().first?.validation ?? null;
+      case 'labQueue': { const f = this.lab.counts().first; return f?.validation ?? f?.entry ?? f?.collections ?? null; }
       case 'cashToCollect': return this.cash.counts().first?.to_collect ?? null;
       case 'cashUnpaid': return this.cash.counts().first?.unpaid ?? null;
       case 'homeNew': return this.home.counts().first?.new ?? null;
@@ -90,6 +91,8 @@ export class NavModel {
       case 'labCollections': return this.lab.counts().collections;
       case 'labEntry': return this.lab.counts().entry;
       case 'labValidation': return this.lab.counts().validation;
+      // Une seule entrée « Suivi des demandes » : la somme des trois files (prélever, saisir, valider).
+      case 'labQueue': { const c = this.lab.counts(); return c.collections + c.entry + c.validation; }
       case 'cashToCollect': return this.cash.counts().to_collect;
       case 'cashUnpaid': return this.cash.counts().unpaid;
       case 'homeNew': return this.home.counts().new;

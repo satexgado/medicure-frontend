@@ -1,5 +1,6 @@
-<div class="page page--wide">
+<div [class.page]="!embedded()" [class.page--wide]="!embedded()">
   @if (detail(); as d) {
+    @if (!embedded()) {
     <div class="lab-head">
       <div>
         <span class="page__eyebrow">{{ d.code }} · {{ d.presc }} · {{ d.age_sexe }}</span>
@@ -11,6 +12,7 @@
         }
       </div>
     </div>
+    }
 
     <section class="panel panel--flush">
       <div class="lab-row lab-row--head"><span>Paramètre</span><span>Valeur</span><span>Unité</span><span>Référence</span><span>Antérieur</span><span>Commentaire</span></div>
@@ -39,7 +41,7 @@
         <button type="button" class="btn btn--primary btn--lg" [disabled]="!complete() || busy() || !d.editable" (click)="submit()">Envoyer en validation</button>
       }
     </div>
-  } @else if (cards() !== null) {
+  } @else if (cards() !== null || embedded()) {
     <div class="empty"><strong>Aucune demande à saisir</strong><span>Les demandes apparaissent ici une fois l'échantillon reçu.</span></div>
   }
 </div>

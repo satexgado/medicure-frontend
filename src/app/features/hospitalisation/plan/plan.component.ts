@@ -4,25 +4,22 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
-import { toAmount, fcfa } from '../../caisse/data/cash.util';
+import { fcfa } from '../../caisse/data/cash.util';
 import { Admissible, BED_STYLE, BedStatus, HospitalPlan, PlanBed } from '../data/hospital.model';
 import { HospitalService } from '../data/hospital.service';
+import { AdmissionDrawerComponent } from '../admission/admission-drawer.component';
 import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 interface Admission {
   bed: PlanBed;
   patient: Admissible | null;
-  motif: string;
-  doctorId: number | null;
-  days: number;
-  advance: string;
 }
 
 /** Plan des lits : occupation par service, admission (clic sur un lit libre), transfert par glisser-déposer avec motif, lit prêt après nettoyage. */
 @Component({
   selector: 'app-hospital-plan',
-  imports: [IconComponent, ConfirmModalComponent],
+  imports: [IconComponent, ConfirmModalComponent, AdmissionDrawerComponent],
   templateUrl: './plan.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -40,23 +37,23 @@ export class PlanComponent {
   protected readonly blocking = signal<{ bed: PlanBed; unblock: boolean } | null>(null);
   protected readonly blockReason = signal('');
   protected readonly admission = signal<Admission | null>(null);
-  protected readonly found = signal<Admissible[]>([]);
   protected readonly transfer = signal<{ from: PlanBed; to: PlanBed } | null>(null);
   protected readonly reason = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly canAdmit = computed(() => this.auth.hasPermission(Permission.HospitalisationCreer));
   protected readonly canEdit = computed(() => this.auth.hasPermission(Permission.HospitalisationModifier));
   private dragged: PlanBed | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly current = computed(() => this.plan()?.services.find((s) => s.code === this.service()) ?? null);
   protected readonly rooms = computed(() => {
     const beds = (this.plan()?.beds ?? []).filter((b) => b.service === this.service());
     return [...new Set(beds.map((b) => b.room))].map((name) => ({ name, beds: beds.filter((b) => b.room === name) }));
   });
-  protected readonly canConfirm = computed(() => {
+  /** Lits proposés dans le tiroir : les lits libres du service du lit touché (un lit réservé n'a pas d'alternative). */
+  protected readonly candidates = computed(() => {
     const a = this.admission();
-    return !!a && !!a.patient && a.motif.trim().length >= 3 && a.doctorId !== null && !this.busy();
+    if (!a) return [];
+    return a.bed.status === 'reserve' ? [a.bed] : (this.plan()?.beds ?? []).filter((b) => b.status === 'libre' && b.service === a.bed.service);
   });
 
   constructor() {
@@ -155,41 +152,12 @@ export class PlanComponent {
   // ---- Admission ----
 
   private openAdmission(bed: PlanBed, patient: Admissible | null): void {
-    this.found.set([]);
-    this.admission.set({ bed, patient, motif: patient ? 'Bilan programmé' : '', doctorId: this.plan()?.doctors[0]?.id ?? null, days: 3, advance: '50000' });
+    this.admission.set({ bed, patient });
   }
 
-  protected edit(patch: Partial<Admission>): void {
-    this.admission.update((a) => (a ? { ...a, ...patch } : a));
-  }
-
-  /** Recherche d'un patient à admettre, après une courte pause de saisie. */
-  protected search(value: string): void {
-    clearTimeout(this.timer);
-    if (value.trim().length < 2) return this.found.set([]);
-    this.timer = setTimeout(() => this.api.admissible(value.trim()).subscribe({ next: (l) => this.found.set(l), error: () => this.found.set([]) }), 300);
-  }
-
-  protected pick(p: Admissible): void {
-    this.edit({ patient: p });
-    this.found.set([]);
-  }
-
-  protected confirmAdmission(): void {
-    const a = this.admission();
-    if (!a || !a.patient || a.doctorId === null || !this.canConfirm()) return;
-    this.busy.set(true);
-    this.api.admit({ bed_id: a.bed.id, patient: a.patient.code, motif: a.motif.trim(), practitioner_id: a.doctorId, expected_days: a.days, advance: toAmount(a.advance) }).subscribe({
-      next: (r) => {
-        this.busy.set(false);
-        this.plan.set(r.plan);
-        this.admission.set(null);
-        this.toast.success(`Admission enregistrée. Avance de ${fcfa(toAmount(a.advance))} notée au dossier de séjour.`);
-      },
-      error: (e) => {
-        this.busy.set(false);
-        this.toast.error(errorText(e));
-      },
-    });
+  /** Le tiroir d'admission (composant partagé avec la visite d'urgences) a admis : le plan se met à jour. */
+  protected admitted(e: { plan: HospitalPlan }): void {
+    this.plan.set(e.plan);
+    this.admission.set(null);
   }
 }

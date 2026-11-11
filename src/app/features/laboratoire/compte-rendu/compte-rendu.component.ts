@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -21,16 +21,21 @@ export class LabCompteRenduComponent {
   private readonly auth = inject(AuthService);
 
   readonly code = input<string>();
+  readonly embedded = input(false);
+  readonly changed = output<void>();
 
   protected readonly list = signal<LabDetail[] | null>(null);
   protected readonly picked = signal<string | null>(null);
   protected readonly report = signal<LabReport | null>(null);
   protected readonly busy = signal(false);
+  protected readonly canTransmit = computed(() => this.auth.hasPermission(Permission.LaboratoireValider));
+  /** Validé mais pas encore transmis au prescripteur. */
+  protected readonly toTransmit = computed(() => (this.list() ?? []).find((r) => r.code === this.currentCode())?.stage === 5);
   protected readonly canExport = computed(() => this.auth.hasPermission(Permission.LaboratoireExporter));
   protected readonly currentCode = computed(() => {
     const rows = this.list() ?? [];
     const wanted = this.picked() ?? this.code();
-    return (rows.find((r) => r.code === wanted) ?? rows[0])?.code ?? null;
+    return (rows.find((r) => r.code === wanted) ?? (this.embedded() ? null : rows[0]))?.code ?? null;
   });
 
   constructor() {
@@ -41,6 +46,25 @@ export class LabCompteRenduComponent {
         if (code) this.api.report(code).subscribe({ next: (r) => this.report.set(r), error: (e) => this.toast.error(errorText(e)) });
         else this.report.set(null);
       });
+    });
+  }
+
+  /** Transmet le résultat validé au prescripteur (même appel que le bouton du tableau de suivi). */
+  protected transmit(): void {
+    const code = this.currentCode();
+    if (!code || this.busy()) return;
+    this.busy.set(true);
+    this.api.transmit(code).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.toast.success('Résultats transmis au prescripteur.');
+        this.api.published().subscribe({ next: (r) => this.list.set(r), error: () => undefined });
+        this.changed.emit();
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.toast.error(errorText(e));
+      },
     });
   }
 

@@ -139,11 +139,32 @@
           </div>
           @if (v.orientation_note) {
             <div class="er-note"><mc-icon name="info" aria-hidden="true"></mc-icon><span>{{ v.orientation_note }}</span>
-              @if (v.orientation === 'hosp') { <a routerLink="/hospitalisation/plan">Ouvrir le plan des lits</a> }
               <a routerLink="/urgences/tableau">Retour au tableau</a></div>
+          }
+          @if (v.orientation === 'hosp') {
+            <div class="er-note er-note--admit">
+              <mc-icon name="bed" aria-hidden="true"></mc-icon>
+              @if (admittedStay(); as stay) {
+                <span>Patient admis en hospitalisation.</span><a [routerLink]="['/hospitalisation/sejour', stay]">Ouvrir le séjour</a>
+              } @else if (canAdmit()) {
+                <span><strong>Admission à préparer.</strong> Choisissez le lit : patient, motif et médecin sont repris de cette visite.</span>
+                <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="openAdmission()">Admettre…</button>
+              } @else {
+                <mc-missing-right title="L'admission demande le droit d'admettre." right="Hospitalisation · créer" />
+              }
+            </div>
           }
         </section>
       </div>
     </div>
   </div>
+
+  @if (admitting() && admitPlan(); as plan) {
+    @if (freeBeds()[0]; as first) {
+      <app-admission-drawer [initialBed]="first" [candidates]="freeBeds()" [doctors]="plan.doctors" [expectedDays]="plan.expected_days"
+        [initialPatient]="v.patient_code ? { code: v.patient_code, name: v.name, age: null, sex: v.sex } : null" [locked]="!!v.patient_code"
+        [initialMotif]="v.motif ?? ''" [initialDoctorId]="visitDoctor()" [knownAllergies]="v.patient_info.linked ? (v.patient_info.allergies ?? []) : null"
+        [origin]="'visite ' + v.code" (closed)="admitting.set(false)" (admitted)="admitted($event)" />
+    }
+  }
 }

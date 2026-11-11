@@ -252,22 +252,22 @@ describe('QuickJumpComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     const input = el.querySelector<HTMLInputElement>('input')!;
-    input.value = 'prelev';
+    input.value = 'suivi des dem';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     const labels = Array.from(el.querySelectorAll('[role="option"] .qj__label')).map((n) => n.textContent);
-    expect(labels).toEqual(['Prélèvements']);
+    expect(labels).toEqual(['Suivi des demandes']);
 
     input.value = 'utilisateurs';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(el.querySelector('.qj__empty')).not.toBeNull(); // pas le droit : l'écran n'est pas proposé
 
-    input.value = 'prelev';
+    input.value = 'suivi des dem';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(navigate).toHaveBeenCalledWith('/laboratoire/prelevements');
+    expect(navigate).toHaveBeenCalledWith('/laboratoire/suivi');
     expect(closed).toHaveBeenCalled();
   });
 });

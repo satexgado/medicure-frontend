@@ -1,20 +1,33 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
+import { LabCompteRenduComponent } from '../compte-rendu/compte-rendu.component';
+import { LabCorrectionsComponent } from '../corrections/corrections.component';
 import { LabDetail } from '../data/lab.model';
 import { LabService } from '../data/lab.service';
+import { LabPrelevementsComponent } from '../prelevements/prelevements.component';
+import { LabSaisieComponent } from '../saisie/saisie.component';
+import { LabValidationComponent } from '../validation/validation.component';
 
-interface Step { key: string; label: string; path: string; right: Permission }
+export type StepKey = 'prelevement' | 'saisie' | 'validation' | 'compte-rendu' | 'correction';
 
-const STEPS: Step[] = [
-  { key: 'prelevement', label: 'Prélèvement', path: 'prelevements', right: Permission.LaboratoireVoir },
-  { key: 'saisie', label: 'Saisie', path: 'saisie', right: Permission.LaboratoireVoir },
-  { key: 'validation', label: 'Validation', path: 'validation', right: Permission.LaboratoireValider },
-  { key: 'compte-rendu', label: 'Compte rendu', path: 'compte-rendu', right: Permission.LaboratoireVoir },
-  { key: 'correction', label: 'Correction', path: 'corrections', right: Permission.LaboratoireValider },
+interface Step {
+  key: StepKey;
+  label: string;
+  /** Droit pour AGIR dans l'étape (au moins un) ; sans lui, la phrase de droit s'affiche. */
+  right: Permission[];
+  /** Rang du circuit à partir duquel l'étape s'ouvre (les étapes futures sont désactivées). */
+  from: number;
+}
+
+export const STEPS: Step[] = [
+  { key: 'prelevement', label: 'Prélèvement', right: [Permission.LaboratoireVoir], from: 0 },
+  { key: 'saisie', label: 'Saisie', right: [Permission.LaboratoireModifier, Permission.LaboratoireValider], from: 2 },
+  { key: 'validation', label: 'Validation', right: [Permission.LaboratoireValider], from: 4 },
+  { key: 'compte-rendu', label: 'Compte rendu', right: [Permission.LaboratoireVoir], from: 5 },
+  { key: 'correction', label: 'Correction', right: [Permission.LaboratoireValider], from: 5 },
 ];
 
 /** Étape en cours selon le rang de la demande dans le circuit (0-1 prélèvement, 2-3 saisie, 4 validation, 5-6 compte rendu). */
@@ -23,14 +36,14 @@ export function currentStep(stage: number): number {
 }
 
 /**
- * Tiroir d'une demande d'analyses, ouvert depuis le tableau de suivi (`?demande=DEM-…` : Retour le ferme). Il rassemble l'en-tête
- * (patient, prescripteur et son téléphone, service, renseignements cliniques), la barre des étapes (chaque étape ouvre l'écran où la faire)
- * et, pour qui a le droit de les voir, les résultats. Un profil en lecture seule suit la demande SANS voir aucune valeur (le serveur les retient
- * jusqu'à la validation).
+ * Tiroir d'une demande d'analyses, ouvert depuis le tableau de suivi (`?demande=DEM-…&etape=…` : Retour le ferme). En-tête (patient, prescripteur
+ * et son téléphone, service, renseignements cliniques), barre d'étapes (les futures sont désactivées, une étape passée se relit d'un clic) et,
+ * dessous, l'étape elle-même : les composants des anciens écrans (prélèvements, saisie, validation, compte rendu, corrections) en mode intégré.
+ * Un profil en lecture seule suit les étapes SANS voir aucune valeur avant la validation (le serveur les retient).
  */
 @Component({
   selector: 'app-lab-demande',
-  imports: [RouterLink, IconComponent, PatientLinkDirective],
+  imports: [IconComponent, PatientLinkDirective, LabPrelevementsComponent, LabSaisieComponent, LabValidationComponent, LabCompteRenduComponent, LabCorrectionsComponent],
   template: `
     <div class="ld-backdrop" (click)="closed.emit()"></div>
     <aside class="ld" role="dialog" aria-modal="true" [attr.aria-label]="'Demande ' + code()">
@@ -55,33 +68,26 @@ export function currentStep(stage: number): number {
             @if (d.clinical_info) { <p class="notice"><mc-icon name="info" aria-hidden="true"></mc-icon><span>{{ d.clinical_info }}</span></p> }
           </section>
 
-          <nav class="ld__steps" aria-label="Étapes de la demande">
+          <div class="ld__steps" role="tablist" aria-label="Étapes de la demande">
             @for (s of steps; track s.key; let i = $index) {
-              @if (can(s)) {
-                <a class="ld__step" [class.ld__step--on]="i === current()" [class.ld__step--past]="i < current()" [routerLink]="['/laboratoire', s.path]" [queryParams]="{ code: d.code }" [attr.aria-current]="i === current() ? 'step' : null">
-                  <span class="ld__n">{{ i + 1 }}</span>{{ s.label }}
-                </a>
-              } @else {
-                <span class="ld__step ld__step--off" [attr.title]="'Il faut le droit « ' + s.right + ' »'"><mc-icon name="lock" aria-hidden="true"></mc-icon>{{ s.label }}</span>
-              }
+              <button type="button" role="tab" class="ld__step" [class.ld__step--on]="shown() === s.key" [class.ld__step--past]="i < current() && shown() !== s.key"
+                [disabled]="d.stage < s.from" [attr.aria-selected]="shown() === s.key" [attr.aria-current]="i === current() ? 'step' : null" (click)="choose(s.key)">
+                <span class="ld__n">{{ i + 1 }}</span>{{ s.label }}
+              </button>
             }
-          </nav>
+          </div>
 
-          <section aria-label="Résultats">
-            <strong class="ld__h">Résultats</strong>
-            @if (hasValues()) {
-              @for (r of d.results; track r.id) {
-                <div class="ld__row" [class.ld__row--crit]="r.flag === 'C'">
-                  <span>{{ r.label }}<small>{{ r.test }}</small></span>
-                  <strong class="mono">{{ r.value ?? '—' }} {{ r.unit }}</strong>
-                  <span class="ld__muted">{{ r.ref }}</span>
-                  @if (r.flag) { <span class="lab-flag" [class.lab-flag--crit]="r.flag === 'C'">{{ r.flag }}</span> }
-                </div>
-              }
-            } @else if (d.results.length) {
-              <p class="ld__muted"><mc-icon name="lock" aria-hidden="true"></mc-icon> Les valeurs ne s’affichent qu’après validation par le biologiste.</p>
+          <section class="ld__step-body" [attr.aria-label]="'Étape ' + shown()">
+            @if (!allowed()) {
+              <p class="notice" role="note"><mc-icon name="lock" aria-hidden="true"></mc-icon><span>{{ lockedText() }}</span></p>
             } @else {
-              <p class="ld__muted">Pas encore de résultat : l’échantillon n’a pas été réceptionné.</p>
+              @switch (shown()) {
+                @case ('prelevement') { <app-lab-prelevements [code]="code()" [embedded]="true" (changed)="refresh()" /> }
+                @case ('saisie') { <app-lab-saisie [code]="code()" [embedded]="true" (changed)="refresh()" /> }
+                @case ('validation') { <app-lab-validation [code]="code()" [embedded]="true" (changed)="refresh()" /> }
+                @case ('compte-rendu') { <app-lab-compte-rendu [code]="code()" [embedded]="true" (changed)="refresh()" /> }
+                @case ('correction') { <app-lab-corrections [code]="code()" [embedded]="true" (changed)="refresh()" /> }
+              }
             }
           </section>
         </div>
@@ -103,23 +109,24 @@ export function currentStep(stage: number): number {
     .ld__who { display: flex; flex-direction: column; gap: var(--space-1); }
     .ld__name { font-size: var(--text-xl); }
     .ld__muted { color: var(--color-text-secondary); font-size: var(--text-sm); margin: 0; }
-    .ld__h { display: block; margin-bottom: var(--space-2); }
     .ld__steps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .ld__step { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); color: var(--color-text-primary); text-decoration: none; background: var(--color-surface); }
+    .ld__step { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); color: var(--color-text-primary); background: var(--color-surface); font: inherit; cursor: pointer; }
+    .ld__step:disabled { color: var(--color-text-tertiary); background: var(--color-surface-2); cursor: not-allowed; }
     .ld__step--on { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
     .ld__step--past { background: var(--color-accent-tint); color: var(--color-accent-text); }
-    .ld__step--off { color: var(--color-text-tertiary); background: var(--color-surface-2); }
     .ld__n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-primary); font-size: var(--text-xs); font-weight: var(--font-weight-bold); }
-    .ld__row { display: grid; grid-template-columns: 1fr auto auto auto; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
-    .ld__row small { display: block; color: var(--color-text-tertiary); }
-    .ld__row--crit { color: var(--color-danger-text); }
-    @media (max-width: 720px) { .ld { width: 100vw; } .ld__row { grid-template-columns: 1fr auto; } }
+    .ld__step-body { min-width: 0; }
+    @media (max-width: 720px) { .ld { width: 100vw; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DemandeDrawerComponent {
   readonly code = input.required<string>();
+  /** Étape demandée par l'adresse (`?etape=`) ; sinon l'étape en cours de la demande. */
+  readonly etape = input<string | null>(null);
   readonly closed = output<void>();
+  /** Une étape a avancé : le tableau de suivi se recharge. */
+  readonly changed = output<void>();
 
   private readonly api = inject(LabService);
   private readonly auth = inject(AuthService);
@@ -128,14 +135,44 @@ export class DemandeDrawerComponent {
   protected readonly steps = STEPS;
   protected readonly detail = signal<LabDetail | null>(null);
   protected readonly failed = signal(false);
+  /** Étape ouverte à la main ; sinon on suit l'étape en cours (elle avance quand la demande avance). */
+  private readonly picked = signal<StepKey | null>(null);
   protected readonly current = computed(() => currentStep(this.detail()?.stage ?? 0));
-  /** Des valeurs sont-elles réellement servies ? (le serveur les retient aux profils en lecture seule avant la validation) */
-  protected readonly hasValues = computed(() => (this.detail()?.results ?? []).some((r) => r.value !== null));
+  protected readonly shown = computed<StepKey>(() => {
+    const d = this.detail();
+    const wanted = this.picked() ?? (STEPS.find((s) => s.key === this.etape())?.key ?? null);
+    const step = STEPS.find((s) => s.key === wanted);
+    if (step && d && d.stage >= step.from) return step.key;
+    return STEPS[this.current()].key;
+  });
+  private readonly step = computed(() => STEPS.find((s) => s.key === this.shown())!);
+  /** A-t-on le droit d'AGIR dans cette étape ? Sans lui : phrase de droit, jamais un écran vide ou une valeur. */
+  protected readonly allowed = computed(() => {
+    const d = this.detail();
+    const s = this.step();
+    const may = s.right.some((p) => this.auth.hasPermission(p));
+    // Une demande validée se relit avec « voir » ; avant, les valeurs exigent saisir ou valider.
+    if (s.key === 'saisie' && d && d.stage >= 5) return this.auth.hasPermission(Permission.LaboratoireVoir);
+    return may;
+  });
+  protected readonly lockedText = computed(() => {
+    const s = this.step();
+    return s.right.length === 1 && s.right[0] === Permission.LaboratoireVoir
+      ? 'Il faut le droit « Laboratoire · voir ».'
+      : s.key === 'saisie'
+        ? 'Les valeurs ne s’affichent qu’après validation par le biologiste (droit « Laboratoire · modifier » pour les saisir). La demande reste suivie.'
+        : s.key === 'validation'
+          ? 'Signer demande le droit « Laboratoire · valider ». La demande reste « À valider ».'
+          : 'Il faut le droit « Laboratoire · valider ».';
+  });
 
   constructor() {
     effect(() => {
       this.code();
-      untracked(() => this.load());
+      untracked(() => {
+        this.picked.set(null);
+        this.load();
+      });
     });
     // Le focus entre dans le tiroir à l'ouverture ; Échap le ferme.
     queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>('.icon-btn')?.focus());
@@ -146,8 +183,15 @@ export class DemandeDrawerComponent {
     inject(DestroyRef).onDestroy(() => document.removeEventListener('keydown', onKey));
   }
 
-  protected can(step: Step): boolean {
-    return this.auth.hasPermission(step.right);
+  protected choose(key: StepKey): void {
+    this.picked.set(key);
+  }
+
+  /** Une étape a avancé : on relit la demande, l'étape en cours suit, et le tableau se recharge. */
+  protected refresh(): void {
+    this.picked.set(null);
+    this.load();
+    this.changed.emit();
   }
 
   protected load(): void {

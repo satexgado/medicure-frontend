@@ -12,6 +12,10 @@ export interface NursePatient {
   day?: number | null;
   doctor?: string | null;
   bed?: string | null;
+  /** Où se trouve le patient : lit du séjour, passage d'urgences (`Urg.`, box, niveau), ou externe (`Ext.`). */
+  place?: { kind: 'lit' | 'urgences' | 'externe'; label: string; box?: string | null; level?: number | null };
+  /** Faux : dossier provisoire sans allergie saisie, à écrire « non renseignées » (jamais « aucune »). */
+  allergies_known?: boolean;
 }
 
 export interface NurseTask {

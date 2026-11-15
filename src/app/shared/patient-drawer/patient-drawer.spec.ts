@@ -157,6 +157,21 @@ describe('PatientDrawerComponent', () => {
     http.verify();
   });
 
+  it('le ruban « Parcours aujourd’hui » ne s’affiche que si le serveur l’envoie, avec l’étape en cours annoncée', () => {
+    const { el, open } = setup([Permission.CaisseVoir]);
+    open(summary({ parcours: [{ key: 'attente', label: 'Attente médecin', state: 'done', since: '09:20' }, { key: 'caisse', label: 'Caisse', state: 'active', since: '09:50' }] }));
+    const text = el().textContent ?? '';
+    expect(text).toContain('Parcours aujourd’hui');
+    expect(Array.from(el().querySelectorAll('.pd__journey li')).map((l) => l.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Attente médecin09:20 (fait)', 'Caisse09:50 (en cours)']);
+    expect(el().querySelector('.pd__step--active')?.getAttribute('aria-current')).toBe('step');
+  });
+
+  it('sans la section « parcours » du serveur, aucun ruban', () => {
+    const { el, open } = setup([Permission.CaisseVoir]);
+    open(summary({}));
+    expect(el().textContent).not.toContain('Parcours aujourd’hui');
+  });
+
   it('un profil clinique voit la bande d’allergies, les antécédents et les constantes hors norme signalées', () => {
     const { el, open } = setup([Permission.DossierMedicalVoir]);
     open(summary({ clinique: clinical }));

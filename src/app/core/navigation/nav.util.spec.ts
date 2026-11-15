@@ -73,7 +73,8 @@ describe('bloc « Principal » et sections', () => {
 
   it('suit les permissions de la personne, pas un nom de rôle', () => {
     const caissier = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
-    expect(principalItems(caissier).map((i) => i.path)).toEqual(['/caisse/jour', '/caisse/operations']);
+    // « Parcours des patients » (écran d'orientation, rang bas) suit les écrans du métier.
+    expect(principalItems(caissier).map((i) => i.path)).toEqual(['/caisse/jour', '/caisse/operations', '/parcours']);
     expect(principalItems(NAV_ITEMS.filter((i) => i.permissions.length === 0))).toEqual([]);
   });
 
@@ -86,7 +87,7 @@ describe('bloc « Principal » et sections', () => {
     const caisse = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
     const principal = principalItems(caisse, ['/caisse/operations', '/aide', '/pharmacie/catalogue']);
     // La journée épinglée passe devant « À encaisser » ; l'Aide et l'écran non permis sont ignorés.
-    expect(principal.map((i) => i.path)).toEqual(['/caisse/operations', '/caisse/jour']);
+    expect(principal.map((i) => i.path)).toEqual(['/caisse/operations', '/caisse/jour', '/parcours']);
   });
 
   it('au-delà de 4 épinglés, seuls les épinglés restent', () => {
@@ -119,7 +120,8 @@ describe('quotidien (droit d’agir) et « Autres écrans »', () => {
   it('une personne en lecture seule à la caisse (direction, comptable) ne reçoit pas « À encaisser » en Principal', () => {
     const visible = seen([Permission.CaisseVoir, Permission.DirectionVoir]);
     const { daily, others } = splitDaily(visible, permsOf(Permission.DirectionVoir));
-    expect(principalItems(daily, [], visible).map((i) => i.path)).toEqual(['/direction/generale', '/direction/medicale']);
+    // La direction voit aussi le parcours des patients (écran d'orientation) en 3ᵉ position.
+    expect(principalItems(daily, [], visible).map((i) => i.path)).toEqual(['/direction/generale', '/direction/medicale', '/parcours']);
     expect(others.map((i) => i.path)).toEqual(['/caisse/jour', '/caisse/impayes', '/caisse/operations', '/caisse/cloture']);
   });
 

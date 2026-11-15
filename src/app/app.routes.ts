@@ -1,6 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/permission.guard';
+import { authGuard, permissionGuard } from './core/guards/permission.guard';
+import { FLOW_ENTRY } from './features/parcours/flow.store';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,8 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent) },
       // Page de style vivante (jetons, composants, icônes, clair et sombre) : en développement seulement.
       ...(isDevMode() ? [{ path: 'design-system', loadComponent: () => import('./features/design-system/design-system.component').then((m) => m.DesignSystemComponent) }] : []),
+      // Parcours : « Qui est où ? » (le serveur filtre ensuite chaque couloir par son droit « voir »).
+      { path: 'parcours', canActivate: [permissionGuard], data: { permissions: FLOW_ENTRY }, loadComponent: () => import('./features/parcours/parcours.component').then((m) => m.ParcoursComponent) },
       { path: 'aide', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'aide/:slug', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'compte', loadComponent: () => import('./features/compte/compte.component').then((m) => m.CompteComponent) },

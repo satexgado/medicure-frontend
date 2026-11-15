@@ -70,6 +70,14 @@ export interface SummaryStay {
   room: string | null;
 }
 
+/** Étape du parcours du jour (absent sans droit de voir une station, ou si le patient n'en a touché aucune aujourd'hui). */
+export interface SummaryJourneyStep {
+  key: string;
+  label: string;
+  state: 'active' | 'done';
+  since: string | null;
+}
+
 export interface PatientSummary {
   identite: SummaryIdentity;
   administratif?: SummaryAdministrative;
@@ -77,4 +85,5 @@ export interface PatientSummary {
   solde?: SummaryBalance;
   clinique?: SummaryClinical;
   sejour?: SummaryStay | null;
+  parcours?: SummaryJourneyStep[];
 }

@@ -90,6 +90,11 @@ export interface NavItem {
   primary?: number;
   /** L'entrée ouvre une autre coque (application mobile du soignant). */
   external?: boolean;
+  /**
+   * Écran d'orientation sans geste propre (ex. « Parcours des patients ») : toujours dans le quotidien de qui le voit, mais il ne compte pas
+   * comme un endroit où la personne AGIT — un profil purement consultatif garde donc tout son menu (voir `splitDaily`).
+   */
+  ambient?: boolean;
 }
 
 /** Nombre d'entrées du bloc « Principal » (les épinglés passent d'abord, les écrans par défaut complètent jusque-là). */
@@ -108,6 +113,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Aide', icon: 'help', path: '/aide', group: 'footer', permissions: [] },
   { label: 'Mon compte', icon: 'manage_accounts', path: '/compte', group: 'footer', permissions: [] },
 
+  { label: 'Parcours des patients', icon: 'timeline', path: '/parcours', group: 'agenda', permissions: [P.AgendaVoir, P.CaisseVoir, P.DossierMedicalVoir, P.LaboratoireVoir, P.ImagerieVoir, P.PharmacieVoir, P.UrgencesVoir], primary: 24, match: ['/parcours'], ambient: true },
   { label: 'Ma journée', icon: 'today', path: '/secretariat/journee', group: 'agenda', permissions: [P.AgendaVoir], act: [P.AgendaModifier], badge: 'toConfirm', primary: 8 },
   { label: 'Agenda', icon: 'calendar_month', path: '/secretariat/agenda', group: 'agenda', permissions: [P.AgendaVoir], act: [P.AgendaCreer, P.AgendaModifier] },
   { label: "Liste d'attente", icon: 'hourglass_top', path: '/secretariat/attente', group: 'agenda', permissions: [P.AgendaVoir], act: [P.AgendaCreer, P.AgendaModifier], badge: 'waiting' },

@@ -1,3 +1,10 @@
+import { Router } from '@angular/router';
+import { Permission } from '../../core/models/auth/permission.enum';
+import { flowAction } from '../parcours/flow-actions';
+import { FlowChip } from '../parcours/flow.model';
+import { FlowStore } from '../parcours/flow.store';
+import { minutesText } from '../parcours/flow.model';
+import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -71,6 +78,24 @@ function chapterSlug(item: NavItem | undefined): string {
         </section>
       }
 
+      @if (flow.canEnter() && flow.mine().length) {
+        <section aria-labelledby="home-post">
+          <h2 id="home-post" class="home__h">À votre poste</h2>
+          @if (post().count) {
+            <div class="panel home__post">
+              <p class="home__post-sum"><strong>{{ post().count }} patient{{ post().count > 1 ? 's' : '' }} à votre poste</strong><span>le plus ancien : {{ minutes(post().oldest) }}</span><a class="btn btn--secondary" routerLink="/parcours">Voir le parcours</a></p>
+              <ul class="home__post-chips">
+                @for (c of post().chips; track $index) {
+                  <li><button type="button" class="home__chip" [class.home__chip--late]="c.late" [disabled]="!c.patient_code && !c.action" [attr.title]="c.action?.title ?? 'Ouvrir la fiche rapide'" (click)="openPatient(c)"><strong>{{ c.name }}</strong><small>{{ c.station }}{{ c.hint ? ' · ' + c.hint : '' }}</small>@if (c.action) { <span class="home__verb">{{ c.action.label }} →</span> }<span class="mono">{{ minutes(c.minutes) }}</span></button></li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Personne n’attend à votre poste. <a routerLink="/parcours">Voir tout l’établissement</a></p>
+          }
+        </section>
+      }
+
       <section aria-labelledby="home-todo">
         <h2 id="home-todo" class="home__h">À traiter maintenant</h2>
         @if (attention().length) {
@@ -120,6 +145,16 @@ function chapterSlug(item: NavItem | undefined): string {
   `,
   styles: `
     .home__h { margin: 0 0 var(--space-2); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
+    .home__post { gap: var(--space-3); }
+    .home__post-sum { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: 0; }
+    .home__post-sum span { flex: 1; color: var(--color-text-secondary); }
+    .home__post-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .home__chip { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .home__chip:disabled { cursor: default; }
+    .home__verb { color: var(--color-accent-text); font-size: var(--text-xs); font-weight: var(--font-weight-bold); }
+    .home__chip small { color: var(--color-text-secondary); }
+    .home__chip--late { border-left-color: var(--color-danger); }
+    .home__chip--late .mono { color: var(--color-danger-text); font-weight: var(--font-weight-bold); }
     .home__first { border-color: var(--color-accent-border); }
     .home__first-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
     .home__first-head strong { display: flex; align-items: center; gap: var(--space-2-5); font-size: var(--text-lg); }
@@ -148,6 +183,18 @@ export class HomeComponent {
   protected readonly auth = inject(AuthService);
   protected readonly guide = inject(GuideService);
   private readonly model = inject(NavModel);
+  protected readonly flow = inject(FlowStore);
+  private readonly drawer = inject(PatientDrawerService);
+  private readonly router = inject(Router);
+  private readonly can = (p: Permission): boolean => this.auth.hasPermission(p);
+  protected readonly minutes = minutesText;
+
+  /** Patients qui attendent à MES stations (là où j'agis) : nombre, plus ancienne attente, six premières pastilles (les plus anciennes). */
+  protected readonly post = computed(() => {
+    const chips = this.flow.mine().flatMap((l) => l.chips.map((c) => ({ ...c, station: l.label, key: l.key, action: flowAction(l.key, c, this.can) })));
+    chips.sort((a, b) => b.minutes - a.minutes);
+    return { count: chips.length, oldest: chips[0]?.minutes ?? 0, chips: chips.slice(0, 6) };
+  });
   private readonly http = inject(HttpClient);
   private readonly chapters = signal<Chapter[]>([]);
 
@@ -175,8 +222,15 @@ export class HomeComponent {
   );
 
   constructor() {
+    this.flow.load();
     // Textes des premiers pas : ceux de l'aide en ligne (chapitres filtrés par droit comme l'aide ; absents = carte masquée).
     this.http.get<Chapter[]>('/help/chapters.json').subscribe({ next: (c) => this.chapters.set(c), error: () => undefined });
+  }
+
+  /** Clic sur une pastille de « À votre poste » : l'action de l'étape ; à défaut, la fiche rapide. */
+  protected openPatient(c: Pick<FlowChip, 'patient_code' | 'name'> & { action: { commands: string[]; queryParams?: Record<string, string> } | null }): void {
+    if (c.action) void this.router.navigate(c.action.commands, { queryParams: c.action.queryParams });
+    else if (c.patient_code) this.drawer.open(c.patient_code, c.name);
   }
 
   protected group(item: NavItem): string {

@@ -66,8 +66,9 @@ const FIXED_GROUPS = new Set(['top', 'footer', 'espace']);
  * (profil purement consultatif) garde tout dans son quotidien : son menu ne se replie jamais entièrement.
  */
 export function splitDaily(visible: readonly NavItem[], canAct: (item: NavItem) => boolean): { daily: NavItem[]; others: NavItem[] } {
-  const daily = visible.filter((i) => FIXED_GROUPS.has(i.group) || canAct(i));
-  if (!daily.some((i) => !FIXED_GROUPS.has(i.group))) return { daily: [...visible], others: [] };
+  const fixed = (i: NavItem): boolean => FIXED_GROUPS.has(i.group) || !!i.ambient;
+  const daily = visible.filter((i) => fixed(i) || canAct(i));
+  if (!daily.some((i) => !fixed(i))) return { daily: [...visible], others: [] };
   const inDaily = new Set(daily);
   return { daily, others: visible.filter((i) => !inDaily.has(i)) };
 }

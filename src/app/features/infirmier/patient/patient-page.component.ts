@@ -25,6 +25,7 @@ const ORIGINS: Record<string, { label: string; path: string }> = {
   lits: { label: 'Plan des lits', path: '/hospitalisation/plan' },
   urgences: { label: 'Urgences', path: '/urgences/tableau' },
   recherche: { label: 'Recherche de patients', path: '/patients' },
+  parcours: { label: 'Parcours des patients', path: '/parcours' },
 };
 
 /**

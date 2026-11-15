@@ -24,6 +24,25 @@
     ]
   },
   {
+    "slug": "parcours",
+    "title": "Parcours des patients",
+    "summary": "Qui est où ? Les étapes du patient dans l’établissement, le temps passé à chacune, « mes voies » et le bloc « À votre poste ».",
+    "permissions": [
+      "agenda.voir",
+      "caisse.voir",
+      "dossier_medical.voir",
+      "laboratoire.voir",
+      "imagerie.voir",
+      "pharmacie.voir",
+      "urgences.voir"
+    ],
+    "first_steps": [
+      "« Qui est où ? » montre chaque patient présent à son étape, avec le temps passé.",
+      "Vos étapes (là où vous agissez) s’ouvrent en grand ; « Tout l’établissement » montre le reste.",
+      "Cliquez un patient pour sa fiche rapide et son parcours du jour."
+    ]
+  },
+  {
     "slug": "secretariat",
     "title": "Secrétariat et agenda",
     "summary": "Rendez-vous, liste d'attente, annulations, rappels, horaires par médecin.",

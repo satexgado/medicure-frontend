@@ -6,6 +6,7 @@ import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService } from '../../core/services/auth.service';
 import { formatDate } from '../../core/utils/date.util';
 import { fcfa } from '../../features/caisse/data/cash.util';
+import { FLOW_ENTRY } from '../../features/parcours/flow.store';
 import { BookingPanelService } from '../../features/secretariat/data/booking-panel.service';
 import { IconComponent } from '../ui/icon/icon.component';
 import { PatientDrawerService } from './patient-drawer.service';
@@ -55,6 +56,8 @@ export class PatientDrawerComponent {
   /** « Prendre un rendez-vous » : droit de réservation ET fiche administrative lisible (le formulaire cherche le patient). */
   /** Écran de soins de l'infirmier : soins ou dossier médical en lecture suffisent à l'ouvrir. */
   protected readonly canCare = computed(() => this.auth.hasPermission(Permission.PrescriptionsSoinsVoir) || this.auth.hasPermission(Permission.DossierMedicalVoir));
+  /** Le Parcours est ouvert à qui peut lire au moins une étape (le serveur filtre ensuite). */
+  protected readonly canFlow = computed(() => FLOW_ENTRY.some((p) => this.auth.hasPermission(p)));
   protected readonly canBook = computed(() => this.auth.hasPermission(Permission.AgendaCreer) && !!this.data()?.administratif);
   protected readonly vitals = computed<VitalLine[]>(() => this.vitalLines(this.data()?.clinique?.constantes ?? null));
   protected readonly firstInvoice = computed(() => this.data()?.solde?.invoices[0]?.code ?? null);

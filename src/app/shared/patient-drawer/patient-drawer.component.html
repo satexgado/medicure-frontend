@@ -59,6 +59,22 @@
               }
             }
 
+            @if (d.parcours?.length) {
+              <section class="pd__block" aria-labelledby="pd-journey">
+                <h3 id="pd-journey" class="pd__h">Parcours aujourd’hui</h3>
+                <ol class="pd__journey">
+                  @for (s of d.parcours; track s.key) {
+                    <li [class.pd__step--active]="s.state === 'active'" [attr.aria-current]="s.state === 'active' ? 'step' : null">
+                      <mc-icon [name]="s.state === 'active' ? 'radio_button_checked' : 'check_circle'" aria-hidden="true"></mc-icon>
+                      <span>{{ s.label }}</span>
+                      @if (s.since) { <small class="mono">{{ s.since }}</small> }
+                      <span class="sr-only">{{ s.state === 'active' ? ' (en cours)' : ' (fait)' }}</span>
+                    </li>
+                  }
+                </ol>
+              </section>
+            }
+
             @if (d.administratif; as a) {
               <section class="pd__block" aria-labelledby="pd-contact">
                 <h3 id="pd-contact" class="pd__h">Contact et couverture</h3>
@@ -153,6 +169,10 @@
 
             @if (d.administratif && !d.clinique && !d.solde && d.prochain_rdv === undefined) {
               <p class="pd__muted">Votre profil voit l’identité et les coordonnées de ce patient.</p>
+            }
+            @if (!d.administratif && !d.clinique && !d.solde && d.prochain_rdv === undefined && !d.sejour && !d.parcours?.length) {
+              <p class="pd__muted">Votre profil ne voit que l’identité de ce patient : aucune autre fiche ne lui est ouverte.
+                @if (canFlow()) { Les patients qui attendent à votre poste sont dans le <button type="button" class="pd__link" (click)="go(['/parcours'])">parcours des patients</button>. }</p>
             }
           }
         }

@@ -91,6 +91,7 @@ describe('Parcours : « Qui est où ? »', () => {
     // Identité inconnue sans cible d'action (voir le test des pastilles ci-dessous) : rien à ouvrir, pas de fiche rapide.
     const unknown = Array.from(el.querySelectorAll<HTMLButtonElement>('.fl__chip')).find((c) => c.textContent?.includes('Inconnu'))!;
     open.mockClear();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true); // la caisse n'a pas de cible de test ici
     unknown.click();
     expect(open).not.toHaveBeenCalled();
   });

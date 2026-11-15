@@ -166,6 +166,17 @@ describe('PatientDrawerComponent', () => {
     expect(el().querySelector('.pd__step--active')?.getAttribute('aria-current')).toBe('step');
   });
 
+  it('un profil qui n’a que l’identité lit pourquoi la fiche est vide ; le lien vers le Parcours n’apparaît que s’il peut le lire', () => {
+    const none = setup([Permission.BlocVoir]);
+    none.open(summary({}));
+    expect(none.el().textContent).toContain('ne voit que l’identité de ce patient');
+    expect(none.el().querySelector('.pd__link')).toBeNull();
+    TestBed.resetTestingModule();
+    const withFlow = setup([Permission.CaisseVoir]);
+    withFlow.open(summary({}));
+    expect(withFlow.el().querySelector('.pd__link')?.textContent).toContain('parcours des patients');
+  });
+
   it('sans la section « parcours » du serveur, aucun ruban', () => {
     const { el, open } = setup([Permission.CaisseVoir]);
     open(summary({}));

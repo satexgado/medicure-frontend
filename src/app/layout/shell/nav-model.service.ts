@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { GROUP_LABEL, NAV_GROUPS, NAV_ITEMS, NavBadge, NavItem, actPermissions } from '../../core/navigation/nav.config';
 import { buildSections, principalItems, splitDaily } from '../../core/navigation/nav.util';
+import { RoleSignalsService, SignalKey } from '../../core/signals/role-signals.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CashService } from '../../features/caisse/data/cash.service';
 import { HomeCareService } from '../../features/domicile/data/home.service';
@@ -29,6 +30,7 @@ export class NavModel {
   private readonly cash = inject(CashService);
   private readonly home = inject(HomeCareService);
   private readonly pharmacy = inject(PharmacyService);
+  private readonly roleSignals = inject(RoleSignalsService);
 
   /** Tout ce que la personne peut ouvrir. */
   readonly visible = computed<NavItem[]>(() =>
@@ -86,7 +88,7 @@ export class NavModel {
       case 'homeNew': return this.home.counts().first?.new ?? null;
       case 'homeValidate': return this.home.counts().first?.to_validate ?? null;
       case 'phPrescriptions': return this.pharmacy.counts().first?.prescriptions ?? null;
-      default: return null;
+      default: return this.roleSignals.first(badge as SignalKey);
     }
   }
 
@@ -109,7 +111,7 @@ export class NavModel {
       case 'homeNew': return this.home.counts().new;
       case 'homeValidate': return this.home.counts().to_validate;
       case 'phPrescriptions': return this.pharmacy.counts().prescriptions;
-      default: return 0;
+      default: return this.roleSignals.count(badge as SignalKey);
     }
   }
 }

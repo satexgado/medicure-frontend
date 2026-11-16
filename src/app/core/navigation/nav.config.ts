@@ -2,15 +2,18 @@ import { Permission } from '../models/auth/permission.enum';
 
 export type NavBadge =
   | 'duplicates' | 'waiting' | 'callbacks' | 'critical' | 'lateCare' | 'nurseLate' | 'labCollections' | 'labEntry'
-  | 'labValidation' | 'labQueue' | 'cashToCollect' | 'cashUnpaid' | 'toConfirm' | 'homeNew' | 'homeValidate' | 'phPrescriptions';
+  | 'labValidation' | 'labQueue' | 'cashToCollect' | 'cashUnpaid' | 'toConfirm' | 'homeNew' | 'homeValidate' | 'phPrescriptions'
+  // « Ce qui m'attend » des métiers sans file (voir `RoleSignalsService`) : direction, comptabilité, RH, qualité, imagerie, urgences, maternité, hospitalisation.
+  | 'directionAlerts' | 'expensesDue' | 'absencesPending' | 'incidentsLate' | 'imagingWork' | 'erLate' | 'postpartumDue' | 'dischargesReady';
 
 /** Sens d'une pastille : rouge = critique ou en retard, ocre = à traiter, neutre = pour information. */
 export type BadgeTone = 'alert' | 'todo' | 'info';
 
 export const BADGE_TONE: Record<NavBadge, BadgeTone> = {
-  critical: 'alert', lateCare: 'alert', nurseLate: 'alert', cashUnpaid: 'alert',
+  critical: 'alert', lateCare: 'alert', nurseLate: 'alert', cashUnpaid: 'alert', incidentsLate: 'alert', erLate: 'alert', postpartumDue: 'alert',
   toConfirm: 'todo', callbacks: 'todo', labCollections: 'todo', labEntry: 'todo', labValidation: 'todo', labQueue: 'todo',
   cashToCollect: 'todo', homeNew: 'todo', homeValidate: 'todo', phPrescriptions: 'todo',
+  directionAlerts: 'todo', expensesDue: 'todo', absencesPending: 'todo', imagingWork: 'todo', dischargesReady: 'todo',
   waiting: 'info', duplicates: 'info',
 };
 
@@ -20,6 +23,7 @@ export const BADGE_ACTION: Record<NavBadge, string> = {
   toConfirm: 'Confirmer', callbacks: 'Appeler', labCollections: 'Prélever', labEntry: 'Saisir', labValidation: 'Valider', labQueue: 'Traiter',
   cashToCollect: 'Encaisser', homeNew: 'Voir', homeValidate: 'Valider', phPrescriptions: 'Délivrer',
   waiting: 'Voir', duplicates: 'Voir',
+  directionAlerts: 'Voir', expensesDue: 'Payer', absencesPending: 'Décider', incidentsLate: 'Analyser', imagingWork: 'Traiter', erLate: 'Voir', postpartumDue: 'Surveiller', dischargesReady: 'Valider',
 };
 
 /**
@@ -133,13 +137,13 @@ export const NAV_ITEMS: NavItem[] = [
 
   { label: 'Suivi des demandes', icon: 'view_kanban', path: '/laboratoire/suivi', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider], badge: 'labQueue', primary: 9, match: ['/laboratoire'] },
 
-  { label: "Demandes d'imagerie", icon: 'radiology', path: '/imagerie/demandes', group: 'imagerie', permissions: [P.ImagerieVoir], act: [P.ImagerieCreer, P.ImagerieModifier], primary: 12, match: ['/imagerie/programmer', '/imagerie/compte-rendu'] },
+  { label: "Demandes d'imagerie", icon: 'radiology', path: '/imagerie/demandes', group: 'imagerie', permissions: [P.ImagerieVoir], act: [P.ImagerieCreer, P.ImagerieModifier, P.ImagerieValider], badge: 'imagingWork', primary: 12, match: ['/imagerie/programmer', '/imagerie/compte-rendu'] },
   { label: 'Vue prescripteur', icon: 'folder_shared', path: '/imagerie/prescripteur', group: 'imagerie', permissions: [P.ImagerieVoir], act: [P.ImagerieCreer, P.ImagerieModifier], primary: 12.1 },
   { label: 'Planning du bloc', icon: 'medical_services', path: '/bloc/planning', group: 'imagerie', permissions: [P.BlocVoir], act: [P.BlocCreer, P.BlocModifier], primary: 15, match: ['/bloc'] },
-  { label: 'Maternité', icon: 'pregnant_woman', path: '/maternite/dossiers', group: 'imagerie', permissions: [P.MaterniteVoir], act: [P.MaterniteCreer, P.MaterniteModifier], primary: 16, match: ['/maternite'] },
+  { label: 'Maternité', icon: 'pregnant_woman', path: '/maternite/dossiers', group: 'imagerie', permissions: [P.MaterniteVoir], act: [P.MaterniteCreer, P.MaterniteModifier], badge: 'postpartumDue', primary: 16, match: ['/maternite'] },
 
-  { label: 'Tableau des urgences', icon: 'emergency', path: '/urgences/tableau', group: 'hospit', permissions: [P.UrgencesVoir], act: [P.UrgencesCreer, P.UrgencesModifier], primary: 13, match: ['/urgences'] },
-  { label: 'Plan des lits', icon: 'bed', path: '/hospitalisation/plan', group: 'hospit', permissions: [P.HospitalisationVoir], act: [P.HospitalisationCreer, P.HospitalisationModifier], primary: 14, match: ['/hospitalisation'] },
+  { label: 'Tableau des urgences', icon: 'emergency', path: '/urgences/tableau', group: 'hospit', permissions: [P.UrgencesVoir], act: [P.UrgencesCreer, P.UrgencesModifier, P.UrgencesValider], badge: 'erLate', primary: 13, match: ['/urgences'] },
+  { label: 'Plan des lits', icon: 'bed', path: '/hospitalisation/plan', group: 'hospit', permissions: [P.HospitalisationVoir], act: [P.HospitalisationCreer, P.HospitalisationModifier, P.HospitalisationValider], badge: 'dischargesReady', primary: 14, match: ['/hospitalisation'] },
 
   { label: 'Tableau de bord', icon: 'dashboard', path: '/pharmacie/tableau-de-bord', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer, P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
   { label: 'Catalogue', icon: 'inventory_2', path: '/pharmacie/catalogue', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
@@ -154,7 +158,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Clôture de caisse', tabLabel: 'Clôture', icon: 'lock', path: '/caisse/cloture', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CashCloseDay], tabOf: '/caisse/operations' },
 
   { label: 'Synthèse comptable', icon: 'query_stats', path: '/comptabilite/synthese', group: 'compta', permissions: [P.ComptabiliteVoir], primary: 18 },
-  { label: 'Dépenses', icon: 'payments', path: '/comptabilite/depenses', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteCreer], primary: 18.1 },
+  { label: 'Dépenses', icon: 'payments', path: '/comptabilite/depenses', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteCreer], badge: 'expensesDue', primary: 18.1 },
   { label: 'Fournisseurs', icon: 'local_shipping', path: '/comptabilite/fournisseurs', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteModifier] },
   { label: 'Tiers payants', icon: 'handshake', path: '/comptabilite/tiers-payants', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteModifier], primary: 18.2 },
   { label: 'Plan de comptes', icon: 'account_tree', path: '/comptabilite/plan-comptes', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteModifier] },
@@ -167,15 +171,15 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Hors zone', icon: 'rule', path: '/domicile/hors-zone', group: 'domicile', permissions: [P.VisitesDomicileVoir], act: [P.VisitesDomicileValider], badge: 'homeValidate', primary: 20.1 },
   { label: 'Zones et forfaits', icon: 'tune', path: '/domicile/zones', group: 'domicile', permissions: [P.VisitesDomicileVoir], act: [P.VisitesDomicileModifier], primary: 20.3 },
 
-  { label: 'Direction générale', icon: 'monitoring', path: '/direction/generale', group: 'direction', permissions: [P.DirectionVoir], primary: 0 },
+  { label: 'Direction générale', icon: 'monitoring', path: '/direction/generale', group: 'direction', permissions: [P.DirectionVoir], badge: 'directionAlerts', primary: 0 },
   { label: 'Direction médicale', icon: 'health_metrics', path: '/direction/medicale', group: 'direction', permissions: [P.DirectionVoir], primary: 0.5 },
 
-  { label: 'Suivi des incidents', icon: 'flag', path: '/qualite/suivi', group: 'qualite', permissions: [P.QualiteVoir], act: [P.QualiteModifier, P.QualiteCreer], primary: 22, match: ['/qualite/incident'] },
+  { label: 'Suivi des incidents', icon: 'flag', path: '/qualite/suivi', group: 'qualite', permissions: [P.QualiteVoir], act: [P.QualiteModifier, P.QualiteCreer, P.QualiteValider], badge: 'incidentsLate', primary: 22, match: ['/qualite/incident'] },
   { label: 'Indicateurs qualité', icon: 'insights', path: '/qualite/indicateurs', group: 'qualite', permissions: [P.QualiteVoir], primary: 22.1 },
 
   { label: 'Personnel', icon: 'badge', path: '/rh/personnel', group: 'rh', permissions: [P.RhVoir], act: [P.RhCreer, P.RhModifier], primary: 19 },
   { label: 'Plannings', icon: 'calendar_view_month', path: '/rh/plannings', group: 'rh', permissions: [P.RhVoir], act: [P.RhModifier, P.RhValider], primary: 19.1 },
-  { label: 'Absences et congés', icon: 'event_busy', path: '/rh/absences', group: 'rh', permissions: [P.RhVoir], act: [P.RhCreer, P.RhValider], primary: 19.2 },
+  { label: 'Absences et congés', icon: 'event_busy', path: '/rh/absences', group: 'rh', permissions: [P.RhVoir], act: [P.RhCreer, P.RhValider], badge: 'absencesPending', primary: 19.2 },
   { label: 'Honoraires', icon: 'request_quote', path: '/rh/honoraires', group: 'rh', permissions: [P.RhExporter], act: [P.RhValider, P.RhExporter], primary: 19.3 },
 
   { label: 'Mes absences', icon: 'beach_access', path: '/rh/mes-absences', group: 'espace', permissions: [], staff: true },

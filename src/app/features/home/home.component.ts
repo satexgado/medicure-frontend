@@ -10,6 +10,7 @@ import { BADGE_ACTION, BADGE_TONE, BadgeTone, GROUP_LABEL, NavItem } from '../..
 import { badgeText } from '../../core/navigation/nav.util';
 import { AuthService } from '../../core/services/auth.service';
 import { NavModel } from '../../layout/shell/nav-model.service';
+import { RoleSignalsService, SIGNAL_ENTRY_RIGHTS } from '../../core/signals/role-signals.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 const TONE_ORDER: Record<BadgeTone, number> = { alert: 0, todo: 1, info: 2 };
@@ -223,8 +224,12 @@ export class HomeComponent {
       .sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]),
   );
 
+  private readonly roleSignals = inject(RoleSignalsService);
+
   constructor() {
     this.flow.load();
+    // L'accueil montre des chiffres frais : on relit les signaux du métier à l'ouverture.
+    if (this.auth.hasAnyPermission(SIGNAL_ENTRY_RIGHTS)) this.roleSignals.refresh();
     // Textes des premiers pas : ceux de l'aide en ligne (chapitres filtrés par droit comme l'aide ; absents = carte masquée).
     this.http.get<Chapter[]>('/help/chapters.json').subscribe({ next: (c) => this.chapters.set(c), error: () => undefined });
   }

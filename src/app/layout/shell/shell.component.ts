@@ -4,6 +4,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { ChoicesService } from '../../core/services/choices.service';
 import { AuthService } from '../../core/services/auth.service';
+import { RoleSignalsService, SIGNALS_REFRESH_MS, SIGNAL_ENTRY_RIGHTS } from '../../core/signals/role-signals.service';
 import { ConnectivityService } from '../../core/services/connectivity.service';
 import { CashService } from '../../features/caisse/data/cash.service';
 import { HomeCareService } from '../../features/domicile/data/home.service';
@@ -49,6 +50,7 @@ export class ShellComponent {
   private readonly cash = inject(CashService);
   private readonly home = inject(HomeCareService);
   private readonly pharmacy = inject(PharmacyService);
+  private readonly roleSignals = inject(RoleSignalsService);
   protected readonly conn = inject(ConnectivityService);
   private readonly choices = inject(ChoicesService);
   protected readonly sidebar = inject(SidebarState);
@@ -96,7 +98,16 @@ export class ShellComponent {
       if (this.auth.hasPermission(Permission.CaisseVoir)) this.cash.refreshCounts();
       if (this.auth.hasPermission(Permission.VisitesDomicileVoir)) this.home.refreshCounts();
       if (this.auth.hasPermission(Permission.PharmacieVoir)) this.pharmacy.refreshCounts();
+      // Pastilles des métiers sans file (imagerie, urgences, maternité, hospitalisation, direction, comptabilité, RH, qualité).
+      if (this.auth.hasAnyPermission(SIGNAL_ENTRY_RIGHTS)) this.roleSignals.refresh();
     });
+    effect(() => {
+      if (this.auth.locked() || !this.auth.user()) untracked(() => this.roleSignals.clear());
+    });
+    const signalsTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && !this.auth.locked() && this.auth.hasAnyPermission(SIGNAL_ENTRY_RIGHTS)) this.roleSignals.refresh();
+    }, SIGNALS_REFRESH_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(signalsTimer));
   }
 
   /** Pastille de réseau : en ligne, hors ligne, saisies en attente, synchronisation en cours. */

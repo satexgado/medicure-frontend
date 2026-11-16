@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService, AuthUser } from '../../core/services/auth.service';
+import { RoleSignalsService } from '../../core/signals/role-signals.service';
 import { CashService } from '../caisse/data/cash.service';
 import { HomeComponent } from './home.component';
 
@@ -121,5 +122,48 @@ describe('HomeComponent (accueil par profil)', () => {
     http.expectOne('/api/flow').flush({ generated_at: '10:00', bottleneck: null, next_on: true, next: [], lanes: [{ key: 'caisse', label: 'Caisse', delay: 15, mine: true, callable: true, stale: 0, count: 0, oldest: 0, late: 0, chips: [] }] });
     fixture.detectChanges();
     expect(el.querySelector('[aria-labelledby="home-post"]')?.textContent).toContain('Personne n’attend à votre poste');
+  });
+
+  describe('« Ce qui m’attend » des métiers sans file (signaux du serveur)', () => {
+    const DIRECTION = [Permission.DirectionVoir];
+
+    it('la Direction voit ses alertes à décider au lieu d’un « rien d’urgent » trompeur', async () => {
+      const { el, fixture, http } = await render(DIRECTION);
+      http.expectOne('/api/me/signals').flush({ signals: { directionAlerts: { count: 3, first: 'Stocks critiques' } } });
+      fixture.detectChanges();
+      const row = el.querySelector('.home__row')?.textContent?.replace(/\s+/g, ' ') ?? '';
+      expect(row).toContain('Direction générale');
+      expect(row).toContain('Stocks critiques');
+      expect(el.querySelector('.home__row a.btn')?.getAttribute('href')).toBe('/direction/generale');
+      expect(el.textContent).not.toContain('Rien d’urgent');
+    });
+
+    it('le comptable, la RH et la qualité ont chacun leur ligne et leur verbe', async () => {
+      const { el, fixture, http } = await render([Permission.ComptabiliteVoir, Permission.ComptabiliteCreer, Permission.RhVoir, Permission.RhValider, Permission.QualiteVoir, Permission.QualiteModifier]);
+      http.expectOne('/api/me/signals').flush({ signals: {
+        expensesDue: { count: 2, first: 'PPM · en retard de 9 j' },
+        absencesPending: { count: 1, first: 'Dr Keïta · Congé annuel' },
+        incidentsLate: { count: 1, first: 'INC-0042 · Chute au couloir' },
+      } });
+      fixture.detectChanges();
+      const rows = Array.from(el.querySelectorAll('.home__row')).map((r) => r.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+      // Rouge d'abord (retard d'analyse), puis les « à traiter ».
+      expect(rows[0]).toContain('Suivi des incidents');
+      expect(rows.join(' ')).toContain('en retard de 9 j');
+      expect(Array.from(el.querySelectorAll('.home__row a.btn')).map((a) => a.textContent?.trim()).sort()).toEqual(['Analyser', 'Décider', 'Payer']);
+    });
+
+    it('ne demande les signaux qu’à une personne qui peut en traiter un', async () => {
+      const { http } = await render(CAISSE);
+      http.expectNone('/api/me/signals');
+    });
+
+    it('un signal pour un écran où la personne ne peut qu’observer n’apparaît jamais (le droit d’agir décide)', async () => {
+      // Imagerie en « voir » seulement pour quelqu'un qui agit ailleurs (caisse) : même si une réponse trop généreuse arrivait, la ligne reste masquée.
+      const { el, fixture } = await render([Permission.ImagerieVoir, Permission.CaisseVoir, Permission.CaisseCreer]);
+      TestBed.inject(RoleSignalsService).signals.set({ imagingWork: { count: 12, first: 'DEMBÉLÉ H. · Échographie' } });
+      fixture.detectChanges();
+      expect(el.querySelector('.home__row')).toBeNull();
+    });
   });
 });

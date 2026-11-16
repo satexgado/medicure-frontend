@@ -61,7 +61,7 @@
       }
     </div>
     @if (canSave()) {
-      <button type="button" class="inf-btn inf-btn--primary inf-btn--block" [disabled]="!hasValue() || busy() || !current()" (click)="save()">
+      <button type="button" class="inf-btn inf-btn--primary inf-btn--block" [disabled]="!hasValue() || busy() || !code()" (click)="save()">
         <mc-icon name="save" aria-hidden="true"></mc-icon>Enregistrer
       </button>
     }

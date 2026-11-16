@@ -21,6 +21,7 @@
   cursor: help;
 
   &:focus-visible { outline: 3px solid var(--focus-ring); }
+  &__note { margin-top: 2px; color: var(--color-text-tertiary); font-size: var(--text-xs); }
   &__label { display: flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: var(--text-base); mc-icon { font-size: 16px; } }
   &__value { font-size: var(--text-2xl); white-space: nowrap; font-variant-numeric: tabular-nums; }
   &__delta { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); &--good { color: var(--color-success-text); } &--warn { color: var(--color-warning-text); } &--bad { color: var(--color-danger-text); } &--muted { color: var(--color-text-secondary); } }

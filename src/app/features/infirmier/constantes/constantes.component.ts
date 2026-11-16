@@ -111,13 +111,12 @@ export class ConstantesComponent {
 
   protected async save(): Promise<void> {
     const code = this.code();
-    const patient = this.current();
-    if (!code || !patient || !this.hasValue() || this.busy()) return;
+    if (!code || !this.hasValue() || this.busy()) return;
     const payload: VitalsInput = { pain: this.pain() };
     for (const d of DEFS) payload[d.key] = num(this.values()[d.key]);
 
     this.busy.set(true);
-    const ok = await this.store.saveVitals(code, patient.nom_complet, payload);
+    const ok = await this.store.saveVitals(code, this.store.patientName(code), payload);
     this.busy.set(false);
     // Après la saisie, on montre la tendance : même écran « Patient », onglet Courbes.
     if (ok) void this.router.navigate(['/infirmier/patient', code], { queryParams: { onglet: 'courbes' } });

@@ -4,7 +4,9 @@ import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService } from '../../core/services/auth.service';
 import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { CallService } from './call.service';
 import { FLOW_REFRESH_MS, FlowStore } from './flow.store';
+import { TicketPrintComponent } from '../../shared/ui/ticket-print/ticket-print.component';
 import { FlowChip, FlowLane, STALE_MINUTES, minutesText } from './flow.model';
 import { FlowAction, flowAction } from './flow-actions';
 
@@ -16,7 +18,7 @@ import { FlowAction, flowAction } from './flow-actions';
  */
 @Component({
   selector: 'app-parcours',
-  imports: [IconComponent],
+  imports: [IconComponent, TicketPrintComponent],
   template: `
     <div class="page page--wide fl">
       <div class="page__head">
@@ -36,6 +38,13 @@ import { FlowAction, flowAction } from './flow-actions';
         <p class="notice notice--warning" role="status">
           <mc-icon name="hourglass_top" aria-hidden="true"></mc-icon>
           <span><strong>Goulot du moment : {{ b.label }}</strong> · {{ minutes(b.average) }} d’attente en moyenne (au-delà de {{ b.delay }} min).</span>
+        </p>
+      }
+
+      @if (staleCount() > 0) {
+        <p class="notice notice--plain" role="note">
+          <mc-icon name="history" aria-hidden="true"></mc-icon>
+          <span><strong>{{ staleCount() }} passage{{ staleCount() > 1 ? 's' : '' }} ancien{{ staleCount() > 1 ? 's' : '' }} à clôturer</strong> : en attente depuis plus de {{ staleHours() }} h, sans doute partis. Ils ne comptent pas dans le goulot du moment.</span>
         </p>
       }
 
@@ -72,6 +81,13 @@ import { FlowAction, flowAction } from './flow-actions';
                         @if (lane.mine && actionOf(lane, c); as a) { <span class="fl__verb">{{ a.label }}<mc-icon name="arrow_forward" aria-hidden="true"></mc-icon></span> }
                         <span class="fl__time mono">{{ minutes(c.minutes) }}</span>
                       </button>
+                      @if (lane.callable && c.patient_code) {
+                        @if (c.ticket) {
+                          <button type="button" class="fl__card fl__call" [class.fl__call--done]="!!c.called_at" [attr.aria-label]="'Annoncer le numéro ' + c.ticket + (c.called_at ? ' (déjà annoncé à ' + c.called_at + ')' : '')" [attr.title]="(c.called_at ? 'Annoncé à ' + c.called_at + ' · annoncer à nouveau le numéro ' : 'Annoncer le numéro ') + c.ticket + ' sur l’écran de la salle d’attente'" (click)="calls.call(lane.key, c)"><mc-icon name="campaign" aria-hidden="true"></mc-icon><span class="mono">{{ c.ticket }}</span></button>
+                        } @else {
+                          <button type="button" class="fl__card" [attr.aria-label]="'Donner un numéro à ' + c.name" title="Donner un numéro du jour (patient venu sans rendez-vous)" (click)="giveTicket(c)"><mc-icon name="print" aria-hidden="true"></mc-icon></button>
+                        }
+                      }
                       @if (actionOf(lane, c) && c.patient_code) {
                         <button type="button" class="fl__card" [attr.aria-label]="'Fiche rapide de ' + c.name" title="Ouvrir la fiche rapide" (click)="open(c)"><mc-icon name="id_card" aria-hidden="true"></mc-icon></button>
                       }
@@ -87,6 +103,7 @@ import { FlowAction, flowAction } from './flow-actions';
         <p class="fl__foot">Les temps courent depuis l’entrée à l’étape. Une étape trop longue passe en rouge. Cliquez un patient pour sa fiche rapide.</p>
       }
     </div>
+    @if (printed(); as n) { <mc-ticket-print [number]="n" (closed)="printed.set(null)" /> }
   `,
   styles: `
     .fl { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -104,6 +121,8 @@ import { FlowAction, flowAction } from './flow-actions';
     .fl__item .fl__chip { flex: 1; min-width: 0; }
     .fl__verb { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent-text); font-size: var(--text-xs); font-weight: var(--font-weight-bold); white-space: nowrap; }
     .fl__card { flex: none; width: var(--control-h); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-secondary); cursor: pointer; }
+    .fl__call { width: auto; display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); color: var(--color-accent-text); font-size: var(--text-xs); font-weight: var(--font-weight-bold); }
+    .fl__call--done { background: var(--color-accent-tint); border-color: var(--color-accent-border); }
     .fl__card:hover { background: var(--color-accent-tint); color: var(--color-accent-text); }
     .fl__card:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
     .fl__chip { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--control-h); padding: var(--space-1-5, 6px) var(--space-3); border: 1px solid var(--color-border); border-left-width: 4px; border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -122,7 +141,13 @@ import { FlowAction, flowAction } from './flow-actions';
 })
 export class ParcoursComponent {
   protected readonly store = inject(FlowStore);
+  /** Passages anciens (hors goulot) sur les couloirs affichés ; le plafond vient du serveur via la pastille « ancien ». */
+  protected readonly staleCount = computed(() => (this.board()?.lanes ?? []).reduce((n, l) => n + (l.stale ?? 0), 0));
+  protected readonly staleHours = computed(() => Math.round((this.board()?.stale_minutes ?? 480) / 60));
   private readonly drawer = inject(PatientDrawerService);
+  protected readonly calls = inject(CallService);
+  /** Numéro tout juste attribué, proposé à l'impression ; null : fermé. */
+  protected readonly printed = signal<string | null>(null);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly can = (p: Permission): boolean => this.auth.hasPermission(p);
@@ -159,6 +184,11 @@ export class ParcoursComponent {
       if (!next.delete(lane.key)) next.add(lane.key);
       return next;
     });
+  }
+
+  /** Patient sans numéro (venu sans rendez-vous) : on lui en donne un, puis on propose d'imprimer son ticket. */
+  protected async giveTicket(c: FlowChip): Promise<void> {
+    if (c.patient_code) this.printed.set(await this.calls.ticket(c.patient_code));
   }
 
   protected sub(c: FlowChip): string {

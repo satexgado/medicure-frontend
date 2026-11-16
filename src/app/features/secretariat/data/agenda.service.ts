@@ -52,8 +52,9 @@ export class AgendaService {
     return this.http.post<Appointment>(`${this.api}/appointments/${id}/cancel`, { reason });
   }
 
-  arrive(id: number): Observable<Appointment> {
-    return this.http.post<Appointment>(`${this.api}/appointments/${id}/arrive`, {});
+  /** `confirm` : le secrétariat a lu l'avertissement (patient déjà au bloc, en salle de naissance ou hospitalisé) et maintient l'arrivée. */
+  arrive(id: number, confirm = false): Observable<Appointment> {
+    return this.http.post<Appointment>(`${this.api}/appointments/${id}/arrive`, confirm ? { confirm: true } : {});
   }
 
   confirm(id: number): Observable<Appointment> {

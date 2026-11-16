@@ -53,3 +53,13 @@ export function toMinutes(time: string): number {
 export function fromMinutes(total: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
+
+/**
+ * UNE seule façon d'écrire une durée dans toute l'application : « 12 min », « 1 h 05 », « 3 j 4 h ».
+ * Au-delà de 24 h c'est un passage oublié, pas une attente : on parle en jours.
+ */
+export function durationText(min: number): string {
+  if (min < 60) return `${min} min`;
+  if (min < 1440) return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+  return `${Math.floor(min / 1440)} j ${Math.floor((min % 1440) / 60)} h`;
+}

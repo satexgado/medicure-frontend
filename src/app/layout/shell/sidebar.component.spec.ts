@@ -4,13 +4,18 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService, AuthUser } from '../../core/services/auth.service';
+import { NavModel } from './nav-model.service';
 import { QuickJumpComponent } from './quick-jump.component';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
 
+/** Données du compte propres au test (fiche du personnel, soignant à domicile) ; remises à zéro avant chaque test. */
+let account: Partial<AuthUser> = {};
+beforeEach(() => { account = {}; });
+
 const user = (permissions: Permission[], practitioner = false): AuthUser => ({
   id: 7, name: 'Awa Traoré', login: 'a.traore', fonction: null, service: null, roles: ['Rôle libre'],
-  permissions, full_access: false, must_change_password: false, mfa_required: false, is_practitioner: practitioner,
+  permissions, full_access: false, must_change_password: false, mfa_required: false, is_practitioner: practitioner, ...account,
 });
 
 function setup(permissions: Permission[], practitioner = false) {
@@ -76,21 +81,21 @@ describe('SidebarComponent', () => {
   });
 
   it('une section repliée se rouvre au clic et le choix est mémorisé', async () => {
-    const { fixture, el, state } = await render([Permission.CaisseVoir, Permission.PharmacieVoir], '/caisse/jour');
-    const pharmacie = () => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Pharmacie'))!;
-    expect(pharmacie().getAttribute('aria-expanded')).toBe('false');
-    // Lecture seule partout : « Principal » prend les écrans par rang (caisse, puis pharmacie) ; le reste de la pharmacie reste replié.
-    expect(links(el)).toContain('/pharmacie/dispensation');
-    expect(links(el)).not.toContain('/pharmacie/catalogue');
+    const { fixture, el, state } = await render([Permission.ComptabiliteVoir, Permission.ComptabiliteCreer, Permission.ComptabiliteModifier, Permission.ComptabiliteExporter], '/');
+    const compta = () => Array.from(el.querySelectorAll<HTMLButtonElement>('button.sb__group')).find((b) => b.textContent?.includes('Comptabilité'))!;
+    expect(compta().getAttribute('aria-expanded')).toBe('false');
+    // Lecture seule partout : « Principal » prend les écrans par rang (caisse, puis comptabilité) ; le reste de la comptabilité reste replié.
+    expect(links(el)).toContain('/comptabilite/synthese');
+    expect(links(el)).not.toContain('/comptabilite/plan-comptes');
 
-    pharmacie().click();
+    compta().click();
     fixture.detectChanges();
-    expect(pharmacie().getAttribute('aria-expanded')).toBe('true');
-    expect(links(el)).toContain('/pharmacie/catalogue');
-    expect(links(el)).toContain('/pharmacie/dispensation');
-    expect(state.groups()['pharmacie']).toBe(true);
+    expect(compta().getAttribute('aria-expanded')).toBe('true');
+    expect(links(el)).toContain('/comptabilite/plan-comptes');
+    expect(links(el)).toContain('/comptabilite/synthese');
+    expect(state.groups()['compta']).toBe(true);
     TestBed.tick();
-    expect(JSON.parse(localStorage.getItem('medicure.nav.v1') ?? '{}').groups.pharmacie).toBe(true);
+    expect(JSON.parse(localStorage.getItem('medicure.nav.v1') ?? '{}').groups.compta).toBe(true);
   });
 
   it('replié, la barre garde un nom accessible et une infobulle pour chaque entrée, avec la section en repère', async () => {
@@ -109,9 +114,31 @@ describe('SidebarComponent', () => {
   });
 
   it('Ma tournée est signalée comme une autre application', async () => {
+    account = { home_care: true };
     const { el } = await render([Permission.VisitesDomicileVoir], '/soignant/tournee');
     const tournee = el.querySelector('nav a[href="/soignant/tournee"]');
     expect(tournee?.textContent).toContain('application mobile');
+  });
+
+  it('Ma tournée n’est proposée qu’aux soignants à domicile, même avec le droit de voir les visites', async () => {
+    const { el } = await render([Permission.VisitesDomicileVoir], '/');
+    expect(links(el)).not.toContain('/soignant/tournee');
+  });
+
+  it('Mes absences n’est proposée qu’aux comptes liés à une fiche du personnel', async () => {
+    // « Mon espace » est replié : on lit le modèle du menu (ce que la personne peut ouvrir), pas le DOM.
+    await render([Permission.AgendaVoir], '/');
+    expect(TestBed.inject(NavModel).visible().map((i) => i.path)).not.toContain('/rh/mes-absences');
+    TestBed.resetTestingModule();
+
+    account = { has_staff_record: true };
+    await render([Permission.AgendaVoir], '/');
+    expect(TestBed.inject(NavModel).visible().map((i) => i.path)).toContain('/rh/mes-absences');
+  });
+
+  it('pharmacie : une seule entrée de menu (la dispensation) ; les autres écrans sont des onglets, mais restent trouvables', async () => {
+    const { el } = await render([Permission.PharmacieVoir, Permission.PharmacieCreer, Permission.PharmacieModifier], '/');
+    expect(links(el).filter((h) => h?.startsWith('/pharmacie'))).toEqual(['/pharmacie/dispensation']);
   });
 });
 

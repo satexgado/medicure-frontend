@@ -7,17 +7,18 @@ import { TabsScrollDirective } from '../../../shared/ui/tabs-scroll/tabs-scroll.
 import { PractitionerHour, RuleRow, SettingsData } from '../data/admin.model';
 import { AdminService } from '../data/admin.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { DisplayKeysComponent } from '../ecrans/display-keys.component';
 
-type Tab = 'docs' | 'tarifs' | 'conv' | 'zones' | 'notif' | 'regles';
+type Tab = 'docs' | 'tarifs' | 'conv' | 'zones' | 'notif' | 'regles' | 'ecrans';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'docs', label: 'Médecins et horaires' }, { key: 'tarifs', label: 'Tarifs' }, { key: 'conv', label: 'Conventions et mutuelles' },
-  { key: 'zones', label: 'Zones de visite' }, { key: 'notif', label: 'Modèles de notifications' }, { key: 'regles', label: 'Règles' },
+  { key: 'zones', label: 'Zones de visite' }, { key: 'notif', label: 'Modèles de notifications' }, { key: 'regles', label: 'Règles' }, { key: 'ecrans', label: 'Écrans d’affichage' },
 ];
 
 /** Paramétrage : créneau par médecin, tarifs, conventions, modèles de notification. Chaque champ s'enregistre à la validation et est tracé. */
 @Component({
   selector: 'app-admin-parametrage',
-  imports: [IconComponent, TabsScrollDirective],
+  imports: [IconComponent, TabsScrollDirective, DisplayKeysComponent],
   templateUrl: './parametrage.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

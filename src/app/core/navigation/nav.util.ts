@@ -30,13 +30,15 @@ export function activeItem(url: string, items: readonly NavItem[]): NavItem | nu
  * Les entrées du bloc « Principal » : d'abord les écrans épinglés (dans l'ordre d'épinglage, s'ils sont encore visibles, même hors
  * quotidien : c'est un choix de la personne), puis les écrans du QUOTIDIEN par rang, jusqu'à 4 au total (au-delà de 4 épinglés, seulement eux).
  * `visible` = tout ce que la personne peut voir ; `daily` = ce où elle peut agir (par défaut, la même liste).
+ * `affinity` (facultative) = combien la personne détient de droits dans le module de l'écran : à rang égal d'importance, son métier passe
+ * devant (une sage-femme a quatre droits sur la maternité, un seul sur l'imagerie). Sans elle, seul le rang compte.
  */
-export function principalItems(daily: readonly NavItem[], pins: readonly string[] = [], visible: readonly NavItem[] = daily): NavItem[] {
+export function principalItems(daily: readonly NavItem[], pins: readonly string[] = [], visible: readonly NavItem[] = daily, affinity?: (item: NavItem) => number): NavItem[] {
   const pinnable = visible.filter(isPinnable);
   const pinned = pins.map((path) => pinnable.find((i) => i.path === path)).filter((i): i is NavItem => !!i);
   const defaults = daily.filter(isPinnable)
     .filter((i) => i.primary !== undefined && !pins.includes(i.path))
-    .sort((a, b) => (a.primary ?? 0) - (b.primary ?? 0));
+    .sort((a, b) => (affinity ? affinity(b) - affinity(a) : 0) || (a.primary ?? 0) - (b.primary ?? 0));
   return [...pinned, ...defaults].slice(0, Math.max(MAX_PRINCIPAL, pinned.length));
 }
 

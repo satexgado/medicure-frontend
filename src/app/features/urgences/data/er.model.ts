@@ -1,3 +1,4 @@
+import { durationText } from '../../../core/utils/time.util';
 export type ErStatus = 'Attente triage' | 'Attente' | 'En soins' | 'Attente résultats' | 'Orientation';
 
 export interface ErRow {
@@ -107,9 +108,7 @@ export const STATUS_TONE: Record<ErStatus, string> = {
   Orientation: 'primary',
 };
 
-/** « 25 min », « 1 h 20 ». */
-export function duration(min: number): string {
-  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
-}
+/** « 25 min », « 1 h 20 » : la durée commune de l'application. */
+export const duration = durationText;
 
 export const ORIENTATION_ICONS: Record<string, string> = { home: 'home', hosp: 'bed', bloc: 'surgical', ext: 'local_shipping' };

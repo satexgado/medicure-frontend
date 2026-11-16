@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,7 +23,10 @@ interface CompareRow {
   same: boolean;
 }
 
-/** Écran « Nouveau dossier patient » : saisie + alerte de doublon pendant la frappe. */
+/**
+ * Écran « Nouveau dossier patient » (saisie + alerte de doublon pendant la frappe) et, avec un identifiant dans l'adresse
+ * (`/patients/:code/modifier`), correction de la fiche existante : même formulaire pré-rempli, sans alerte de doublon.
+ */
 @Component({
   selector: 'app-patient-create',
   imports: [IconComponent, ReactiveFormsModule, RouterLink],
@@ -37,11 +40,19 @@ export class PatientCreateComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Identifiant du dossier à corriger (paramètre de route) ; absent : création. */
+  readonly code = input<string>();
+  protected readonly editing = computed(() => !!this.code());
+  /** Fiche chargée pour la correction ; null tant qu'elle n'est pas arrivée. */
+  protected readonly loaded = signal<Patient | null>(null);
+  protected readonly loadFailed = signal(false);
+
   protected readonly covers = COVERS;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nom: inject(ActivatedRoute).snapshot.queryParamMap.get('nom')?.toUpperCase() ?? '',
     prenoms: '',
-    sexe: 'F' as Sexe,
+    // Aucun sexe pré-sélectionné : un choix que personne n'a fait ne doit pas devenir une donnée du dossier.
+    sexe: null as Sexe,
     dob: '',
     age: '',
     tel: '',
@@ -78,12 +89,12 @@ export class PatientCreateComponent {
 
   protected readonly valid = computed(() => {
     const v = this.value();
-    return !!(v.nom?.trim() && v.prenoms?.trim() && v.tel?.trim() && (this.birthDate() || this.ageValue() !== null));
+    return !!(v.nom?.trim() && v.prenoms?.trim() && v.sexe && v.tel?.trim() && (this.birthDate() || this.ageValue() !== null));
   });
-  protected readonly canSave = computed(() => this.valid() && !this.showDup() && !this.saving());
+  protected readonly canSave = computed(() => this.valid() && !this.showDup() && !this.saving() && (!this.editing() || this.loaded() !== null));
   protected readonly saveHint = computed(() => {
     if (this.showDup()) return "Répondez d'abord à l'alerte de doublon";
-    return this.valid() ? '' : 'Champs obligatoires : nom, prénoms, téléphone, naissance ou âge';
+    return this.valid() ? '' : 'Champs obligatoires : nom, prénoms, sexe, téléphone, naissance ou âge';
   });
 
   protected readonly rows = computed<CompareRow[]>(() => {
@@ -94,7 +105,7 @@ export class PatientCreateComponent {
     const rows: [string, string, string][] = [
       ['Nom', typed(v.nom), d.nom],
       ['Prénoms', typed(v.prenoms), d.prenoms],
-      ['Sexe', v.sexe === 'F' ? 'Femme' : 'Homme', d.sexe === 'F' ? 'Femme' : 'Homme'],
+      ['Sexe', v.sexe === 'F' ? 'Femme' : v.sexe === 'M' ? 'Homme' : '—', d.sexe === 'F' ? 'Femme' : d.sexe === 'M' ? 'Homme' : '—'],
       ['Naissance', this.birthDate() ? formatDate(this.birthDate()) : this.ageValue() !== null ? `${this.ageValue()} ans (estimé)` : '—', `${formatDate(d.date_naissance)} · ${d.age ?? '—'} ans`],
       ['Téléphone', typed(v.tel), d.telephone],
       ['Quartier', typed(v.quartier), d.quartier ?? '—'],
@@ -112,7 +123,8 @@ export class PatientCreateComponent {
         map((v) => ({ nom: (v.nom ?? '').trim(), prenoms: (v.prenoms ?? '').trim(), tel: (v.tel ?? '').trim() })),
         debounceTime(300),
         switchMap(({ nom, prenoms, tel }) => {
-          const enough = norm(nom).length >= 3 || tel.replace(/\D/g, '').length >= 6;
+          // En correction, le dossier existe déjà : pas d'alerte de doublon (elle le proposerait lui-même).
+          const enough = !this.editing() && (norm(nom).length >= 3 || tel.replace(/\D/g, '').length >= 6);
           return enough ? this.patients.duplicates(nom, prenoms, tel) : of([] as Patient[]);
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -122,6 +134,12 @@ export class PatientCreateComponent {
         this.dupIdx.set(0);
       });
 
+    // Correction : la fiche est chargée une fois, puis le formulaire est pré-rempli.
+    effect(() => {
+      const code = this.code();
+      if (code) untracked(() => this.load(code));
+    });
+
     // Nom, prénoms ou téléphone modifiés : la décision précédente ne vaut plus.
     let identity = '';
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v) => {
@@ -130,6 +148,24 @@ export class PatientCreateComponent {
         identity = next;
         this.decision.set(null);
       }
+    });
+  }
+
+  private load(code: string): void {
+    this.patients.get(code).subscribe({
+      next: (p) => {
+        this.form.patchValue({
+          nom: p.nom, prenoms: p.prenoms, sexe: p.sexe,
+          // Âge estimé : on garde l'âge ; sinon la date de naissance au format de saisie.
+          dob: p.age_estime || !p.date_naissance ? '' : formatDate(p.date_naissance),
+          age: p.age_estime && p.age !== null ? String(p.age) : '',
+          tel: p.telephone ?? '', quartier: p.quartier ?? '', repere: p.repere ?? '',
+          urgNom: p.urgence_nom ?? '', urgTel: p.urgence_tel ?? '',
+          cover: p.couverture.type, org: p.couverture.organisme ?? '', num: p.couverture.numero_adherent ?? '',
+        });
+        this.loaded.set(p);
+      },
+      error: () => this.loadFailed.set(true),
     });
   }
 
@@ -178,9 +214,10 @@ export class PatientCreateComponent {
 
     this.saving.set(true);
     this.serverErrors.set([]);
-    this.patients.create(payload).subscribe({
+    const code = this.code();
+    (code ? this.patients.update(code, payload) : this.patients.create(payload)).subscribe({
       next: (p) => {
-        this.toast.success(`Dossier créé : ${p.nom_complet} · identifiant ${p.code}.`);
+        this.toast.success(code ? `Fiche mise à jour : ${p.nom_complet}.` : `Dossier créé : ${p.nom_complet} · identifiant ${p.code}.`);
         void this.router.navigate(['/patients', p.code]);
       },
       error: (e: HttpErrorResponse) => {

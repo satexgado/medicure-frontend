@@ -115,6 +115,11 @@
     font-family: var(--font-mono);
     font-size: var(--text-xs);
   }
+  // Pas de clavier (téléphone, tablette) : l'indication « Ctrl K » ne dit rien.
+  @media (pointer: coarse) {
+    &__kbd { display: none; }
+  }
+
 
   // Champ de recherche en pilule (38 px, fond enfoncé), comme l'autre application.
   &__search {

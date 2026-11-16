@@ -16,6 +16,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
           <span class="dr-kpi__label">{{ k.label }}<mc-icon name="info" aria-hidden="true"></mc-icon></span>
           <strong class="dr-kpi__value">{{ value(k) }}</strong>
           <span [class]="'dr-kpi__delta dr-kpi__delta--' + d.tone">{{ d.text }}</span>
+          @if (k.note) { <small class="dr-kpi__note">{{ k.note }}</small> }
           @if (hover() === k.key) { <div class="dr-tip" role="tooltip" [id]="'def-' + k.key"><b>{{ k.label }}</b> : {{ k.definition }}</div> }
         </div>
       }

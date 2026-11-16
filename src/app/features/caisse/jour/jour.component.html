@@ -8,7 +8,7 @@
       <mc-icon name="search" aria-hidden="true"></mc-icon>
       <input type="search" placeholder="Rechercher un patient ou une facture" aria-label="Rechercher un patient ou une facture" [value]="search()" (input)="onSearch($any($event.target).value)" />
     </label>
-    @for (r of rows(); track r.code) {
+    @for (r of queue(); track r.code) {
       <button type="button" class="cash-q" [class.cash-q--on]="current() === r.code" [attr.aria-pressed]="current() === r.code" (click)="pick(r.code)">
         <span class="cash-q__line"><strong>{{ r.patient.nom_complet }}</strong><strong>{{ fcfa(r.due) }}</strong></span>
         <span class="cash-q__line"><span class="cash-q__origin">{{ r.origin }}</span><span class="status" [class]="'status status--' + tone[r.status]">{{ r.status }}</span></span>
@@ -16,8 +16,11 @@
       </button>
     } @empty {
       @if (rows() !== null) {
-        <div class="empty"><strong>Aucune facture</strong></div>
+        <div class="empty"><strong>{{ paid() > 0 ? 'Tout est encaissé' : 'Aucune facture' }}</strong>@if (paid() > 0) { <span>{{ paid() }} facture{{ paid() > 1 ? 's' : '' }} réglée{{ paid() > 1 ? 's' : '' }} aujourd’hui.</span> }</div>
       }
+    }
+    @if (paid() > 0) {
+      <button type="button" class="btn btn--ghost btn--sm" [attr.aria-pressed]="showPaid()" (click)="showPaid.set(!showPaid())">{{ showPaid() ? 'Masquer les réglées' : 'Réglées aujourd’hui (' + paid() + ')' }}</button>
     }
     @if (failed()) {
       <div class="empty" role="alert"><strong>La file n'a pas pu être chargée</strong></div>

@@ -36,6 +36,11 @@ export class PatientsService {
     return this.http.post<Patient>(this.base, form);
   }
 
+  /** Corrige la fiche administrative (identité, contact, couverture) : tracé côté serveur. */
+  update(code: string, form: PatientForm): Observable<Patient> {
+    return this.http.put<Patient>(`${this.base}/${encodeURIComponent(code)}`, form);
+  }
+
   get(code: string): Observable<Patient> {
     return this.http.get<Patient>(`${this.base}/${encodeURIComponent(code)}`);
   }

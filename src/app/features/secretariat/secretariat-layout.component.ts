@@ -6,7 +6,7 @@ import { SectionTabsComponent } from '../../shared/ui/section-tabs/section-tabs.
 
 /**
  * Gabarit commun des écrans du secrétariat. Le panneau latéral de réservation est monté dans la coque (disponible partout) :
- * ici, la page lui laisse seulement sa place (marge de 440 px) quand il est ouvert.
+ * ici, la page lui laisse sa place (marge de 440 px) seulement sur grand écran (≥ 1600 px) ; sinon il recouvre la liste.
  */
 @Component({
   selector: 'app-secretariat-layout',
@@ -18,8 +18,9 @@ import { SectionTabsComponent } from '../../shared/ui/section-tabs/section-tabs.
     </div>
   `,
   styles: `
-    .sec--panel { padding-right: 440px; }
-    @media (max-width: 1100px) { .sec--panel { padding-right: 0; } }
+    /* Le panneau (440 px) ne pousse la liste que si elle garde au moins ~900 px (écran large) ; en dessous il la recouvre au lieu de l'écraser
+       (colonnes qui se chevauchent, noms coupés à un mot par ligne à 1366 px). */
+    @media (min-width: 1600px) { .sec--panel { padding-right: 440px; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

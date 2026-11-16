@@ -8,6 +8,8 @@ export interface Kpi {
   delta: number | null;
   delta_kind: 'percent' | 'absence' | 'goal' | 'points' | 'invoices';
   definition: string;
+  /** Précision affichée sous la valeur (ex. attentes écartées de la moyenne) ; null sinon. */
+  note?: string | null;
 }
 
 export interface Alert {

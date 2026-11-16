@@ -33,3 +33,22 @@
 .pt-rights { display: flex; flex-wrap: wrap; gap: 6px; }
 .pt-right { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); mc-icon { font-size: 16px; } &--off { background: var(--color-sunken); color: var(--color-text-tertiary); } }
 .pt-btn--dashed { border: 2px dashed var(--color-accent); background: var(--color-surface); color: var(--color-accent); }
+
+// ---- « Votre visite aujourd’hui » (parcours du jour du patient) ----
+.pt-visit { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 2px solid var(--color-accent); border-radius: var(--radius-lg); background: var(--color-surface);
+  &__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; h2 { margin: 0; font-size: var(--text-xl); font-weight: var(--font-weight-bold); } small { color: var(--color-text-secondary); font-size: var(--text-sm); white-space: nowrap; } }
+  &__appt { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: var(--text-lg); strong { font-size: var(--text-2xl); } }
+  &__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  &__step { position: relative; display: flex; gap: 12px; padding-bottom: 14px; color: var(--color-text-secondary);
+    &:last-child { padding-bottom: 0; }
+    // Trait vertical qui relie les étapes.
+    &:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--color-border); }
+    &--active { color: var(--color-text-primary); .pt-visit__dot { border-color: var(--color-accent); background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-tint); } .pt-visit__line strong { font-size: var(--text-xl); } } }
+  &__dot { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-accent-text); mc-icon { font-size: 16px; } }
+  &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-lg); line-height: 1.35; }
+  &__line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-height: 28px; strong { font-size: var(--text-lg); } .mono { color: var(--color-text-secondary); font-size: var(--text-sm); white-space: nowrap; } }
+  &__where { display: flex; gap: 6px; align-items: baseline; color: var(--color-text-secondary); font-size: var(--text-base); mc-icon { color: var(--color-accent); } }
+  &__ahead { align-self: flex-start; padding: 6px 12px; border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-weight: var(--font-weight-bold); }
+  &__ticket { padding: 2px 8px; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-base); }
+  &__turn { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-warning-tint); color: var(--color-warning-text); }
+  &__over { display: flex; gap: 8px; align-items: center; margin: 0; padding: 12px; border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-size: var(--text-lg); font-weight: var(--font-weight-bold); } }

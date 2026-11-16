@@ -62,8 +62,11 @@
             @if (a.to_confirm) {
               <span class="tag tag--ocre"><mc-icon name="event_upcoming" aria-hidden="true"></mc-icon>À confirmer · demande du portail</span>
             }
+            @if (a.ticket; as n) {
+              <button type="button" class="tag jr-ticket" [attr.aria-label]="'Numéro ' + n + ' : imprimer le ticket'" title="Imprimer le ticket du patient" (click)="ticket.set(n)"><mc-icon name="print" aria-hidden="true"></mc-icon>N° <span class="mono">{{ n }}</span></button>
+            }
             @if (a.late_minutes > 10) {
-              <span class="tag tag--warning"><mc-icon name="alarm" aria-hidden="true"></mc-icon>En retard · {{ a.late_minutes }} min</span>
+              <span class="tag tag--warning"><mc-icon name="alarm" aria-hidden="true"></mc-icon>En retard · {{ duration(a.late_minutes) }}</span>
             }
           </div>
           <span class="row__sub">{{ a.patient.code }} · {{ a.patient.age ?? '—' }} ans · {{ a.motif }}</span>
@@ -106,3 +109,9 @@
     }
   </div>
 </div>
+@if (ticket(); as n) { <mc-ticket-print [number]="n" (closed)="ticket.set(null)" /> }
+@if (arrivalWarning(); as w) {
+  <app-confirm-modal title="Confirmer l’arrivée ?" confirmLabel="Oui, marquer arrivé" (confirmed)="arrive(w.appointment, true)" (cancelled)="arrivalWarning.set(null)">
+    {{ w.message }}
+  </app-confirm-modal>
+}

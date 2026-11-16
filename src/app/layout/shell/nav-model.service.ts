@@ -15,7 +15,7 @@ import { SidebarState } from './sidebar-state.service';
 /**
  * Modèle du menu : SEULE définition de ce qu'une personne voit, de son « quotidien » (là où elle peut agir), de « Principal » et des
  * « Autres écrans ». Lu par la barre latérale et la page d'accueil ; le saut rapide (Ctrl K) liste `visible` en entier.
- * Visibilité et quotidien suivent les permissions (jamais un nom de rôle) ; seule la fiche praticien est une donnée du compte.
+ * Visibilité et quotidien suivent les permissions (jamais un nom de rôle) ; seules la fiche praticien, la fiche du personnel et la case « soignant à domicile » sont des données du compte.
  */
 @Injectable({ providedIn: 'root' })
 export class NavModel {
@@ -32,7 +32,10 @@ export class NavModel {
 
   /** Tout ce que la personne peut ouvrir. */
   readonly visible = computed<NavItem[]>(() =>
-    NAV_ITEMS.filter((item) => this.auth.hasAnyPermission(item.permissions) && (!item.practitioner || this.auth.user()?.is_practitioner === true)),
+    NAV_ITEMS.filter((item) => this.auth.hasAnyPermission(item.permissions)
+      && (!item.practitioner || this.auth.user()?.is_practitioner === true)
+      && (!item.staff || this.auth.user()?.has_staff_record === true)
+      && (!item.homeCare || this.auth.user()?.home_care === true)),
   );
   private readonly split = computed(() => splitDaily(this.visible(), (item) => this.auth.hasAnyPermission(actPermissions(item))));
   /** Les écrans où la personne peut agir. */
@@ -42,7 +45,15 @@ export class NavModel {
   readonly top = computed(() => this.visible().filter((i) => i.group === 'top'));
   /** Les onglets d'un autre écran (`tabOf`) ne sont pas des entrées du menu : ils vivent dans la barre d'onglets de leur page. */
   private readonly inMenu = (i: NavItem): boolean => !i.tabOf;
-  readonly principal = computed(() => principalItems(this.daily().filter(this.inMenu), this.state.pins(), this.visible().filter(this.inMenu)));
+  /** Droits que la personne détient dans le module d'un écran (« maternite.* ») : son métier, lu dans ses permissions, jamais un nom de rôle. */
+  private readonly affinity = (item: NavItem): number => {
+    const module = item.permissions[0]?.split('.')[0];
+    if (!module) return 0;
+    let n = 0;
+    for (const p of this.auth.permissions()) if (p.startsWith(`${module}.`)) n++;
+    return n;
+  };
+  readonly principal = computed(() => principalItems(this.daily().filter(this.inMenu), this.state.pins(), this.visible().filter(this.inMenu), this.affinity));
   readonly sections = computed(() => buildSections(NAV_GROUPS, this.daily().filter(this.inMenu), this.principal(), this.others().filter(this.inMenu)));
 
   /** Domaines où la personne consulte sans agir (« Autres écrans ») : sert l'encart « votre profil consulte » de l'accueil. */

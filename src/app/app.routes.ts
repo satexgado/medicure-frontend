@@ -12,6 +12,8 @@ export const routes: Routes = [
   { path: 'portail', loadChildren: () => import('./features/portail/portail.routes').then((m) => m.PORTAIL_ROUTES) },
   // Application du soignant à domicile : coque mobile propre, hors de la coque du personnel.
   { path: 'soignant', loadChildren: () => import('./features/soignant/soignant.routes').then((m) => m.SOIGNANT_ROUTES) },
+  // Écran de la salle d'attente (téléviseur) : ni coque ni session, une clé d'écran ; numéros appelés seulement.
+  { path: 'salle', loadComponent: () => import('./features/salle/salle.component').then((m) => m.SalleComponent) },
   {
     path: '',
     canActivate: [authGuard],

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,6 +9,10 @@ import { statusClass } from '../../secretariat/data/appointment.util';
 import { DeskCompanion, Patient, PatientAppointment } from '../data/patient.model';
 import { PatientsService } from '../data/patients.service';
 import { sexLabel } from '../data/sexe.util';
+import { fcfa } from '../../caisse/data/cash.util';
+import { BookingPanelService } from '../../secretariat/data/booking-panel.service';
+import { PatientSummaryService } from '../../../shared/patient-drawer/patient-summary.service';
+import { SummaryBalance } from '../../../shared/patient-drawer/patient-summary.model';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 type Tab = 'coord' | 'cover' | 'rdv' | 'fact';
@@ -15,7 +20,7 @@ type Tab = 'coord' | 'cover' | 'rdv' | 'fact';
 /** Fiche administrative : coordonnées, couverture, rendez-vous, factures. Aucun contenu médical. */
 @Component({
   selector: 'app-patient-fiche',
-  imports: [IconComponent, TabsScrollDirective],
+  imports: [IconComponent, TabsScrollDirective, RouterLink],
   templateUrl: './patient-fiche.component.html',
   styleUrl: './patient-fiche.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +29,8 @@ export class PatientFicheComponent {
   private readonly patients = inject(PatientsService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
+  private readonly booking = inject(BookingPanelService);
+  private readonly summaries = inject(PatientSummaryService);
 
   /** Identifiant du dossier (paramètre de route `:code`). */
   readonly code = input.required<string>();
@@ -39,6 +46,11 @@ export class PatientFicheComponent {
   protected readonly statusClass = statusClass;
   protected readonly appointments = signal<PatientAppointment[] | null>(null);
   protected readonly appointmentsFailed = signal(false);
+  /** Reste dû du patient (lu dans la fiche rapide, mêmes droits : `caisse.voir`) ; null tant qu'il n'est pas arrivé ou sans ce droit. */
+  protected readonly balance = signal<SummaryBalance | null>(null);
+  protected readonly fcfa = fcfa;
+  protected readonly canBook = computed(() => this.auth.hasPermission(Permission.AgendaCreer));
+  protected readonly canSeeBills = computed(() => this.auth.hasPermission(Permission.CaisseVoir));
 
   // L'onglet « Rendez-vous » croise deux domaines : il n'est proposé qu'avec le droit de lire l'agenda.
   protected readonly tabs = computed<{ key: Tab; label: string }[]>(() => [
@@ -77,11 +89,13 @@ export class PatientFicheComponent {
       this.tab.set('coord');
       this.appointments.set(null);
       this.appointmentsFailed.set(false);
+      this.balance.set(null);
       this.patients.get(code).subscribe({
         next: (p) => {
           this.patient.set(p);
           this.loadCompanions(p.code);
           this.loadAppointments(p.code); // `p.code` : le dossier conservé si l'ancien identifiant a été fusionné
+          this.loadBalance(p.code);
         },
         error: (e) => this.error.set(e.status === 404 ? 'notfound' : 'failed'),
       });
@@ -102,6 +116,19 @@ export class PatientFicheComponent {
       },
       error: (e) => this.toast.error(e.error?.message ?? "L'accompagnant n'a pas pu être confirmé."),
     });
+  }
+
+  /** Reste dû : réutilise la lecture de la fiche rapide (une seule définition, `InvoiceCalculator` côté serveur) ; jamais recalculé ici. */
+  private loadBalance(code: string): void {
+    if (!this.canSeeBills()) return;
+    this.summaries.get(code).subscribe({ next: (s) => this.balance.set(s.solde ?? null), error: () => this.balance.set(null) });
+  }
+
+  /** Ouvre le panneau de réservation avec ce patient déjà choisi (même geste que depuis la fiche rapide). */
+  protected book(): void {
+    const p = this.patient();
+    if (!p) return;
+    this.booking.openNew({ patient: { code: p.code, nom_complet: p.nom_complet, age: p.age, telephone: p.telephone, compte_portail: p.compte_portail } });
   }
 
   private loadAppointments(code: string): void {

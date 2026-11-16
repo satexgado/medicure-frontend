@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { ThemeService } from '../../core/theme/theme.service';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
@@ -14,6 +14,7 @@ import { PatientsService } from '../../features/patients/data/patients.service';
 import { MedicalService } from '../../features/medecin/data/medical.service';
 import { AgendaService } from '../../features/secretariat/data/agenda.service';
 import { LockScreenComponent } from './lock-screen.component';
+import { NextUpComponent } from './next-up.component';
 import { NotificationBellComponent } from './notification-bell.component';
 import { QuickJumpComponent } from './quick-jump.component';
 import { SidebarComponent } from './sidebar.component';
@@ -31,7 +32,7 @@ import { PatientSummaryService } from '../../shared/patient-drawer/patient-summa
  */
 @Component({
   selector: 'app-shell',
-  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
+  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, NextUpComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +56,7 @@ export class ShellComponent {
   private readonly summaries = inject(PatientSummaryService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly jumpOpen = signal(false);
+  private readonly nextUp = viewChild(NextUpComponent);
   protected readonly userOpen = signal(false);
 
   protected readonly canSearchPatients = computed(() => this.auth.hasPermission(Permission.DossierAdminVoir));
@@ -135,6 +137,11 @@ export class ShellComponent {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !this.auth.locked()) {
       event.preventDefault();
       this.jumpOpen.set(true);
+    }
+    // Alt + S : le prochain patient à mon poste (« Suivant »), où que l'on soit.
+    if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyS' && !this.auth.locked()) {
+      event.preventDefault();
+      this.nextUp()?.open();
     }
   }
 }

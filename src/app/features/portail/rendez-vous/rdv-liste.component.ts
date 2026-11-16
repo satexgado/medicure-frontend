@@ -5,13 +5,17 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { PortalAppointment, STATUS_TONE } from '../data/portal.model';
 import { portalDayShort } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
+import { VisiteDuJourComponent } from '../visite/visite-du-jour.component';
 
 /** Mes rendez-vous : à venir / passés, modification et annulation (jusqu'à 2 h avant ; au-delà, appeler le secrétariat). */
 @Component({
   selector: 'app-portail-rdv-liste',
+  imports: [VisiteDuJourComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pt-stack">
+      <!-- L'accompagnant n'a pas d'accueil : le guide de la visite du jour (stations de ses droits) s'affiche ici. -->
+      @if (portal.user()?.companion) { <app-visite-du-jour /> }
       <div class="pt-seg" role="tablist" aria-label="Rendez-vous">
         <button type="button" role="tab" [class.pt-seg--on]="tab() === 'up'" [attr.aria-selected]="tab() === 'up'" (click)="setTab('up')">À venir</button>
         <button type="button" role="tab" [class.pt-seg--on]="tab() === 'past'" [attr.aria-selected]="tab() === 'past'" (click)="setTab('past')">Passés</button>
@@ -47,7 +51,7 @@ import { PortalService } from '../data/portal.service';
   `,
 })
 export class PortailRdvListeComponent {
-  private readonly portal = inject(PortalService);
+  protected readonly portal = inject(PortalService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 

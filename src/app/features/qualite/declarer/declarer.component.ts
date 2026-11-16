@@ -11,7 +11,7 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
   selector: 'app-qlt-declarer',
   template: `
     <div class="page qlt-page">
-      <div class="qlt-intro"><div><strong class="bl-h2">Déclarer en moins d'une minute</strong><span class="adm-muted">Ouvert à tout le personnel, depuis le téléphone ou un poste. Quatre choix et une phrase suffisent.</span></div><span class="qlt-timer" role="timer" [attr.aria-label]="'Temps écoulé ' + elapsed()">{{ elapsed() }}</span></div>
+      <div class="qlt-intro"><div><h1 class="bl-h2">Déclarer en moins d'une minute</h1><span class="adm-muted">Ouvert à tout le personnel, depuis le téléphone ou un poste. Quatre choix et une phrase suffisent.</span></div><span class="qlt-timer" role="timer" [attr.aria-label]="'Temps écoulé ' + elapsed()">{{ elapsed() }}</span></div>
 
       <div class="qlt-phone">
         <div class="qlt-phone__head"><span class="adm-muted">Medicure · Qualité</span><strong>Signaler un incident</strong></div>

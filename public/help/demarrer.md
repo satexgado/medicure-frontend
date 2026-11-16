@@ -40,6 +40,25 @@ La cloche de l'en-tête affiche les notifications de l'application (planning pub
 - **Tablette** (largeur de 720 à 1099 px) : le menu reste en icônes ; « Déplier » l'ouvre par-dessus la page. **Téléphone** : bouton « menu » en haut à gauche ; Échap ou un toucher à côté referme le menu.
 - Au clavier, le premier arrêt de tabulation est « Aller au contenu » : il évite de parcourir tout le menu.
 
+## Ce que montre « À votre poste »
+La liste de l'accueil est **la file de « Suivant »** : mêmes patients, même ordre, et « Commencer par … » ouvre le premier de la liste. Elle n'apparaît que si vous agissez à une étape (le secrétariat, qui n'agit pas à la prise de constantes, ne l'a pas).
+
+## « Suivant » : enchaîner les patients de votre poste
+Si vous agissez à un poste (constantes, consultation, examens, pharmacie, caisse), l'en-tête porte un bouton **« Suivant »** avec le nombre de patients qui vous attendent. Un clic, ou **Alt + S**, ouvre directement l'écran du prochain patient : plus besoin de revenir à la liste.
+
+- **L'ordre est celui du poste** : les patients prioritaires, puis ceux qui attendent depuis trop longtemps, puis les plus anciens. Un médecin ne se voit proposer que **ses** patients, dans l'ordre de « Appeler le patient suivant ».
+- **Quand l'étape est faite** (constantes enregistrées, facture réglée, demande validée…), une carte **« Étape terminée »** apparaît en bas de l'écran et nomme le suivant, avec le bouton pour l'ouvrir. Rien ne s'ouvre tout seul.
+- **« Passer »** propose le patient d'après sans rien modifier : le patient passé reste dans la file de vos collègues et vous est reproposé à la prochaine connexion.
+- Les **urgences** n'y figurent pas (le niveau de triage décide : utilisez le tableau des urgences). À la **pharmacie**, le bouton ouvre la dispensation mais la carte « Étape terminée » n'apparaît pas encore.
+- Deux personnes au même poste peuvent se voir proposer le même patient : la seconde trouve l'étape déjà faite et sa file se met à jour.
+
+## Annoncer un patient en salle d'attente
+Chaque patient arrivé a un **numéro du jour**. Là où vous agissez (constantes, consultation, examens, pharmacie, caisse), le **porte-voix « Annoncer »** affiche son numéro sur l'écran de la salle d'attente : dans l'en-tête à côté de « Suivant », dans la carte « Étape terminée », et sur chaque ligne du Parcours (le bouton porte le numéro ; il se teinte une fois le patient appelé, et vous pouvez rappeler).
+
+- L'écran de la salle d'attente affiche le numéro et la destination pendant 10 minutes. **Ouvrir un patient ne l'appelle jamais** : c'est toujours un geste de votre part.
+- Un patient **sans numéro** (venu sans rendez-vous) : le bouton d'imprimante lui en donne un et propose d'imprimer son ticket.
+- On ne peut appeler que vers une étape où l'on agit, et seulement un patient qui s'y trouve.
+
 ## Fiche rapide d'un patient
 - **Cliquez sur le nom d'un patient** (souligné en pointillés) dans une liste ou un en-tête : une fiche s'ouvre sur le côté, **sans quitter l'écran où vous travaillez**. Échap ou le fond grisé la referme ; au téléphone elle occupe tout l'écran.
 - Elle montre **seulement ce que votre profil a le droit de voir** : coordonnées et couverture, prochain rendez-vous, reste à payer et factures ouvertes, puis, pour le personnel médical, les allergies (bande rouge), antécédents, traitements en cours et dernières constantes (valeurs hors norme signalées). Une section absente n'est pas une erreur : votre profil n'y a pas accès.

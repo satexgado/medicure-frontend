@@ -15,6 +15,8 @@ export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
         if (req.url.includes('/portal/')) portal.markLocked();
         else auth.markLocked();
       }
+      // L'écran de la salle d'attente n'a pas de session : une clé refusée (401) le concerne lui seul, jamais la session du personnel.
+      if (req.url.includes('/display/')) return throwError(() => err);
       if (err instanceof HttpErrorResponse && err.status === 401 && !req.url.endsWith('/login') && !req.url.endsWith('/me') && !req.url.endsWith('/register')) {
         if (req.url.includes('/portal/')) portal.handleSessionLost();
         else auth.handleSessionLost();

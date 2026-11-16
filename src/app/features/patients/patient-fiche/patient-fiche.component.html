@@ -70,6 +70,12 @@
         <strong>{{ p.code }}</strong>
       </div>
       <div class="fiche__actions">
+        @if (canBook()) {
+          <button class="btn btn--primary btn--lg" type="button" (click)="book()"><mc-icon name="calendar_add_on" aria-hidden="true"></mc-icon>Prendre rendez-vous</button>
+        }
+        @if (auth.hasPermission(Permission.DossierAdminModifier)) {
+          <a class="btn btn--secondary btn--lg" [routerLink]="['/patients', p.code, 'modifier']"><mc-icon name="edit" aria-hidden="true"></mc-icon>Corriger la fiche</a>
+        }
         <button class="btn btn--secondary btn--lg" type="button" [disabled]="printing() !== null" (click)="print('fiche')">
           <mc-icon name="print" aria-hidden="true"></mc-icon>Fiche patient
         </button>
@@ -115,6 +121,7 @@
                 <span class="empty__icon"><mc-icon name="event" aria-hidden="true"></mc-icon></span>
                 <strong>Aucun rendez-vous</strong>
                 <span>Ce patient n'a encore aucun rendez-vous enregistré.</span>
+                @if (canBook()) { <button class="btn btn--primary" type="button" (click)="book()">Prendre un rendez-vous</button> }
               </div>
             } @else {
               <div class="panel panel--flush">
@@ -130,11 +137,30 @@
             }
           }
           @case ('fact') {
-            <div class="panel empty">
-              <span class="empty__icon"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon></span>
-              <strong>Aucune facture à afficher</strong>
-              <span>Les factures du patient apparaîtront ici avec le module Caisse.</span>
-            </div>
+            @if (balance(); as b) {
+              @if (b.count > 0) {
+                <div class="panel panel--flush">
+                  @for (inv of b.invoices; track inv.code) {
+                    <a class="fiche__appt fiche__bill" [routerLink]="['/caisse/jour']" [queryParams]="{ facture: inv.code }" title="Ouvrir cette facture à la caisse">
+                      <strong class="mono">{{ inv.code }}</strong><span>{{ formatDate(inv.date) }}</span><strong>{{ fcfa(inv.due) }} à régler</strong>
+                    </a>
+                  }
+                </div>
+                <p class="fiche__muted">Reste dû total : <strong>{{ fcfa(b.due) }}</strong> sur {{ b.count }} facture{{ b.count > 1 ? 's' : '' }} ouverte{{ b.count > 1 ? 's' : '' }}.</p>
+              } @else {
+                <div class="panel empty">
+                  <span class="empty__icon"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon></span>
+                  <strong>Aucune facture ouverte</strong>
+                  <span>Ce patient ne doit rien à la caisse pour le moment.</span>
+                </div>
+              }
+            } @else {
+              <div class="panel empty">
+                <span class="empty__icon"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon></span>
+                <strong>Factures réservées à la caisse</strong>
+                <span>{{ canSeeBills() ? 'Les factures de ce patient n’ont pas pu être chargées.' : 'Votre profil ne consulte pas les factures : adressez-vous à la caisse.' }}</span>
+              </div>
+            }
           }
         }
       </div>

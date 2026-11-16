@@ -6,17 +6,25 @@ import { STATUS_TONE } from '../data/portal.model';
 import { portalDayLong } from '../data/portal-date.util';
 import { PortalService } from '../data/portal.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { VisiteDuJourComponent } from '../visite/visite-du-jour.component';
 
-/** Accueil : prochain rendez-vous, prise de rendez-vous, demande de visite à domicile. */
+/** Jour local au format du serveur (AAAA-MM-JJ). */
+function localDay(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Accueil : visite du jour (le jour d'une visite), prochain rendez-vous, prise de rendez-vous, demande de visite à domicile. */
 @Component({
   selector: 'app-portail-accueil',
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, RouterLink, VisiteDuJourComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (home(); as h) {
       <div class="pt-stack">
         <p class="pt-hello">Bonjour {{ h.first_name }}</p>
-        @if (h.next; as n) {
+        <app-visite-du-jour (shown)="visiting.set($event)" />
+        @if (upcoming(h); as n) {
           <a class="pt-next" routerLink="/portail/rdv">
             <span class="pt-next__label">VOTRE PROCHAIN RENDEZ-VOUS</span>
             <span class="pt-next__day">{{ dayLong(n.date) }}</span>
@@ -50,7 +58,14 @@ export class PortailAccueilComponent {
   protected readonly dayLong = portalDayLong;
   protected readonly home = signal<PortalHome | null>(null);
   protected readonly failed = signal(false);
+  /** Vrai le jour d'une visite : le guide « Votre visite aujourd’hui » remplace alors la carte du rendez-vous du jour. */
+  protected readonly visiting = signal(false);
   protected readonly summary = signal<PortalSummary | null>(null);
+
+  /** Prochain rendez-vous à afficher en carte : celui d'aujourd'hui est déjà dans le guide de la visite. */
+  protected upcoming(h: PortalHome): PortalHome['next'] {
+    return h.next && this.visiting() && h.next.date === localDay() ? null : h.next;
+  }
 
   constructor() {
     this.portal.summary().subscribe({ next: (s) => this.summary.set(s), error: () => undefined });

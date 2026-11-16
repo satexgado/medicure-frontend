@@ -82,6 +82,10 @@ export interface NavItem {
   tabLabel?: string;
   /** Réservé aux comptes ayant une fiche praticien (les autres n'y verraient qu'un message d'impasse). */
   practitioner?: boolean;
+  /** Réservé aux comptes ayant une fiche du personnel active (sinon le serveur répond « aucune fiche liée »). */
+  staff?: boolean;
+  /** Réservé aux soignants à domicile (case `home_care` du compte). */
+  homeCare?: boolean;
   /** Pastille de comptage (ex. doublons en attente). */
   badge?: NavBadge;
   /** Autres préfixes d'adresse qui rattachent une page de détail à cette entrée (l'entrée reste surlignée). */
@@ -137,12 +141,12 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Tableau des urgences', icon: 'emergency', path: '/urgences/tableau', group: 'hospit', permissions: [P.UrgencesVoir], act: [P.UrgencesCreer, P.UrgencesModifier], primary: 13, match: ['/urgences'] },
   { label: 'Plan des lits', icon: 'bed', path: '/hospitalisation/plan', group: 'hospit', permissions: [P.HospitalisationVoir], act: [P.HospitalisationCreer, P.HospitalisationModifier], primary: 14, match: ['/hospitalisation'] },
 
-  { label: 'Tableau de bord', icon: 'dashboard', path: '/pharmacie/tableau-de-bord', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer, P.PharmacieModifier] },
-  { label: 'Catalogue', icon: 'inventory_2', path: '/pharmacie/catalogue', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier] },
+  { label: 'Tableau de bord', icon: 'dashboard', path: '/pharmacie/tableau-de-bord', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer, P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
+  { label: 'Catalogue', icon: 'inventory_2', path: '/pharmacie/catalogue', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
   { label: 'Dispensation', icon: 'local_pharmacy', path: '/pharmacie/dispensation', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer], badge: 'phPrescriptions', primary: 2 },
-  { label: 'Entrées en stock', icon: 'move_to_inbox', path: '/pharmacie/entrees', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], primary: 2.2 },
-  { label: 'Transferts et inventaire', icon: 'swap_horiz', path: '/pharmacie/stock', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer, P.PharmacieValider], primary: 2.1 },
-  { label: 'Commandes et rapports', icon: 'shopping_cart', path: '/pharmacie/commandes', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], primary: 2.3 },
+  { label: 'Entrées en stock', icon: 'move_to_inbox', path: '/pharmacie/entrees', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
+  { label: 'Transferts et inventaire', icon: 'swap_horiz', path: '/pharmacie/stock', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieCreer, P.PharmacieValider], tabOf: '/pharmacie/dispensation' },
+  { label: 'Commandes et rapports', icon: 'shopping_cart', path: '/pharmacie/commandes', group: 'pharmacie', permissions: [P.PharmacieVoir], act: [P.PharmacieModifier], tabOf: '/pharmacie/dispensation' },
 
   { label: 'À encaisser', icon: 'point_of_sale', path: '/caisse/jour', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseCreer], badge: 'cashToCollect', primary: 1 },
   { label: 'Impayés', icon: 'pending_actions', path: '/caisse/impayes', group: 'caisse', permissions: [P.CaisseVoir], act: [P.CaisseModifier], badge: 'cashUnpaid', tabOf: '/caisse/jour' },
@@ -157,7 +161,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Rapprochements', icon: 'compare_arrows', path: '/comptabilite/rapprochements', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteCreer, P.ComptabiliteModifier], primary: 18.3 },
   { label: 'Exports et rapports', icon: 'download', path: '/comptabilite/exports', group: 'compta', permissions: [P.ComptabiliteVoir], act: [P.ComptabiliteExporter] },
 
-  { label: 'Ma tournée', icon: 'route', path: '/soignant/tournee', group: 'domicile', permissions: [P.VisitesDomicileVoir], external: true, match: ['/soignant'] },
+  { label: 'Ma tournée', icon: 'route', path: '/soignant/tournee', group: 'domicile', permissions: [P.VisitesDomicileVoir], homeCare: true, external: true, match: ['/soignant'] },
   { label: 'Demandes de visite', icon: 'list_alt', path: '/domicile/demandes', group: 'domicile', permissions: [P.VisitesDomicileVoir], act: [P.VisitesDomicileModifier], badge: 'homeNew', primary: 20 },
   { label: 'Carte', icon: 'map', path: '/domicile/carte', group: 'domicile', permissions: [P.VisitesDomicileVoir], act: [P.VisitesDomicileModifier], primary: 20.2 },
   { label: 'Hors zone', icon: 'rule', path: '/domicile/hors-zone', group: 'domicile', permissions: [P.VisitesDomicileVoir], act: [P.VisitesDomicileValider], badge: 'homeValidate', primary: 20.1 },
@@ -174,7 +178,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Absences et congés', icon: 'event_busy', path: '/rh/absences', group: 'rh', permissions: [P.RhVoir], act: [P.RhCreer, P.RhValider], primary: 19.2 },
   { label: 'Honoraires', icon: 'request_quote', path: '/rh/honoraires', group: 'rh', permissions: [P.RhExporter], act: [P.RhValider, P.RhExporter], primary: 19.3 },
 
-  { label: 'Mes absences', icon: 'beach_access', path: '/rh/mes-absences', group: 'espace', permissions: [] },
+  { label: 'Mes absences', icon: 'beach_access', path: '/rh/mes-absences', group: 'espace', permissions: [], staff: true },
   { label: 'Déclarer un incident', icon: 'report', path: '/qualite/declarer', group: 'espace', permissions: [] },
 
   { label: 'Utilisateurs', icon: 'group', path: '/admin/utilisateurs', group: 'admin', permissions: [P.AdministrationVoir], act: [P.AdministrationCreer, P.AdministrationModifier], primary: 0.6 },

@@ -23,8 +23,8 @@ export class MedicalService {
     return this.http.get<DoctorDay>(`${this.api}/doctor/day`);
   }
 
-  callNext(): Observable<{ appointment_id: number; patient: { code: string; nom_complet: string }; room: string | null }> {
-    return this.http.post<{ appointment_id: number; patient: { code: string; nom_complet: string }; room: string | null }>(`${this.api}/doctor/call-next`, {});
+  callNext(): Observable<{ appointment_id: number; patient: { code: string; nom_complet: string }; room: string | null; ticket: string | null }> {
+    return this.http.post<{ appointment_id: number; patient: { code: string; nom_complet: string }; room: string | null; ticket: string | null }>(`${this.api}/doctor/call-next`, {});
   }
 
   alerts(): Observable<DoctorAlerts> {

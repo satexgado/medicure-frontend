@@ -23,6 +23,13 @@ export const PATIENTS_ROUTES: Routes = [
     loadComponent: () => import('./patient-merge/patient-merge.component').then((m) => m.PatientMergeComponent),
   },
   {
+    // Correction de la fiche : même formulaire que la création, pré-rempli.
+    path: ':code/modifier',
+    canActivate: [permissionGuard],
+    data: { permissions: [Permission.DossierAdminModifier] },
+    loadComponent: () => import('./patient-create/patient-create.component').then((m) => m.PatientCreateComponent),
+  },
+  {
     path: ':code',
     canActivate: [permissionGuard],
     data: { permissions: [Permission.DossierAdminVoir] },

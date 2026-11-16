@@ -17,3 +17,6 @@ Une colonne n'apparaît que si votre profil peut **consulter** son module (la ca
 
 ## À votre poste (accueil)
 En haut de la page d'accueil, « À votre poste » liste les patients qui attendent **là où vous agissez**, le plus ancien d'abord. L'écran se rafraîchit seul toutes les 30 secondes.
+
+## Passages anciens
+Un patient en attente depuis plus de **8 heures** (réglable dans Administration → Paramétrage → Règles) est un oubli probable : il est sans doute parti sans que son passage soit clôturé. Il n'entre plus dans le « goulot du moment » ni dans l'attente moyenne de la Direction, et la page annonce **« N passages anciens à clôturer »**. Le passage reste visible sur sa ligne (marqué « ancien ») : vérifiez-le à l'étape concernée.

@@ -3,20 +3,23 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { dayLong, dayShort, localToday } from '../../../core/utils/time.util';
+import { dayLong, dayShort, durationText, localToday } from '../../../core/utils/time.util';
 import { Appointment, AppointmentStatus, Practitioner } from '../data/agenda.model';
 import { AgendaService } from '../data/agenda.service';
 import { BookingPanelService } from '../data/booking-panel.service';
 import { statusClass } from '../data/appointment.util';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { ConfirmModalComponent } from '../../../shared/ui/confirm-modal/confirm-modal.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
+import { TicketPrintComponent } from '../../../shared/ui/ticket-print/ticket-print.component';
 
 const STATUS_FILTERS: ('Tous' | AppointmentStatus)[] = ['Tous', 'Prévu', 'Arrivé', 'En attente', 'En consultation', 'Terminé', 'Absent'];
 const REFRESH_MS = 60_000;
 
 /** Écran « Ma journée » : file des patients du jour, arrivées, absences et priorités. */
 @Component({
-  imports: [PatientLinkDirective, IconComponent],
+  imports: [PatientLinkDirective, IconComponent, TicketPrintComponent, ConfirmModalComponent],
   selector: 'app-journee',
   templateUrl: './journee.component.html',
   styleUrl: './journee.component.scss',
@@ -27,6 +30,8 @@ export class JourneeComponent {
   private readonly panel = inject(BookingPanelService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
+  /** Numéro du ticket affiché pour impression (« Appel en salle ») ; null : fermé. */
+  protected readonly ticket = signal<string | null>(null);
 
   protected readonly Permission = Permission;
   protected readonly statusClass = statusClass;
@@ -77,8 +82,21 @@ export class JourneeComponent {
     this.act(this.agenda.confirm(a.id), `Rendez-vous de ${a.patient.nom_complet} confirmé : le patient en est averti.`);
   }
 
-  protected arrive(a: Appointment): void {
-    this.act(this.agenda.arrive(a.id), `${a.patient.nom_complet} marqué arrivé à ${this.now().time || 'maintenant'}.`);
+  /** Arrivée refusée « en douceur » (409) : le patient est déjà au bloc, en salle de naissance ou hospitalisé ; on demande confirmation. */
+  protected readonly arrivalWarning = signal<{ appointment: Appointment; message: string } | null>(null);
+
+  protected arrive(a: Appointment, confirm = false): void {
+    this.arrivalWarning.set(null);
+    this.agenda.arrive(a.id, confirm).subscribe({
+      next: () => {
+        this.toast.success(`${a.patient.nom_complet} marqué arrivé à ${this.now().time || 'maintenant'}.`);
+        this.load();
+      },
+      error: (e: HttpErrorResponse) => {
+        if (e.status === 409 && Array.isArray(e.error?.warnings)) this.arrivalWarning.set({ appointment: a, message: e.error.message });
+        else this.toast.error(e.error?.message ?? "L'action n'a pas abouti.");
+      },
+    });
   }
 
   protected absent(a: Appointment): void {
@@ -89,8 +107,10 @@ export class JourneeComponent {
     this.act(this.agenda.togglePriority(a.id));
   }
 
+  protected readonly duration = durationText;
+
   protected waitLabel(a: Appointment): string {
-    if (a.wait_minutes !== null) return `attend depuis ${a.wait_minutes} min`;
+    if (a.wait_minutes !== null) return `attend depuis ${durationText(a.wait_minutes)}`;
     return a.status === 'En consultation' ? 'en cours' : '—';
   }
 

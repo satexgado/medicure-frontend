@@ -1,13 +1,16 @@
 <div class="ph-disp">
   <div class="ph-disp__list">
     <h1 class="page__title ph-h1">Ordonnances</h1>
-    @for (o of list(); track o.id) {
+    @if (delivered() > 0) {
+      <button type="button" class="btn btn--ghost btn--sm ph-toggle" [attr.aria-pressed]="showDelivered()" (click)="showDelivered.set(!showDelivered())">{{ showDelivered() ? 'Masquer les délivrées' : 'Voir les délivrées (' + delivered() + ')' }}</button>
+    }
+    @for (o of visible(); track o.id) {
       <button type="button" class="ph-ord" [class.ph-ord--on]="current() === o.id" [attr.aria-pressed]="current() === o.id" (click)="select(o.id)">
         <span class="ph-ord__top"><strong>{{ o.patient.name }}</strong><span class="status" [class]="'status status--' + tone[o.status ?? 'En attente']">{{ o.status }}</span></span>
         <span class="adm-muted">{{ o.prescriber }} · {{ o.when }}</span>
       </button>
     } @empty {
-      @if (list() !== null) { <div class="empty"><strong>Aucune ordonnance à délivrer</strong></div> }
+      @if (list() !== null) { <div class="empty"><strong>Aucune ordonnance à délivrer</strong>@if (delivered() > 0) { <span>Les {{ delivered() }} ordonnances délivrées sont à un clic.</span> }</div> }
     }
   </div>
 

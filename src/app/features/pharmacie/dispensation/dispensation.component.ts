@@ -6,7 +6,8 @@ import { errorText } from '../../../core/utils/http-error.util';
 import { fcfa, toAmount } from '../../caisse/data/cash.util';
 import { PrescriptionDetail, PrescriptionHead, PrescriptionLineView } from '../data/pharmacy.model';
 import { PharmacyService } from '../data/pharmacy.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const STATUS_TONE: Record<string, string> = { 'En attente': '', Partielle: 'warning', Délivrée: 'success' };
@@ -26,6 +27,10 @@ export class PharmacyDispensationComponent {
   protected readonly fcfa = fcfa;
   protected readonly tone = STATUS_TONE;
   protected readonly list = signal<PrescriptionHead[] | null>(null);
+  /** La liste ouvre sur le travail (en attente, partielles) ; les ordonnances déjà délivrées se montrent à la demande. */
+  protected readonly showDelivered = signal(false);
+  protected readonly delivered = computed(() => (this.list() ?? []).filter((o) => o.status === 'Délivrée').length);
+  protected readonly visible = computed(() => (this.list() === null ? null : this.list()!.filter((o) => this.showDelivered() || o.status !== 'Délivrée')));
   protected readonly current = signal<number | null>(null);
   protected readonly detail = signal<PrescriptionDetail | null>(null);
   protected readonly lots = signal<Record<number, number>>({});
@@ -47,7 +52,8 @@ export class PharmacyDispensationComponent {
     this.api.prescriptions().subscribe({
       next: (l) => {
         this.list.set(l);
-        if (first && l.length) this.select(l[0].id);
+        const open = l.find((o) => o.status !== 'Délivrée') ?? l[0];
+        if (first && open) this.select(open.id);
       },
       error: () => this.list.set([]),
     });

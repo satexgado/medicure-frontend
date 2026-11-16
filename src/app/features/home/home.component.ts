@@ -1,10 +1,7 @@
-import { Router } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
-import { flowAction } from '../parcours/flow-actions';
-import { FlowChip } from '../parcours/flow.model';
 import { FlowStore } from '../parcours/flow.store';
+import { NextUpService } from '../parcours/next-up.service';
 import { minutesText } from '../parcours/flow.model';
-import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -73,20 +70,20 @@ function chapterSlug(item: NavItem | undefined): string {
             }
           </ol>
           <span class="home__hint">
-            Guide complet : <a [routerLink]="['/aide', chapter().slug]">Aide · {{ chapter().title }}</a> · Tous les écrans : <kbd>Ctrl</kbd> + <kbd>K</kbd>
+            Guide complet : <a [routerLink]="['/aide', chapter().slug]">Aide · {{ chapter().title }}</a><span class="home__keys"> · Tous les écrans : <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
           </span>
         </section>
       }
 
-      @if (flow.canEnter() && flow.mine().length) {
+      @if (next.enabled()) {
         <section aria-labelledby="home-post">
           <h2 id="home-post" class="home__h">À votre poste</h2>
           @if (post().count) {
             <div class="panel home__post">
-              <p class="home__post-sum"><strong>{{ post().count }} patient{{ post().count > 1 ? 's' : '' }} à votre poste</strong><span>le plus ancien : {{ minutes(post().oldest) }}</span><a class="btn btn--secondary" routerLink="/parcours">Voir le parcours</a></p>
+              <p class="home__post-sum"><strong>{{ post().count }} patient{{ post().count > 1 ? 's' : '' }} à votre poste</strong><span>le plus ancien : {{ minutes(post().oldest) }}</span>@if (next.first(); as f) { <button type="button" class="btn btn--primary" (click)="next.go(f)" [attr.title]="f.action.title">Commencer par {{ f.name }} →</button> }<a class="btn btn--secondary" routerLink="/parcours">Voir le parcours</a></p>
               <ul class="home__post-chips">
                 @for (c of post().chips; track $index) {
-                  <li><button type="button" class="home__chip" [class.home__chip--late]="c.late" [disabled]="!c.patient_code && !c.action" [attr.title]="c.action?.title ?? 'Ouvrir la fiche rapide'" (click)="openPatient(c)"><strong>{{ c.name }}</strong><small>{{ c.station }}{{ c.hint ? ' · ' + c.hint : '' }}</small>@if (c.action) { <span class="home__verb">{{ c.action.label }} →</span> }<span class="mono">{{ minutes(c.minutes) }}</span></button></li>
+                  <li><button type="button" class="home__chip" [class.home__chip--late]="c.late" [attr.title]="c.action.title" (click)="next.go(c)"><strong>{{ c.name }}</strong><small>{{ c.station }}{{ c.hint ? ' · ' + c.hint : '' }}</small><span class="home__verb">{{ c.action.label }} →</span><span class="mono">{{ minutes(c.minutes) }}</span></button></li>
                 }
               </ul>
             </div>
@@ -137,7 +134,8 @@ function chapterSlug(item: NavItem | undefined): string {
       }
 
       <p class="home__foot">
-        Un autre écran ? Appuyez sur <kbd>Ctrl</kbd> + <kbd>K</kbd> pour le chercher, ou ouvrez « Autres écrans » dans le menu.
+        <span class="home__keys">Un autre écran ? Appuyez sur <kbd>Ctrl</kbd> + <kbd>K</kbd> pour le chercher, ou ouvrez « Autres écrans » dans le menu.</span>
+        <span class="home__touch">Un autre écran ? Ouvrez « Autres écrans » dans le menu ou touchez la loupe.</span>
         <a routerLink="/aide">Centre d’aide</a>
         @if (!guide.enabled()) { · <button type="button" class="home__link" (click)="guide.set(true)">Réafficher les premiers pas</button> }
       </p>
@@ -174,6 +172,9 @@ function chapterSlug(item: NavItem | undefined): string {
     .home__card:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
     .home__card mc-icon { font-size: var(--text-xl); color: var(--color-accent); }
     .home__link { padding: 0; border: 0; background: none; color: var(--color-accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
+    /* Un téléphone n'a pas de clavier : les raccourcis ne s'écrivent pas, et leur variante tactile prend leur place. */
+    .home__touch { display: none; }
+    @media (pointer: coarse) { .home__keys { display: none; } .home__touch { display: inline; } }
     kbd { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-sunken); font-size: var(--text-xs); }
     @media (max-width: 767px) { .home__steps { grid-template-columns: 1fr; } .home__row { flex-wrap: wrap; } }
   `,
@@ -184,16 +185,17 @@ export class HomeComponent {
   protected readonly guide = inject(GuideService);
   private readonly model = inject(NavModel);
   protected readonly flow = inject(FlowStore);
-  private readonly drawer = inject(PatientDrawerService);
-  private readonly router = inject(Router);
-  private readonly can = (p: Permission): boolean => this.auth.hasPermission(p);
+  /** « Suivant » : le premier patient de ma file, dans l'ordre décidé par le serveur. */
+  protected readonly next = inject(NextUpService);
   protected readonly minutes = minutesText;
 
-  /** Patients qui attendent à MES stations (là où j'agis) : nombre, plus ancienne attente, six premières pastilles (les plus anciennes). */
+  /**
+   * Patients à MON poste : la file de « Suivant » (stations où mon geste est le suivant, ordre décidé par le serveur), jamais une liste
+   * à part — le premier de cette liste EST « Commencer par … ». Le nombre vient du serveur (`next_total`), les pastilles sont les six premières.
+   */
   protected readonly post = computed(() => {
-    const chips = this.flow.mine().flatMap((l) => l.chips.map((c) => ({ ...c, station: l.label, key: l.key, action: flowAction(l.key, c, this.can) })));
-    chips.sort((a, b) => b.minutes - a.minutes);
-    return { count: chips.length, oldest: chips[0]?.minutes ?? 0, chips: chips.slice(0, 6) };
+    const chips = this.next.queue().map((c) => ({ ...c, station: c.station_label, key: c.station }));
+    return { count: Math.max(this.flow.board()?.next_total ?? 0, chips.length), oldest: chips.reduce((m, c) => Math.max(m, c.minutes), 0), chips: chips.slice(0, 6) };
   });
   private readonly http = inject(HttpClient);
   private readonly chapters = signal<Chapter[]>([]);
@@ -225,12 +227,6 @@ export class HomeComponent {
     this.flow.load();
     // Textes des premiers pas : ceux de l'aide en ligne (chapitres filtrés par droit comme l'aide ; absents = carte masquée).
     this.http.get<Chapter[]>('/help/chapters.json').subscribe({ next: (c) => this.chapters.set(c), error: () => undefined });
-  }
-
-  /** Clic sur une pastille de « À votre poste » : l'action de l'étape ; à défaut, la fiche rapide. */
-  protected openPatient(c: Pick<FlowChip, 'patient_code' | 'name'> & { action: { commands: string[]; queryParams?: Record<string, string> } | null }): void {
-    if (c.action) void this.router.navigate(c.action.commands, { queryParams: c.action.queryParams });
-    else if (c.patient_code) this.drawer.open(c.patient_code, c.name);
   }
 
   protected group(item: NavItem): string {

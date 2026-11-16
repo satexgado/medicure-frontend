@@ -9,9 +9,9 @@ import { FlowBoard, FlowChip, FlowLane } from './flow.model';
 import { FlowStore } from './flow.store';
 import { ParcoursComponent } from './parcours.component';
 
-const chip = (over: Partial<FlowChip> = {}): FlowChip => ({ patient_code: 'MED-003187', name: 'SANGARÉ K.', sex: 'F', age: 34, since: '09:40', minutes: 20, late: false, hint: 'règlement', kind: null, ref: null, state: null, ...over });
+const chip = (over: Partial<FlowChip> = {}): FlowChip => ({ patient_code: 'MED-003187', name: 'SANGARÉ K.', sex: 'F', age: 34, since: '09:40', minutes: 20, late: false, hint: 'règlement', kind: null, ref: null, state: null, ticket: null, called_at: null, ...over });
 const lane = (key: string, label: string, mine: boolean, chips: FlowChip[], delay: number | null = 15): FlowLane => ({
-  key, label, delay, mine, count: chips.length, oldest: Math.max(0, ...chips.map((c) => c.minutes)), late: chips.filter((c) => c.late).length, chips,
+  key, label, delay, mine, callable: false, stale: 0, count: chips.length, oldest: Math.max(0, ...chips.map((c) => c.minutes)), late: chips.filter((c) => c.late).length, chips,
 });
 
 const BOARD: FlowBoard = {
@@ -22,6 +22,7 @@ const BOARD: FlowBoard = {
     lane('caisse', 'Caisse', true, [chip({ minutes: 28, late: true }), chip({ patient_code: null, name: 'Inconnu', hint: 'à trier', minutes: 4 })]),
   ],
   bottleneck: { key: 'caisse', label: 'Caisse', average: 28, delay: 15 },
+  next_on: false, next: [],
 };
 
 function setup(perms: Permission[], board: FlowBoard | { status: number } = BOARD) {
@@ -107,9 +108,24 @@ describe('Parcours : « Qui est où ? »', () => {
   });
 });
 
+describe('Parcours : les passages anciens ne sont pas une attente', () => {
+  it('annonce les passages anciens à clôturer, hors du goulot, avec le plafond du serveur', () => {
+    const old: FlowBoard = { ...BOARD, stale_minutes: 480, lanes: [{ ...lane('caisse', 'Caisse', true, [chip({ minutes: 20, late: true }), chip({ patient_code: 'MED-001042', name: 'KONÉ A.', minutes: 1500 })]), stale: 1 }] };
+    const { el } = setup([Permission.CaisseVoir, Permission.CaisseCreer], old);
+    const note = el.querySelector('.notice[role="note"]');
+    expect(note?.textContent).toContain('1 passage ancien à clôturer');
+    expect(note?.textContent).toContain('plus de 8 h');
+  });
+
+  it('sans passage ancien, aucune mention', () => {
+    const { el } = setup([Permission.CaisseVoir, Permission.CaisseCreer]);
+    expect(el.querySelector('.notice[role="note"]')).toBeNull();
+  });
+});
+
 describe('Parcours : cliquer une pastille mène à l’action de l’étape', () => {
   const URG: FlowBoard = {
-    generated_at: '10:00', bottleneck: null,
+    generated_at: '10:00', bottleneck: null, next_on: false, next: [],
     lanes: [
       lane('urgences', 'Urgences', true, [chip({ patient_code: null, name: 'SANOGO M.', hint: 'niveau 5', ref: '7', minutes: 40, late: true })], null),
       lane('caisse', 'Caisse', true, [chip({ minutes: 28 })]),

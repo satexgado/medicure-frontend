@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Router, RouterLink } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
-import { toMinutes } from '../../../core/utils/time.util';
+import { durationText, toMinutes } from '../../../core/utils/time.util';
 import { ChoicesService } from '../../../core/services/choices.service';
 import { NurseTask } from '../data/nursing.model';
 import { NursingStore } from '../data/nursing.store';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 interface Group {
@@ -40,6 +40,7 @@ export class SoinsComponent {
   /** Soin touché depuis la liste : mis en évidence. */
   readonly focus = input<number | null>(null);
 
+  protected readonly duration = durationText;
   protected readonly statusView = STATUS_VIEW;
   private readonly choices = inject(ChoicesService);
   protected readonly delays = computed(() => this.choices.nursing().postpone_delays);

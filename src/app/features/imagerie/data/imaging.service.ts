@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ImagingOptions, ImagingRequestView, ImagingStatus, NewRequestBody, PatientHit, PrescriberRow, QueuePage } from './imaging.model';
+import { ImagingFilter, ImagingOptions, ImagingRequestView, ImagingStatus, NewRequestBody, PatientHit, PrescriberRow, QueuePage } from './imaging.model';
 
 @Injectable({ providedIn: 'root' })
 export class ImagingService {
@@ -21,7 +21,7 @@ export class ImagingService {
     return this.http.get<Record<string, number>>(`${this.api}/counts`);
   }
 
-  queue(status: ImagingStatus | 'Tous', q: string, page: number, perPage: number): Observable<QueuePage> {
+  queue(status: ImagingFilter, q: string, page: number, perPage: number): Observable<QueuePage> {
     let params = new HttpParams().set('status', status).set('page', page).set('per_page', perPage);
     if (q.trim()) params = params.set('q', q.trim());
     return this.http.get<QueuePage>(`${this.api}/requests`, { params });

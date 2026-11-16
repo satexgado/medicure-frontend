@@ -4,7 +4,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ChoicesService } from '../../../core/services/choices.service';
 import { NursingStore } from '../data/nursing.store';
 import { HelpTipComponent } from '../../../shared/ui/help-tip/help-tip.component';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 /** Transmissions ciblées : lecture de celles des équipes précédentes, saisie d'une nouvelle pour l'équipe suivante. */
@@ -44,10 +45,9 @@ export class TransmissionsComponent {
 
   protected async send(): Promise<void> {
     const code = this.code();
-    const patient = this.store.patients().find((p) => p.code === code);
-    if (!code || !patient || !this.canSend()) return;
+    if (!code || !this.canSend()) return;
     this.busy.set(true);
-    const ok = await this.store.saveTransmission(code, patient.nom_complet, this.cible(), this.text().trim());
+    const ok = await this.store.saveTransmission(code, this.store.patientName(code), this.cible(), this.text().trim());
     this.busy.set(false);
     if (ok) this.text.set('');
   }

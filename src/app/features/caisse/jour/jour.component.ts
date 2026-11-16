@@ -9,7 +9,8 @@ import { CashInvoice, CashInvoiceRow, CashReceipt, PAYMENT_MODES, PaymentOutcome
 import { CashService } from '../data/cash.service';
 import { fcfa, toAmount } from '../data/cash.util';
 import { CashReceiptComponent } from '../recu/recu.component';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 import { HelpTipComponent } from '../../../shared/ui/help-tip/help-tip.component';
 import { MissingRightComponent } from '../../../shared/ui/missing-right/missing-right.component';
@@ -41,6 +42,10 @@ export class CashJourComponent {
   protected readonly rows = signal<CashInvoiceRow[] | null>(null);
   protected readonly search = signal('');
   protected readonly picked = signal<string | null>(null);
+  /** La file ouvre sur ce qui reste dû (le badge du menu compte la même chose) ; les factures déjà réglées se montrent à la demande. */
+  protected readonly showPaid = signal(false);
+  protected readonly paid = computed(() => (this.rows() ?? []).filter((r) => r.status === 'Payée').length);
+  protected readonly queue = computed(() => (this.rows() === null ? null : this.rows()!.filter((r) => this.showPaid() || r.status !== 'Payée')));
   protected readonly invoice = signal<CashInvoice | null>(null);
   protected readonly failed = signal(false);
 

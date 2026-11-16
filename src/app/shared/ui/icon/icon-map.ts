@@ -43,6 +43,7 @@ export const ICON_MAP: Readonly<Record<string, string>> = {
   child_friendly: 'baby-carriage',
   cleaning_services: 'broom',
   close: 'times',
+  edit: 'pen',
   cloud_done: 'cloud',
   cloud_off: 'wifi-slash',
   cloud_sync: 'cloud-upload-alt',

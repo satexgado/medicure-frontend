@@ -5,6 +5,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
 import { sessionInterceptor } from './core/interceptors/session.interceptor';
+import { flowRefreshInterceptor } from './core/interceptors/flow-refresh.interceptor';
 import { initGridLabels } from './shared/ui/dg-grid/grid-labels';
 
 export const appConfig: ApplicationConfig = {
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     // Les paramètres de route (`:code`) arrivent directement en `input()` des composants.
     provideRouter(routes, withComponentInputBinding()),
     // Le cookie XSRF-TOKEN de Sanctum est relayé automatiquement (même origine via le proxy).
-    provideHttpClient(withInterceptors([sessionInterceptor])),
+    provideHttpClient(withInterceptors([sessionInterceptor, flowRefreshInterceptor])),
     // Application installable (PWA) : coque et ressources statiques en cache pour un démarrage sans réseau. Les réponses de l'API ne sont JAMAIS mises en cache
     // (aucun dossier patient ne reste sur un appareil partagé). Actif seulement dans le build de production.
     provideServiceWorker('/ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000', scope: '/' }),

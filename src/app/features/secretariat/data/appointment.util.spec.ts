@@ -5,7 +5,7 @@ const appt = (over: Partial<Appointment>): Appointment => ({
   id: 1, patient: { code: 'MED-000001', nom_complet: 'TEST Patient', age: 30, telephone: '70 00 00 00', compte_portail: false },
   practitioner: { id: 1, name: 'Dr Test', short_name: 'Dr Test' }, date: '2026-10-29', start: '09:00', end: '09:30', duration: 30,
   motif: 'Contrôle', type: 'Consultation sur place', canal: 'Téléphone', status: 'Prévu', priority: false, arrived_at: null,
-  wait_minutes: null, late_minutes: 0, cancel_reason: null, to_confirm: false, ...over,
+  wait_minutes: null, ticket: null, late_minutes: 0, cancel_reason: null, to_confirm: false, ...over,
 });
 
 describe('appointment.util', () => {

@@ -108,6 +108,9 @@
           <span>Les zones, forfaits et délais se gèrent dans l'espace de coordination domicile. Les forfaits de déplacement se règlent dans « Tarifs ».</span>
         </div>
       }
+      @case ('ecrans') {
+        <app-display-keys />
+      }
       @default {
         <div class="adm-templates adm-narrow">
           @for (t of d.templates; track t.key) {

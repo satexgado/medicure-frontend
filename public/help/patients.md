@@ -6,6 +6,9 @@ La recherche ignore les accents, la casse et les espaces ; elle trouve par nom, 
 ## Créer un dossier
 Renseignez l'identité, la date de naissance (ou l'âge estimé) et un téléphone. Si un dossier ressemble (même nom proche ou même téléphone), l'application **le signale** : vous décidez de créer quand même ou d'ouvrir l'existant.
 
+## Corriger une fiche
+Sur la fiche d'un patient, **« Corriger la fiche »** (droit « Dossier administratif · modifier ») rouvre le formulaire pré-rempli : nom, prénoms, sexe, naissance ou âge, téléphone, adresse, contact d'urgence, couverture. L'identifiant (MED-…) ne change jamais. La correction est tracée dans le journal d'audit. Le **sexe n'est plus pré-sélectionné** à la création : il faut le choisir, sinon le dossier ne s'enregistre pas.
+
 ## Fusionner deux dossiers
 Réservé au droit « fusion ». Choisissez le dossier conservé (A) et, groupe de champs par groupe de champs, les valeurs à garder. Les rendez-vous, factures, séjours, consultations… passent sur le dossier conservé et l'ancien identifiant y redirige.
 

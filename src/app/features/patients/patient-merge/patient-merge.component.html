@@ -1,4 +1,5 @@
 <div class="page">
+  @if (reports() === null || (!report() && !done())) { <h1 class="sr-only">Fusion de deux dossiers</h1> }
   @if (reports() === null) {
     <div class="skeleton merge__skeleton" aria-busy="true"></div>
   } @else if (!report() && !done()) {

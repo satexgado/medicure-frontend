@@ -1,7 +1,7 @@
 # Médecin : consultation et dossier
 
 ## Ma journée
-La liste des patients du jour, avec constantes prises, alertes (allergies, résultats critiques) et bouton « Appeler le suivant ».
+La liste des patients du jour, avec constantes prises, alertes (allergies, résultats critiques) et bouton « Appeler le patient suivant » : un seul geste, il ouvre le dossier du patient ET affiche son numéro sur l'écran de la salle d'attente (jamais son nom).
 
 ## Consultation
 Six onglets : examen et diagnostic (CIM-10), ordonnance, analyses, plan de soins, courrier, clôture.

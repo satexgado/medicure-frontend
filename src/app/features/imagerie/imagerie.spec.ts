@@ -75,9 +75,10 @@ describe('DemandesComponent (file des demandes)', () => {
     expect(page.action(row('Validé'))).toBe('Lire');
   });
 
-  it('les onglets reprennent les cinq statuts après « Tous »', () => {
+  it('la file ouvre sur « À traiter » (le travail), puis « Tous » et les statuts', () => {
     open(['imagerie.voir']);
-    expect(page.tabs()).toEqual(['Tous', 'Demandé', 'Programmé', 'Réalisé', 'Compte rendu en cours', 'Validé']);
+    expect(page.tabs()).toEqual(['À traiter', 'Tous', 'Demandé', 'Programmé', 'Réalisé', 'Compte rendu en cours', 'Validé']);
+    expect((page as unknown as { status: () => string }).status()).toBe('À traiter');
   });
 
   it('la demande exige patient, examen et prescripteur, et n’existe qu’avec le droit de créer', () => {

@@ -1,3 +1,5 @@
+import { Permission } from '../../../core/models/auth/permission.enum';
+import { durationText } from '../../../core/utils/time.util';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
@@ -64,6 +66,15 @@ export class NursingStore {
   readonly banners = signal<Record<string, NursePatient>>({});
   readonly transmissions = signal<Transmission[]>([]);
   readonly histories = signal<Record<string, VitalsHistory>>({});
+
+  /**
+   * Nom d'un patient pour le libellé d'une saisie (file hors ligne, transmission affichée). La liste « patients ayant un soin aujourd'hui »
+   * n'est PAS la liste de ceux pour qui l'on peut saisir : un patient arrivé pour une consultation n'y figure pas, et ses constantes se
+   * prennent quand même (le serveur accepte tout dossier). On lit donc aussi le bandeau de l'écran « Patient » et l'historique chargé.
+   */
+  patientName(code: string): string {
+    return this.patients().find((p) => p.code === code)?.nom_complet ?? this.banners()[code]?.nom_complet ?? this.histories()[code]?.patient?.nom_complet ?? code;
+  }
   readonly conflicts = signal<SyncConflictView[]>([]);
 
   /** Saisies de ce soignant qui attendent d'être envoyées. */
@@ -81,7 +92,7 @@ export class NursingStore {
   /** Premier soin en retard (le plus en retard), pour l'accueil. */
   readonly firstLate = computed(() => {
     const t = this.rawTasks().filter((x) => x.status === 'À faire' && x.late_minutes > 0).sort((a, b) => b.late_minutes - a.late_minutes)[0];
-    return t ? `${t.patient.room} · ${t.acte} · +${t.late_minutes} min` : null;
+    return t ? `${t.patient.room} · ${t.acte} · +${durationText(t.late_minutes)}` : null;
   });
   readonly todoCount = computed(() => this.rawTasks().filter((t) => t.status === 'À faire').length);
 
@@ -124,6 +135,8 @@ export class NursingStore {
   }
 
   async loadConflicts(): Promise<void> {
+    // Les conflits de synchronisation se lisent avec `dossier_medical.modifier` (comme les saisies qui les créent) : sans ce droit, l'appel serait refusé (403) pour rien.
+    if (!this.auth.hasPermission(Permission.DossierMedicalModifier)) return;
     try {
       this.conflicts.set(await firstValueFrom(this.api.conflicts()));
     } catch {

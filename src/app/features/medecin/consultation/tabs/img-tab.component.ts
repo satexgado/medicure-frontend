@@ -73,7 +73,7 @@ import { ConsultationStore } from '../consultation.store';
 
       @if (history().length) {
         <section class="panel">
-          <span class="panel__title">Examens d’imagerie de la patiente</span>
+          <span class="panel__title">Examens d’imagerie du patient</span>
           @for (r of history(); track r.id) {
             <div class="img__row">
               <strong>{{ r.exam }}</strong><span class="img__muted">{{ r.slot }}</span><span class="status">{{ r.status }}</span>

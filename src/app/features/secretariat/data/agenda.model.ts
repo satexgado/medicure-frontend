@@ -42,6 +42,8 @@ export interface Appointment {
   priority: boolean;
   arrived_at: string | null;
   wait_minutes: number | null;
+  /** Numéro du jour du patient (« 042 »), une fois arrivé : c'est lui qu'on appelle en salle d'attente. */
+  ticket: string | null;
   late_minutes: number;
   cancel_reason: string | null;
   /** Demande venue du portail, pas encore confirmée par le secrétariat. */

@@ -71,6 +71,18 @@ describe('bloc « Principal » et sections', () => {
     expect(principal.some((i) => i.group === 'top' || i.group === 'footer')).toBe(false);
   });
 
+  it('à rang égal d’importance, le métier passe devant : plus de droits dans le module = plus haut dans « Principal »', () => {
+    const items = NAV_ITEMS.filter((i) => ['/maternite/dossiers', '/imagerie/demandes', '/infirmier/soins', '/medecin/suivi'].includes(i.path));
+    // Une sage-femme : quatre droits sur la maternité, deux sur l'imagerie, un sur les soins.
+    const rights: Record<string, number> = { maternite: 4, imagerie: 2, prescriptions_soins: 1 };
+    const affinity = (i: (typeof items)[number]) => rights[i.permissions[0]?.split('.')[0] ?? ''] ?? 0;
+
+    expect(principalItems(items).map((i) => i.path)[0]).not.toBe('/maternite/dossiers'); // sans affinité : le rang décide
+    expect(principalItems(items, [], items, affinity).map((i) => i.path)[0]).toBe('/maternite/dossiers');
+    // À affinité égale, le rang reste l'ordre de départ.
+    expect(principalItems(items, [], items, () => 1).map((i) => i.path)).toEqual(principalItems(items).map((i) => i.path));
+  });
+
   it('suit les permissions de la personne, pas un nom de rôle', () => {
     const caissier = NAV_ITEMS.filter((i) => i.permissions.length === 0 || i.permissions.includes(Permission.CaisseVoir));
     // « Parcours des patients » (écran d'orientation, rang bas) suit les écrans du métier.
@@ -91,7 +103,7 @@ describe('bloc « Principal » et sections', () => {
   });
 
   it('au-delà de 4 épinglés, seuls les épinglés restent', () => {
-    const pins = ['/caisse/jour', '/caisse/operations', '/pharmacie/catalogue', '/pharmacie/stock', '/qualite/suivi'];
+    const pins = ['/caisse/jour', '/caisse/operations', '/laboratoire/suivi', '/imagerie/demandes', '/qualite/suivi'];
     const principal = principalItems(NAV_ITEMS, pins);
     expect(principal.map((i) => i.path)).toEqual(pins);
   });

@@ -6,9 +6,10 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { errorText } from '../../../core/utils/http-error.util';
-import { IMAGING_TONE, ImagingOptions, ImagingStatus, PatientHit, QueueRow } from '../data/imaging.model';
+import { IMAGING_TONE, ImagingFilter, ImagingOptions, ImagingStatus, PatientHit, QueueRow } from '../data/imaging.model';
 import { ImagingService } from '../data/imaging.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const PAGE_SIZE = 25;
@@ -47,7 +48,7 @@ interface Draft {
             <span>{{ r.prescriber ?? '—' }}</span>
             <span class="img-cell"><span>{{ r.slot }}</span>@if (r.status === 'Programmé' && !r.patient_notified) { <small class="img-warn">Patient à prévenir</small> }</span>
             <span><span class="img-status" [style.background]="tone[r.status].bg" [style.color]="tone[r.status].fg">{{ r.status }}</span></span>
-            <span class="img-actions">@if (action(r); as a) { <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="run(r)">{{ a }}</button> }@if (r.status === 'Programmé' && canWork()) { <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="reschedule(r)">Reprogrammer</button> }</span>
+            <span class="img-actions">@if (r.status === 'Demandé' && r.schedulable === false) { <span class="adm-muted" title="Appareil non équipé : remettez une demande papier à un centre partenaire">Orientation externe</span> }@if (action(r); as a) { <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="run(r)">{{ a }}</button> }@if (r.status === 'Programmé' && canWork()) { <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="reschedule(r)">Reprogrammer</button> }</span>
           </div>
         } @empty { @if (!loading()) { <p class="bl-empty adm-muted">Aucune demande.</p> } }
         <div #sentinel class="ac-sentinel" aria-hidden="true"></div>
@@ -90,7 +91,7 @@ export class DemandesComponent {
   protected readonly options = signal<ImagingOptions | null>(null);
   protected readonly counts = signal<Partial<Record<string, number>>>({});
   protected readonly rows = signal<QueueRow[]>([]);
-  protected readonly status = signal<ImagingStatus | 'Tous'>('Tous');
+  protected readonly status = signal<ImagingFilter>('À traiter');
   protected readonly q = signal('');
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
@@ -98,7 +99,7 @@ export class DemandesComponent {
   protected readonly found = signal<PatientHit[]>([]);
   protected readonly canCreate = computed(() => this.auth.hasPermission(Permission.ImagerieCreer));
   protected readonly canWork = computed(() => this.auth.hasPermission(Permission.ImagerieModifier));
-  protected readonly tabs = computed<(ImagingStatus | 'Tous')[]>(() => ['Tous', ...(this.options()?.statuses ?? [])]);
+  protected readonly tabs = computed<ImagingFilter[]>(() => ['À traiter', 'Tous', ...(this.options()?.statuses ?? [])]);
   protected readonly draftOk = computed(() => {
     const d = this.draft();
     return !!d && !!d.patient && d.examId !== null && d.prescriberId !== null;
@@ -132,7 +133,7 @@ export class DemandesComponent {
     this.api.counts().subscribe((c) => this.counts.set(c));
   }
 
-  protected setStatus(s: ImagingStatus | 'Tous'): void {
+  protected setStatus(s: ImagingFilter): void {
     this.status.set(s);
     this.reload();
   }
@@ -176,6 +177,7 @@ export class DemandesComponent {
   protected action(r: QueueRow): string {
     if (r.status === 'Validé') return 'Lire';
     if (!this.canWork()) return '';
+    if (r.status === 'Demandé' && r.schedulable === false) return ''; // appareil non équipé : orientation externe
     return { Demandé: 'Programmer', Programmé: 'Marquer réalisé', Réalisé: 'Rédiger', 'Compte rendu en cours': 'Continuer', Annulé: '' }[r.status];
   }
 

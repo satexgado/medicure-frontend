@@ -1,3 +1,5 @@
+/** Filtre de la file : un statut, « Tous », ou « À traiter » (ni validé ni annulé). */
+export type ImagingFilter = ImagingStatus | 'Tous' | 'À traiter';
 export type ImagingStatus = 'Demandé' | 'Programmé' | 'Réalisé' | 'Compte rendu en cours' | 'Validé' | 'Annulé';
 export type DeviceCode = 'radio' | 'echo' | 'scan';
 
@@ -35,6 +37,8 @@ export interface QueueRow {
   device: DeviceCode;
   device_name: string;
   patient_notified: boolean;
+  /** Faux pour un appareil non équipé (scanner) : pas de programmation, orientation externe. */
+  schedulable?: boolean;
 }
 
 export interface QueuePage {

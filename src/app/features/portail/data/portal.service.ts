@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 import {
   PortalDevice, BookingDay, PortalAppointment, PortalDoctor, PortalHome, PortalInfo, PortalNotification, PortalOptions, PortalProfile, PortalUser, SignupForm, Specialty,
 } from './portal.model';
-import { BillDetail, BillItem, PortalDocument, PortalFamily, PortalImagingItem, PortalResult, PortalResultItem, PortalSummary } from './portal-v2.model';
+import { BillDetail, BillItem, PortalDocument, PortalFamily, PortalImagingItem, PortalResult, PortalResultItem, PortalSummary, PortalVisit } from './portal-v2.model';
 
 /** Session du patient (garde « portal » côté serveur, distincte de celle du personnel) et appels du portail. */
 @Injectable({ providedIn: 'root' })
@@ -111,6 +111,11 @@ export class PortalService {
 
   home(): Observable<PortalHome> {
     return this.http.get<PortalHome>(`${this.api}/home`);
+  }
+
+  /** « Ma visite aujourd’hui » : le parcours du jour du patient du compte. */
+  visit(): Observable<PortalVisit> {
+    return this.http.get<PortalVisit>(`${this.api}/visit`);
   }
 
   specialties(): Observable<Specialty[]> {

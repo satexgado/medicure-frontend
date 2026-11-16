@@ -88,3 +88,29 @@ export interface PortalFamily {
 }
 
 export const BILL_TONE: Record<BillItem['status'], string> = { Payée: 'success', Partielle: 'warning', Impayée: 'danger' };
+
+/** Une étape de « Ma visite aujourd’hui » : les mots viennent du serveur (config/flow.php → patient), l'interface n'en invente aucun. */
+export interface VisitStep {
+  key: string;
+  label: string;
+  state: 'active' | 'done';
+  since: string | null;
+  text: string | null;
+  where: string | null;
+  /** Nombre de personnes avant le patient à cette étape ; null quand l'étape n'est pas une file. */
+  ahead: number | null;
+  /** Le personnel vient d'appeler son numéro pour cette étape. */
+  called: boolean;
+  /** Code de sa facture du jour à régler (étape « Caisse ») ; null sinon. */
+  bill: string | null;
+}
+
+export interface PortalVisit {
+  today: boolean;
+  over: boolean;
+  /** Son numéro du jour (« 042 »), celui que l'écran de la salle d'attente appelle ; null s'il n'en a pas. */
+  ticket: string | null;
+  appointment: { time: string; doctor: string; specialty: string } | null;
+  steps: VisitStep[];
+  generated_at: string;
+}

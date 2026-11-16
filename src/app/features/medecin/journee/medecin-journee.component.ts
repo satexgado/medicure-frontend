@@ -2,10 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
-import { dayLong } from '../../../core/utils/time.util';
+import { dayLong, durationText } from '../../../core/utils/time.util';
 import { CriticalResult, DayRow, DoctorAlerts, DoctorDay } from '../data/medical.model';
 import { MedicalService } from '../data/medical.service';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 
 const REFRESH_MS = 60_000;
@@ -48,7 +49,7 @@ export class MedecinJourneeComponent {
   }
 
   protected waitLabel(r: DayRow): string {
-    return r.wait_minutes !== null && ['Arrivé', 'En attente'].includes(r.status) ? `attend ${r.wait_minutes} min` : '';
+    return r.wait_minutes !== null && ['Arrivé', 'En attente'].includes(r.status) ? `attend ${durationText(r.wait_minutes)}` : '';
   }
 
   protected isLongWait(r: DayRow): boolean {
@@ -66,7 +67,8 @@ export class MedecinJourneeComponent {
     this.api.callNext().subscribe({
       next: (r) => {
         this.calling.set(false);
-        this.toast.success(`${r.patient.nom_complet} appelé(e) en ${r.room ?? 'salle'} (écran de la salle d'attente).`);
+        // Un seul geste : le numéro est affiché sur l'écran de la salle d'attente (sans nom) ; sans numéro, l'appel du médecin reste valable.
+        this.toast.success(r.ticket ? `Numéro ${r.ticket} appelé : ${r.patient.nom_complet} en ${r.room ?? 'salle'}.` : `${r.patient.nom_complet} appelé(e) en ${r.room ?? 'salle'}.`);
         void this.router.navigate(['/medecin/patient', r.patient.code], { queryParams: { rdv: r.appointment_id } });
       },
       error: (e: HttpErrorResponse) => {

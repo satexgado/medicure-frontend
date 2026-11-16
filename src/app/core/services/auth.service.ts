@@ -18,6 +18,10 @@ export interface AuthUser {
   mfa_required: boolean;
   /** Le compte a une fiche praticien : « Mes patients » et « Suivi des soins » n'ont de sens que pour lui. */
   is_practitioner?: boolean;
+  /** Fiche du personnel active liée au compte : « Mes absences » n'a de sens que pour ces comptes. */
+  has_staff_record?: boolean;
+  /** Soignant à domicile (case du compte) : « Ma tournée » n'a de sens que pour ces comptes. */
+  home_care?: boolean;
   /** Appareil enregistré et reconnu : la session se verrouille (mot de passe seul) au lieu de se fermer. */
   trusted_device?: boolean;
   locked?: boolean;

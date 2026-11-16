@@ -1,4 +1,5 @@
 <div class="inf-page">
+  <h1 class="sr-only">Mes soins</h1>
   @if (!patient()) {
   <div class="inf-bar">
     <div class="segmented inf-segmented" role="group" aria-label="Regrouper les soins">
@@ -27,7 +28,7 @@
           <div class="inf-card__time">
             <strong>{{ t.time }}</strong>
             @if (t.status === 'À faire' && t.late_minutes > 0) {
-              <span [class.inf-card__late--severe]="t.late_minutes >= 60">+{{ t.late_minutes }} min</span>
+              <span [class.inf-card__late--severe]="t.late_minutes >= 60">+{{ duration(t.late_minutes) }}</span>
             }
           </div>
 

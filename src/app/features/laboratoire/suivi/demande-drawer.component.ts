@@ -100,7 +100,7 @@ export function currentStep(stage: number): number {
   `,
   styles: `
     .ld-backdrop { position: fixed; inset: 0; z-index: var(--z-drawer-backdrop); background: rgb(0 0 0 / 0.4); }
-    .ld { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-drawer); width: min(780px, 100vw); display: flex; flex-direction: column; background: var(--color-surface); box-shadow: var(--shadow-lg); }
+    .ld { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-drawer); width: min(900px, 100vw); display: flex; flex-direction: column; background: var(--color-surface); box-shadow: var(--shadow-lg); }
     .ld__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
     .ld__head > div { display: flex; align-items: center; gap: var(--space-2); }
     .ld__code { font-weight: var(--font-weight-bold); font-size: var(--text-lg); }

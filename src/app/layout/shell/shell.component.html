@@ -25,19 +25,16 @@
           <mc-icon name="menu" aria-hidden="true"></mc-icon>
         </button>
       }
-      @if (canSearchPatients()) {
-        <a class="shell__search" routerLink="/patients" aria-label="Rechercher un patient">
-          <mc-icon name="search" aria-hidden="true"></mc-icon>
-          <span class="shell__search-text">Rechercher un patient : nom, téléphone, identifiant</span>
-        </a>
-      }
-      <span class="shell__spacer"></span>
-      <app-next-up />
-      <button type="button" class="shell__jump" (click)="jumpOpen.set(true)" aria-label="Aller à un écran (Ctrl K)" title="Aller à un écran (Ctrl K)">
-        <mc-icon name="explore" aria-hidden="true"></mc-icon>
-        <span class="shell__jump-text">Aller à…</span>
+      <!-- Une seule barre pour tout retrouver : patient (nom, téléphone, MED-…, n° du jour), facture, analyse, écran. -->
+      <button type="button" class="shell__search" (click)="jumpOpen.set(true)" aria-haspopup="dialog"
+              [attr.aria-label]="canSearchPatients() ? 'Rechercher un patient, un document ou un écran (Ctrl K)' : 'Aller à un écran (Ctrl K)'"
+              [attr.title]="'Ctrl K, ou la touche /'">
+        <mc-icon name="search" aria-hidden="true"></mc-icon>
+        <span class="shell__search-text">{{ canSearchPatients() ? 'Rechercher un patient, une facture, un écran…' : 'Aller à un écran…' }}</span>
         <kbd class="shell__kbd" aria-hidden="true">Ctrl K</kbd>
       </button>
+      <span class="shell__spacer"></span>
+      <app-next-up />
       <button type="button" class="net-pill" [class]="'net-pill ' + net().cls" role="status" [attr.aria-label]="'Réseau : ' + net().label" [disabled]="!conn.canSimulate"
               [attr.title]="conn.canSimulate ? 'Développement : toucher pour simuler le réseau' : null" (click)="conn.toggleSimulation()">
         <mc-icon [name]="net().icon" aria-hidden="true"></mc-icon><span class="shell__net-label">{{ net().label }}</span>
@@ -81,7 +78,11 @@
     </main>
   </div>
 </div>
-@if (jumpOpen()) { <app-quick-jump (closed)="jumpOpen.set(false)" /> }
+@if (jumpOpen()) {
+  @defer (on immediate) { <app-quick-jump (closed)="jumpOpen.set(false)" /> }
+}
+<!-- La recherche universelle est chargée à part, mais téléchargée d'avance pour s'ouvrir sans attente. -->
+@defer (when false; prefetch on idle) { <app-quick-jump /> }
 <app-patient-drawer />
 <!-- Panneau de réservation : disponible depuis n'importe quel écran (fiche rapide, caisse…), chargé à la première ouverture. -->
 @defer (when booking.state() !== null; prefetch on idle) { <app-booking-panel /> }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
@@ -53,7 +53,10 @@ export class PatientSearchComponent {
       )
       .subscribe({ next: (r) => this.applyPage(r.data, r.meta.current_page, r.meta.last_page, r.meta.total, true), error: () => this.onError() });
 
-    this.query$.next('');
+    // « Voir tous les patients correspondants » (recherche universelle) arrive avec la saisie déjà faite.
+    const asked = inject(ActivatedRoute).snapshot.queryParamMap.get('q')?.trim() ?? '';
+    this.q.set(asked);
+    this.query$.next(asked);
 
     effect(() => {
       const el = this.sentinel()?.nativeElement;

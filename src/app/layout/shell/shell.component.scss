@@ -79,33 +79,6 @@
     }
   }
 
-  &__jump {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    height: var(--control-h);
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-
-    &:hover {
-      background: var(--color-sunken);
-      color: var(--color-text-primary);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: var(--shadow-focus);
-    }
-  }
-
   &__kbd {
     padding: 1px 6px;
     border: 1px solid var(--color-border-strong);
@@ -124,7 +97,7 @@
   // Champ de recherche en pilule (38 px, fond enfoncé), comme l'autre application.
   &__search {
     flex: 1;
-    max-width: 360px;
+    max-width: 440px;
     min-width: 0;
     height: var(--control-h);
     display: flex;
@@ -136,7 +109,10 @@
     background: var(--color-sunken);
     color: var(--color-text-tertiary);
     font-size: var(--text-sm);
-    text-decoration: none;
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
 
@@ -153,6 +129,9 @@
   }
 
   &__search-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -302,12 +281,10 @@
     }
 
     &__search-text,
-    &__jump-text,
     &__net-label {
       display: none;
     }
 
-    &__jump,
     &__help {
       display: none;
     }

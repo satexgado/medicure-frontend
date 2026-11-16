@@ -12,6 +12,7 @@ import { IconComponent } from '../ui/icon/icon.component';
 import { PatientDrawerService } from './patient-drawer.service';
 import { PatientSummary, SummaryVitals } from './patient-summary.model';
 import { PatientSummaryService } from './patient-summary.service';
+import { RecentPatientsService } from './recent-patients.service';
 
 type DrawerState = 'loading' | 'ready' | 'error' | 'notfound' | 'denied' | 'offline';
 
@@ -39,6 +40,7 @@ export class PatientDrawerComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly booking = inject(BookingPanelService);
+  private readonly recents = inject(RecentPatientsService);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private sub: Subscription | null = null;
 
@@ -135,6 +137,8 @@ export class PatientDrawerComponent {
       next: (s) => {
         this.data.set(s);
         this.state.set('ready');
+        // Les patients ouverts attendent dans la recherche universelle (Ctrl K).
+        this.recents.remember(s.identite.code, s.identite.nom_complet);
       },
       error: (e: HttpErrorResponse) => {
         this.state.set(e.status === 404 ? 'notfound' : e.status === 403 ? 'denied' : e.status === 0 ? 'offline' : 'error');

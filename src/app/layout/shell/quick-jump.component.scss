@@ -10,7 +10,7 @@
   backdrop-filter: blur(1px);
 
   &__box {
-    width: min(560px, 100%);
+    width: min(640px, 100%);
     max-height: 80vh;
     display: flex;
     flex-direction: column;
@@ -134,6 +134,151 @@
 @media (max-width: 719.98px) {
   .qj__group,
   .qj__hint {
+    display: none;
+  }
+}
+
+// Recherche universelle : sections, lignes de patient et de document.
+.qj {
+  &__head {
+    padding: var(--space-3) var(--space-3) var(--space-1);
+    color: var(--color-text-tertiary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    text-transform: none;
+
+    &:first-child {
+      padding-top: var(--space-1);
+    }
+  }
+
+  &__ico {
+    flex: none;
+    font-size: var(--text-lg);
+    color: var(--color-text-tertiary);
+  }
+
+  &__item--on &__ico {
+    color: var(--color-accent);
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) 0;
+  }
+
+  &__line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--color-text-primary);
+  }
+
+  &__sub {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-normal);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__chip {
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-sunken);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+
+    &--mono {
+      font-family: var(--font-mono);
+    }
+
+    &--live {
+      background: var(--color-info-tint);
+      color: var(--color-info-text);
+    }
+  }
+
+  // Raccourci vers le dossier : visible sur la ligne choisie (toujours au toucher).
+  &__go {
+    flex: none;
+    display: none;
+    align-items: center;
+    gap: var(--space-1);
+    height: 32px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent-text);
+    }
+  }
+
+  &__item--on &__go {
+    display: inline-flex;
+  }
+
+  @media (pointer: coarse) {
+    &__go {
+      display: inline-flex;
+    }
+  }
+
+  // Résultats qui datent de la lettre d'avant : atténués, Entrée n'y touche pas.
+  &__item--stale {
+    opacity: 0.55;
+  }
+
+  &__status {
+    margin: 0;
+    padding: var(--space-2) var(--space-4) 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+
+    &--bad {
+      color: var(--color-danger-text);
+    }
+  }
+
+  &__spin {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-border-strong);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: qj-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes qj-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qj__spin {
+    animation: none;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .qj__go-text {
     display: none;
   }
 }

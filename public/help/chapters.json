@@ -2,12 +2,12 @@
   {
     "slug": "demarrer",
     "title": "Se connecter et sécuriser son compte",
-    "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, menu du compte, mode sombre, barre latérale et saut rapide (Ctrl K).",
+    "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, menu du compte, mode sombre, barre latérale et recherche universelle (Ctrl K : patient, numéro du jour, facture, écran).",
     "permissions": [],
     "first_steps": [
       "Le menu de gauche : « Principal » regroupe vos écrans du quotidien.",
       "Cliquez sur le nom d’un patient : sa fiche rapide s’ouvre sans quitter l’écran.",
-      "Ctrl K cherche n’importe quel écran que vous pouvez voir."
+      "La barre de recherche (ou Ctrl K, ou la touche /) trouve un patient, un numéro du jour (#42), une facture ou un écran."
     ]
   },
   {

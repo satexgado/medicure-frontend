@@ -17,6 +17,7 @@ import { LockScreenComponent } from './lock-screen.component';
 import { NextUpComponent } from './next-up.component';
 import { NotificationBellComponent } from './notification-bell.component';
 import { QuickJumpComponent } from './quick-jump.component';
+import { PATIENT_SEARCH_ENTRY } from './search/universal-search.service';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -25,6 +26,7 @@ import { BookingPanelService } from '../../features/secretariat/data/booking-pan
 import { PatientDrawerComponent } from '../../shared/patient-drawer/patient-drawer.component';
 import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { PatientSummaryService } from '../../shared/patient-drawer/patient-summary.service';
+import { RecentPatientsService } from '../../shared/patient-drawer/recent-patients.service';
 
 /**
  * Coque de l'application : barre latérale fixe (256 px, repliable à 92 px ; icônes seules de 720 à 1099 px,
@@ -54,12 +56,14 @@ export class ShellComponent {
   protected readonly patientDrawer = inject(PatientDrawerService);
   protected readonly booking = inject(BookingPanelService);
   private readonly summaries = inject(PatientSummaryService);
+  private readonly recents = inject(RecentPatientsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly jumpOpen = signal(false);
   private readonly nextUp = viewChild(NextUpComponent);
   protected readonly userOpen = signal(false);
 
-  protected readonly canSearchPatients = computed(() => this.auth.hasPermission(Permission.DossierAdminVoir));
+  /** La barre de l'en-tête cherche des patients pour qui peut lire au moins une fiche rapide ; sinon elle ne mène qu'aux écrans. */
+  protected readonly canSearchPatients = computed(() => PATIENT_SEARCH_ENTRY.some((p) => this.auth.hasPermission(p)));
   protected readonly initials = computed(() =>
     (this.auth.user()?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(''),
   );
@@ -74,11 +78,12 @@ export class ShellComponent {
         if (this.auth.hasPermission(Permission.AgendaVoir)) this.agenda.refreshCounts();
       });
     });
-    // Verrouillage d'inactivité ou déconnexion : plus aucune fiche patient ni donnée de santé laissée à l'écran ou en mémoire.
+    // Verrouillage d'inactivité ou déconnexion : plus aucune fiche patient ni donnée de santé laissée à l'écran ou en mémoire
+    // (ni la recherche ouverte, ni la liste des patients récents).
     effect(() => {
-      if (this.auth.locked()) untracked(() => { this.patientDrawer.reset(); this.summaries.clear(); });
+      if (this.auth.locked()) untracked(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); this.jumpOpen.set(false); });
     });
-    inject(DestroyRef).onDestroy(() => { this.patientDrawer.reset(); this.summaries.clear(); });
+    inject(DestroyRef).onDestroy(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); });
     effect(() => {
       // Listes de choix du serveur (motifs, types…) : une fois la session ouverte.
       if (this.auth.user()) this.choices.load();
@@ -138,10 +143,22 @@ export class ShellComponent {
       event.preventDefault();
       this.jumpOpen.set(true);
     }
+    // « / » ouvre la recherche (comme sur la plupart des outils), sauf quand on est en train d'écrire quelque part.
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !this.auth.locked() && !this.jumpOpen() && !isTyping(event.target)) {
+      event.preventDefault();
+      this.jumpOpen.set(true);
+    }
     // Alt + S : le prochain patient à mon poste (« Suivant »), où que l'on soit.
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyS' && !this.auth.locked()) {
       event.preventDefault();
       this.nextUp()?.open();
     }
   }
+}
+
+/** La cible d'une touche est-elle un champ de saisie ? (la touche « / » y reste un caractère). */
+function isTyping(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== 'string') return false;
+  return el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
 }

@@ -3,6 +3,8 @@
 ## Rechercher
 La recherche ignore les accents, la casse et les espaces ; elle trouve par nom, téléphone ou identifiant (`MED-000000`).
 
+**Depuis n'importe quel écran**, la barre de l'en-tête (Ctrl K, ou la touche **/**) fait la même recherche sans changer de page : tapez, regardez le numéro du jour et l'étape en cours de chaque patient, **Entrée** ouvre sa fiche rapide. **« #42 »** retrouve le patient dont le numéro du jour est 42 (le patient dit « j'ai le numéro 42 »). Si personne ne correspond, « Créer le dossier » reprend ce que vous avez tapé.
+
 ## Créer un dossier
 Renseignez l'identité, la date de naissance (ou l'âge estimé) et un téléphone. Si un dossier ressemble (même nom proche ou même téléphone), l'application **le signale** : vous décidez de créer quand même ou d'ouvrir l'existant.
 

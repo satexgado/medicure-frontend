@@ -1,32 +1,99 @@
 <div class="qj" (click)="close()">
-  <div class="qj__box" role="dialog" aria-modal="true" aria-label="Aller à un écran" (click)="$event.stopPropagation()">
+  <div class="qj__box" role="dialog" aria-modal="true" aria-label="Recherche : patient, document ou écran" (click)="$event.stopPropagation()">
     <div class="qj__field">
       <mc-icon name="search" aria-hidden="true"></mc-icon>
-      <input #field type="text" class="qj__input" autocomplete="off" spellcheck="false" placeholder="Aller à… (nom d'un écran)"
-             role="combobox" aria-expanded="true" aria-controls="qj-list" aria-label="Nom de l'écran"
-             [attr.aria-activedescendant]="results().length ? 'qj-' + index() : null"
+      <input #field type="text" class="qj__input" autocomplete="off" spellcheck="false"
+             [placeholder]="canSearch() ? 'Patient (nom, téléphone, MED-…), n° du jour, facture ou écran' : 'Aller à… (nom d’un écran)'"
+             role="combobox" aria-expanded="true" aria-controls="qj-list" aria-label="Recherche"
+             [attr.aria-activedescendant]="entries().length ? 'qj-' + index() : null"
              [value]="query()" (input)="type(field.value)" (keydown)="onKey($event)" />
+      @if (loading()) { <span class="qj__spin" aria-hidden="true"></span> }
     </div>
-    <ul class="qj__list" id="qj-list" role="listbox" aria-label="Écrans">
-      @for (item of results(); track item.path; let i = $index) {
-        <li class="qj__item" role="option" [id]="'qj-' + i" [class.qj__item--on]="i === index()" [attr.aria-selected]="i === index()"
-            (click)="go(item)" (mousemove)="index.set(i)">
-          <mc-icon [name]="item.icon" aria-hidden="true"></mc-icon>
-          <span class="qj__label">{{ item.label }}@if (pinned(item)) { <span class="sr-only"> (épinglé)</span> }</span>
-          <span class="qj__group">{{ groupOf(item) }}</span>
-          @if (canPin(item)) {
-            <button type="button" class="qj__pin" [class.qj__pin--on]="pinned(item)" tabindex="-1" aria-hidden="true"
-                    [attr.title]="pinned(item) ? 'Retirer de « Principal »' : 'Épingler en tête de « Principal »'"
-                    (click)="$event.stopPropagation(); pin(item)">
-              <mc-icon [name]="pinned(item) ? 'keep' : 'keep_off'"></mc-icon>
-            </button>
+    <ul class="qj__list" id="qj-list" role="listbox" aria-label="Résultats">
+      @for (e of entries(); track $index; let i = $index) {
+        @if (e.head) {
+          <li class="qj__head" role="presentation">{{ e.head }}</li>
+        }
+        <li class="qj__item" role="option" [id]="'qj-' + i" [class.qj__item--on]="i === index()"
+            [class.qj__item--stale]="(e.kind === 'patient' || e.kind === 'doc') && !settled()"
+            [attr.aria-selected]="i === index()" (click)="choose(e, false, true)" (mousemove)="index.set(i)">
+          @switch (e.kind) {
+            @case ('patient') {
+              <mc-icon name="person" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label qj__who">
+                <span class="qj__line">
+                  <strong>{{ e.patient.name }}</strong>
+                  @if (e.patient.ticket) { <span class="qj__chip qj__chip--mono" title="Numéro du jour">N° {{ e.patient.ticket }}</span> }
+                  @if (e.patient.where; as w) {
+                    <span class="qj__chip qj__chip--live" title="Où il est maintenant">{{ w.label }}@if (w.since) { · {{ w.since }} }</span>
+                  }
+                </span>
+                <span class="qj__sub"><span class="mono">{{ e.patient.code }}</span>@if (sexAge(e.patient)) { · {{ sexAge(e.patient) }} }@if (e.patient.phone) { · {{ e.patient.phone }} }</span>
+              </span>
+              @if (dossierFor(e.patient.code); as d) {
+                <button type="button" class="qj__go" tabindex="-1" aria-hidden="true" [attr.title]="d.label + ' (Maj + Entrée)'"
+                        (click)="$event.stopPropagation(); openPatient(e.patient.code, e.patient.name, true)">
+                  <mc-icon [name]="d.icon"></mc-icon><span class="qj__go-text">{{ d.label }}</span>
+                </button>
+              }
+            }
+            @case ('recent') {
+              <mc-icon name="history" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label qj__who">
+                <span class="qj__line"><strong>{{ e.name }}</strong></span>
+                <span class="qj__sub"><span class="mono">{{ e.code }}</span></span>
+              </span>
+              @if (dossierFor(e.code); as d) {
+                <button type="button" class="qj__go" tabindex="-1" aria-hidden="true" [attr.title]="d.label + ' (Maj + Entrée)'"
+                        (click)="$event.stopPropagation(); openPatient(e.code, e.name, true)">
+                  <mc-icon [name]="d.icon"></mc-icon><span class="qj__go-text">{{ d.label }}</span>
+                </button>
+              }
+            }
+            @case ('doc') {
+              <mc-icon [name]="e.doc.kind === 'invoice' ? 'receipt_long' : 'science'" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label qj__who">
+                <span class="qj__line"><strong class="mono">{{ e.doc.code }}</strong><span class="qj__chip">{{ e.doc.note }}</span></span>
+                <span class="qj__sub">{{ e.doc.kind === 'invoice' ? 'Facture' : 'Demande d’analyses' }} · {{ e.doc.patient }}</span>
+              </span>
+            }
+            @case ('screen') {
+              <mc-icon [name]="e.item.icon" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label">{{ e.item.label }}@if (pinned(e.item)) { <span class="sr-only"> (épinglé)</span> }</span>
+              <span class="qj__group">{{ groupOf(e.item) }}</span>
+              @if (canPin(e.item)) {
+                <button type="button" class="qj__pin" [class.qj__pin--on]="pinned(e.item)" tabindex="-1" aria-hidden="true"
+                        [attr.title]="pinned(e.item) ? 'Retirer de « Principal »' : 'Épingler en tête de « Principal »'"
+                        (click)="$event.stopPropagation(); pin(e.item)">
+                  <mc-icon [name]="pinned(e.item) ? 'keep' : 'keep_off'"></mc-icon>
+                </button>
+              }
+            }
+            @case ('create') {
+              <mc-icon name="person_add" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label qj__who">
+                <span class="qj__line"><strong>Créer le dossier « {{ e.name }} »</strong></span>
+                <span class="qj__sub">Aucun patient ne porte ce nom : ouvrir un nouveau dossier</span>
+              </span>
+            }
+            @case ('all') {
+              <mc-icon name="group" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label">Voir tous les patients correspondant à « {{ e.q }} »</span>
+              <mc-icon name="chevron_right" aria-hidden="true"></mc-icon>
+            }
           }
         </li>
       } @empty {
-        <li class="qj__empty">Aucun écran ne correspond à « {{ query() }} ».</li>
+        <li class="qj__empty">
+          @if (loading()) { Recherche de « {{ query() }} »… }
+          @else if (canSearch()) { Aucun patient, document ni écran ne correspond à « {{ query() }} ». }
+          @else { Aucun écran ne correspond à « {{ query() }} ». }
+        </li>
       }
     </ul>
+    @if (statusText()) { <p class="qj__status" [class.qj__status--bad]="failed()">{{ statusText() }}</p> }
     <p class="qj__notice" role="status">{{ notice() }}</p>
-    <p class="qj__hint">↑ ↓ pour choisir · Entrée pour ouvrir · Ctrl Entrée pour épingler ou retirer · Échap pour fermer</p>
+    <p class="sr-only" role="status">{{ announce() }}</p>
+    <p class="qj__hint">{{ hint() }}</p>
   </div>
 </div>

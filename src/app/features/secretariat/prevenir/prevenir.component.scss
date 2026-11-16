@@ -1,49 +1,179 @@
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.6fr) 160px 200px;
-  gap: var(--space-4);
+.cd-count {
+  margin-left: var(--space-2);
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-sep {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  background: var(--color-border);
+}
+
+.cd-muted {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.cd-past,
+.cd-last {
+  display: flex;
   align-items: center;
-  min-height: 60px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
 
-  &--done {
-    opacity: 0.7;
-  }
-
-  &__who,
-  &__what {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__who span,
-  &__muted {
-    color: var(--color-text-secondary);
-    font-size: var(--text-base);
-  }
-
-  &__tel {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-bold);
-  }
-
-  &__action {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .status mc-icon {
-    font-size: 16px;
+  span {
+    flex: 1;
   }
 }
 
+.cd-past {
+  background: var(--color-info-tint);
+  color: var(--color-info-text);
+}
+
+.cd-last {
+  background: var(--color-success-tint);
+  color: var(--color-success-text);
+
+  a {
+    color: inherit;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// Carte « prochain appel » : un seul patient, le numéro en grand, l'issue en un geste.
+.cd-card {
+  gap: var(--space-3);
+  border-left: 4px solid var(--color-accent);
+
+  &--urgent {
+    border-left-color: var(--color-warning);
+  }
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: -0.02em;
+
+    small {
+      color: var(--color-text-tertiary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+}
+
+.cd-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: flex-start;
+  min-height: var(--touch-min, 44px);
+  color: var(--color-accent-text);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &--none {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    font-family: inherit;
+    flex-wrap: wrap;
+  }
+}
+
+.cd-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-tertiary);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.cd-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1.2fr) minmax(0, 1.6fr) 130px 130px;
+  gap: var(--space-4);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+
+  &--head {
+    min-height: 40px;
+    color: var(--color-text-tertiary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &--urgent {
+    background: var(--color-warning-tint);
+  }
+
+  small {
+    display: block;
+  }
+}
+
+.cd-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.cd-go {
+  display: flex;
+  justify-content: flex-end;
+}
+
 @media (max-width: 1000px) {
-  .row {
+  .cd-row {
     grid-template-columns: 1fr;
   }
 
-  .row__action {
+  .cd-go {
     justify-content: flex-start;
+  }
+
+  .cd-tel {
+    font-size: var(--text-2xl);
   }
 }

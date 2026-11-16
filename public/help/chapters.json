@@ -45,12 +45,12 @@
   {
     "slug": "secretariat",
     "title": "Secrétariat et agenda",
-    "summary": "Rendez-vous, liste d'attente, annulations, rappels, horaires par médecin.",
+    "summary": "Rendez-vous, liste d'attente, annulations, poste d'appels « À prévenir », rappels, horaires par médecin.",
     "permissions": [
       "agenda.voir"
     ],
     "first_steps": [
-      "« Ma journée » : l’agenda, la liste d’attente et les patients à prévenir sont en onglets au-dessus.",
+      "« Ma journée » : l’agenda, la liste d’attente et les patients à prévenir (un appel à la fois : touches 1, 2, 3) sont en onglets au-dessus.",
       "Cliquez un créneau libre de l’agenda pour réserver.",
       "Une demande du portail attend votre confirmation dans « Ma journée »."
     ]

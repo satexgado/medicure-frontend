@@ -9,6 +9,19 @@ Par défaut, les horaires sont communs (lundi au vendredi). Un médecin peut avo
 ## Annuler ou déplacer
 L'annulation exige un motif. Le patient est prévenu par le portail ou, sans compte, par une ligne dans **« À prévenir »** à rappeler par téléphone.
 
+## Le poste d'appels (« À prévenir »)
+L'écran **« À prévenir »** n'affiche qu'**un seul patient à la fois** : le prochain à appeler, avec son **numéro en grand** (cliquez-le pour lancer l'appel depuis un téléphone ou un logiciel d'appel), **ce qu'il faut lui annoncer**, le motif et l'heure du rendez-vous. Les autres sont dessous, dans l'ordre : **le rendez-vous le plus proche d'abord** (« Urgent » quand il a lieu dans moins de 3 heures).
+
+Après l'appel, notez l'issue d'un geste, ou au clavier :
+- **Prévenu** (touche **1**) : l'appel est clos.
+- **Pas de réponse** (touche **2**) : l'appel reste à faire et **revient dans la file au bout d'une heure** (onglet « Plus tard » en attendant).
+- **Numéro erroné** (touche **3**) : l'appel est clos ; un lien propose de **corriger la fiche** du patient.
+- **Passer** (touche **S**) : le patient descend en fin de file pour vous ; rien n'est enregistré.
+
+Une erreur de clic ? Le bouton **« Annuler »** sous la carte remet l'appel dans la file. L'onglet **« Faits (24 h) »** garde la trace des appels du jour, avec la même possibilité d'annuler l'issue.
+
+Un appel dont **le rendez-vous est déjà passé n'est plus proposé** (prévenir ne servirait plus à rien) : un bandeau en donne le nombre et **« Les classer sans suite »** les range, sans jamais les noter « prévenus ». Si un rendez-vous est de nouveau modifié, l'ancien appel à son sujet est remplacé par le nouveau. Chaque essai (qui, quand, quelle issue) est journalisé.
+
 ## Rappels
 Chaque soir, un rappel est créé pour les rendez-vous confirmés du lendemain (notification du portail, ou ligne « À prévenir » si le patient n'a pas de compte).
 

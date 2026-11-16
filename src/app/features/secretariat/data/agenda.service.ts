@@ -3,7 +3,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  AgendaOptions, AgendaResponse, Appointment, Availability, BookingPayload, CallBack, FreedSlot, Practitioner, WaitingEntry,
+  AgendaOptions, AgendaResponse, Appointment, Availability, BookingPayload, CallCounts, CallKind, CallPage, CallResult, CallView, FreedSlot, Practitioner,
+  WaitingEntry,
 } from './agenda.model';
 
 @Injectable({ providedIn: 'root' })
@@ -81,12 +82,33 @@ export class AgendaService {
     return this.http.post<void>(`${this.api}/freed-slots/${id}/dismiss`, {});
   }
 
-  callBacks(): Observable<CallBack[]> {
-    return this.http.get<CallBack[]>(`${this.api}/call-backs`);
+  /** File du poste d'appels : par défaut ce qu'il reste à appeler maintenant (rendez-vous à venir seulement), le plus proche d'abord. */
+  callDesk(view: CallView, kind: CallKind | null, page: number): Observable<CallPage> {
+    let params = new HttpParams().set('view', view).set('page', page);
+    if (kind) params = params.set('kind', kind);
+    return this.http.get<CallPage>(`${this.api}/call-backs`, { params });
   }
 
-  callBackDone(id: number): Observable<{ id: number; done: boolean; done_at: string }> {
-    return this.http.post<{ id: number; done: boolean; done_at: string }>(`${this.api}/call-backs/${id}/done`, {});
+  callCounts(): Observable<CallCounts> {
+    return this.http.get<CallCounts>(`${this.api}/call-backs/counts`);
+  }
+
+  callAttempt(id: number, outcome: string): Observable<CallResult> {
+    return this.http.post<CallResult>(`${this.api}/call-backs/${id}/attempt`, { outcome });
+  }
+
+  callReopen(id: number): Observable<CallResult> {
+    return this.http.post<CallResult>(`${this.api}/call-backs/${id}/reopen`, {});
+  }
+
+  callDismissPast(): Observable<{ dismissed: number; counts: CallCounts }> {
+    return this.http.post<{ dismissed: number; counts: CallCounts }>(`${this.api}/call-backs/dismiss-past`, {});
+  }
+
+  /** Pastille du menu et premier appel de l'accueil : mis à jour par la file ET par les compteurs légers. */
+  applyCallCounts(c: CallCounts): void {
+    this.callbackCount.set(c.ready);
+    this.firstCallback.set(c.first);
   }
 
   /** Demandes de rendez-vous du portail encore à confirmer (pastille de « Ma journée »). */
@@ -112,13 +134,6 @@ export class AgendaService {
       },
       error: () => undefined,
     });
-    this.callBacks().subscribe({
-      next: (r) => {
-        const open = r.filter((c) => !c.done);
-        this.callbackCount.set(open.length);
-        this.firstCallback.set(open[0] ? `${open[0].patient.nom_complet} · ${open[0].what}` : null);
-      },
-      error: () => undefined,
-    });
+    this.callCounts().subscribe({ next: (c) => this.applyCallCounts(c), error: () => undefined });
   }
 }

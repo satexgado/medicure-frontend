@@ -1,31 +1,127 @@
 <div class="page">
-  <div>
-    <span class="page__eyebrow">Patients sans compte portail dont le RDV a été modifié ou annulé</span>
-    <h1 class="page__title">À prévenir par téléphone</h1>
+  <div class="page__head">
+    <div>
+      <span class="page__eyebrow">Rendez-vous annulés, déplacés ou à rappeler : patients sans compte portail</span>
+      <h1 class="page__title">À prévenir par téléphone</h1>
+    </div>
   </div>
 
-  <div class="panel panel--flush">
-    @for (r of rows(); track r.id) {
-      <div class="row" [class.row--done]="r.done">
-        <div class="row__who"><strong [mcPatient]="r.patient.code">{{ r.patient.nom_complet }}</strong><span>{{ r.patient.code }}</span></div>
-        <div class="row__what"><span>{{ r.what }}</span><span class="row__muted">Motif : {{ r.reason }}</span></div>
-        <span class="row__tel">{{ r.patient.telephone }}</span>
-        <div class="row__action">
-          @if (!r.done && auth.hasPermission(Permission.AgendaModifier)) {
-            <button type="button" class="btn btn--primary" (click)="done(r)">
-              <mc-icon name="call" aria-hidden="true"></mc-icon>Marquer prévenu
-            </button>
-          }
-          @if (r.done) {
-            <span class="status status--success"><mc-icon name="check" aria-hidden="true"></mc-icon>Prévenu à {{ r.done_at }}</span>
-          }
-        </div>
-      </div>
-    }
-    @if (failed()) {
-      <div class="empty" role="alert"><strong>La liste n'a pas pu être chargée</strong><span>Vérifiez votre connexion puis réessayez.</span></div>
-    } @else if (rows() !== null && rows()!.length === 0) {
-      <div class="empty"><strong>Personne à prévenir.</strong></div>
+  <div class="chips" role="tablist" aria-label="Appels">
+    <button type="button" role="tab" class="chip" [class.chip--on]="view() === 'todo'" [attr.aria-selected]="view() === 'todo'" (click)="setView('todo')">
+      À appeler<span class="cd-count">{{ counts().ready }}</span>
+    </button>
+    <button type="button" role="tab" class="chip" [class.chip--on]="view() === 'later'" [attr.aria-selected]="view() === 'later'" (click)="setView('later')">
+      Plus tard<span class="cd-count">{{ counts().later }}</span>
+    </button>
+    <button type="button" role="tab" class="chip" [class.chip--on]="view() === 'done'" [attr.aria-selected]="view() === 'done'" (click)="setView('done')">
+      Faits (24 h)<span class="cd-count">{{ counts().done }}</span>
+    </button>
+    @if (view() === 'todo' && counts().change > 0 && counts().reminder > 0) {
+      <span class="cd-sep" aria-hidden="true"></span>
+      <button type="button" class="chip chip--sm" [class.chip--on]="kind() === null" (click)="setKind(null)">Tous</button>
+      <button type="button" class="chip chip--sm" [class.chip--on]="kind() === 'change'" (click)="setKind('change')">Modifiés ou annulés ({{ counts().change }})</button>
+      <button type="button" class="chip chip--sm" [class.chip--on]="kind() === 'reminder'" (click)="setKind('reminder')">Rappels de la veille ({{ counts().reminder }})</button>
     }
   </div>
+
+  @if (counts().past > 0) {
+    <div class="cd-past" role="status">
+      <mc-icon name="info" aria-hidden="true"></mc-icon>
+      <span><strong>{{ counts().past }}</strong> appel(s) dont le rendez-vous est déjà passé ne sont plus proposés : prévenir le patient ne servirait plus à rien.</span>
+      @if (canAct()) { <button type="button" class="btn btn--ghost btn--sm" (click)="confirmDismiss.set(true)">Les classer sans suite</button> }
+    </div>
+  }
+
+  @if (failed()) {
+    <div class="empty" role="alert">
+      <strong>La liste n'a pas pu être chargée</strong><span>Vérifiez votre connexion puis réessayez.</span>
+      <button type="button" class="btn btn--outline" (click)="setView(view())">Réessayer</button>
+    </div>
+  } @else if (loaded()) {
+    @if (view() === 'todo' && focus(); as c) {
+      <section #card class="panel cd-card" [class.cd-card--urgent]="c.appointment?.urgent" aria-label="Prochain appel">
+        <div class="cd-card__top">
+          <span class="page__eyebrow">{{ position() }}</span>
+          <span class="status status--info">{{ kindLabel(c) }}</span>
+          @if (c.appointment?.urgent) { <span class="status status--warning">Urgent · rendez-vous {{ when(c)?.in }}</span> }
+          @if (c.attempts > 0) { <span class="status">{{ c.attempts }} essai(s) · dernier à {{ c.last_attempt_at }}</span> }
+        </div>
+        <h2 class="cd-card__name"><span [mcPatient]="c.patient.code">{{ c.patient.nom_complet }}</span><small class="mono">{{ c.patient.code }}</small></h2>
+        @if (tel(c); as href) {
+          <a class="cd-tel mono" [href]="href"><mc-icon name="call" aria-hidden="true"></mc-icon>{{ c.patient.telephone }}</a>
+        } @else {
+          <span class="cd-tel cd-tel--none"><mc-icon name="call" aria-hidden="true"></mc-icon>Aucun numéro exploitable
+            @if (canFixFile()) { <a class="btn btn--outline btn--sm" [routerLink]="['/patients', c.patient.code, 'modifier']">Corriger la fiche</a> }
+          </span>
+        }
+        <dl class="cd-facts">
+          <div><dt>À annoncer</dt><dd>{{ c.what }}</dd></div>
+          <div><dt>Motif</dt><dd>{{ c.reason }}</dd></div>
+          @if (when(c); as w) { <div><dt>Rendez-vous</dt><dd>{{ w.label }}@if (c.appointment?.doctor) { · {{ c.appointment?.doctor }} }@if (w.in) { <span class="cd-muted"> ({{ w.in }})</span> }</dd></div> }
+        </dl>
+        @if (canAct()) {
+          <div class="cd-actions">
+            @for (o of outcomes(); track o.key; let i = $index) {
+              <button type="button" class="btn btn--lg" [class.btn--primary]="i === 0" [class.btn--outline]="i > 0" [disabled]="busy()" (click)="record(c, o)">
+                {{ o.label }}<span class="btn__kbd" aria-hidden="true">{{ i + 1 }}</span>
+              </button>
+            }
+            <button type="button" class="btn btn--ghost btn--lg" [disabled]="busy() || queue().length < 2" (click)="skip(c)">Passer<span class="btn__kbd" aria-hidden="true">S</span></button>
+          </div>
+        } @else {
+          <p class="cd-muted">Lecture seule : l'issue d'un appel se note avec le droit « modifier » de l'agenda.</p>
+        }
+      </section>
+    } @else if (view() === 'todo') {
+      <div class="empty">
+        <div class="empty__icon"><mc-icon name="check" aria-hidden="true"></mc-icon></div>
+        <strong>Personne à appeler maintenant.</strong>
+        @if (counts().later > 0) { <span>{{ counts().later }} appel(s) sans réponse reviendront d'eux-mêmes dans la file.</span> } @else { <span>Tous les patients concernés sont prévenus.</span> }
+      </div>
+    }
+
+    @if (last(); as l) {
+      <div class="cd-last" role="status">
+        <mc-icon name="check" aria-hidden="true"></mc-icon>
+        <span><strong>{{ l.row.patient.nom_complet }}</strong> : {{ l.outcome.label.toLowerCase() }}.
+          @if (l.row.outcome === 'wrong_number' && canFixFile()) { <a [routerLink]="['/patients', l.row.patient.code, 'modifier']">Corriger la fiche</a> }
+        </span>
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy()" (click)="reopen(l.row)">Annuler</button>
+      </div>
+    }
+
+    @if (view() === 'todo' ? rest().length > 0 : rows().length > 0) {
+      <div class="panel panel--flush">
+        <div class="cd-row cd-row--head"><span>{{ view() === 'todo' ? 'Rendez-vous' : view() === 'later' ? 'Nouvel essai' : 'Fait à' }}</span><span>Patient</span><span>À annoncer</span><span>Téléphone</span><span></span></div>
+        @for (r of view() === 'todo' ? rest() : rows(); track r.id) {
+          <div class="cd-row" [class.cd-row--urgent]="r.appointment?.urgent">
+            <span class="cd-when">
+              @if (view() === 'todo') { {{ when(r)?.label ?? '—' }}@if (r.appointment?.urgent) { <span class="status status--warning">Urgent</span> } }
+              @else if (view() === 'later') { {{ r.retry_at ?? '—' }}<small class="cd-muted">{{ r.attempts }} essai(s)</small> }
+              @else { {{ r.done_at }}<small class="cd-muted">{{ outcomeLabel(r.outcome) }}</small> }
+            </span>
+            <span class="cd-who"><strong [mcPatient]="r.patient.code">{{ r.patient.nom_complet }}</strong><small class="mono">{{ r.patient.code }}</small></span>
+            <span class="cd-what">{{ r.what }}<small class="cd-muted">{{ r.reason }}</small></span>
+            <span class="mono">{{ r.patient.telephone ?? '—' }}</span>
+            <span class="cd-go">
+              @if (view() === 'todo' && canAct()) { <button type="button" class="btn btn--outline btn--sm" (click)="pick(r)">Appeler</button> }
+              @if (view() === 'done' && canAct()) { <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy()" (click)="reopen(r)">Annuler l'issue</button> }
+            </span>
+          </div>
+        }
+        <div #sentinel class="ac-sentinel" aria-hidden="true"></div>
+      </div>
+      @if (loadingMore()) { <span class="cd-muted" role="status">Chargement…</span> }
+    } @else if (view() !== 'todo') {
+      <div class="empty"><strong>{{ view() === 'later' ? 'Aucun appel en attente d’un nouvel essai.' : 'Aucun appel fait depuis 24 h.' }}</strong></div>
+    }
+  } @else {
+    <span class="cd-muted" role="status">Chargement…</span>
+  }
+
+  @if (confirmDismiss()) {
+    <app-confirm-modal title="Classer sans suite ?" confirmLabel="Classer" [busy]="busy()" (cancelled)="confirmDismiss.set(false)" (confirmed)="dismissPast()">
+      Les {{ counts().past }} appels dont le rendez-vous est passé seront classés « sans suite ». Les patients ne sont pas notés comme prévenus ; l'action est tracée dans le journal.
+    </app-confirm-modal>
+  }
 </div>

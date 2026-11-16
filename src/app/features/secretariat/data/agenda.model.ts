@@ -85,13 +85,51 @@ export interface FreedSlot {
   match: WaitingEntry | null;
 }
 
+export type CallKind = 'change' | 'reminder';
+export type CallView = 'todo' | 'later' | 'done';
+
+/** Une ligne du poste d'appels (« À prévenir ») : ce qu'il faut annoncer, au sujet de quel rendez-vous, et où en est l'appel. */
 export interface CallBack {
   id: number;
-  patient: { code: string; nom_complet: string; telephone: string };
+  kind: CallKind;
+  patient: { code: string; nom_complet: string; telephone: string | null };
   what: string;
   reason: string;
+  appointment: { date: string; time: string; doctor: string | null; in_minutes: number; urgent: boolean } | null;
+  attempts: number;
+  last_attempt_at: string | null;
+  retry_at: string | null;
   done: boolean;
   done_at: string | null;
+  outcome: string | null;
+}
+
+export interface CallCounts {
+  ready: number;
+  change: number;
+  reminder: number;
+  later: number;
+  past: number;
+  done: number;
+  first: string | null;
+}
+
+export interface CallOutcome {
+  key: string;
+  label: string;
+  closes: boolean;
+}
+
+export interface CallPage {
+  rows: CallBack[];
+  meta: { total: number; page: number; per_page: number; last_page: number };
+  counts: CallCounts;
+  outcomes: CallOutcome[];
+}
+
+export interface CallResult {
+  row: CallBack;
+  counts: CallCounts;
 }
 
 export interface BookingPayload {

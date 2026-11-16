@@ -5,7 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { FLOW_REFRESH_MS, FlowStore } from './flow.store';
-import { FlowChip, FlowLane, minutesText } from './flow.model';
+import { FlowChip, FlowLane, STALE_MINUTES, minutesText } from './flow.model';
 import { FlowAction, flowAction } from './flow-actions';
 
 /**
@@ -162,7 +162,8 @@ export class ParcoursComponent {
   }
 
   protected sub(c: FlowChip): string {
-    return [c.sex === 'F' ? 'F' : c.sex === 'M' ? 'H' : null, c.age !== null ? `${c.age} ans` : null, c.hint].filter(Boolean).join(' · ');
+    // Un passage ouvert depuis plus de 24 h n'est plus une attente : probablement à clôturer.
+    return [c.sex === 'F' ? 'F' : c.sex === 'M' ? 'H' : null, c.age !== null ? `${c.age} ans` : null, c.hint, c.minutes > STALE_MINUTES ? 'ancien' : null].filter(Boolean).join(' · ');
   }
 
   /** L'écran où agir à cette étape (null : fiche rapide seulement). */

@@ -9,7 +9,7 @@ import { FlowBoard, FlowChip, FlowLane } from './flow.model';
 import { FlowStore } from './flow.store';
 import { ParcoursComponent } from './parcours.component';
 
-const chip = (over: Partial<FlowChip> = {}): FlowChip => ({ patient_code: 'MED-003187', name: 'SANGARÉ K.', sex: 'F', age: 34, since: '09:40', minutes: 20, late: false, hint: 'règlement', ref: null, ...over });
+const chip = (over: Partial<FlowChip> = {}): FlowChip => ({ patient_code: 'MED-003187', name: 'SANGARÉ K.', sex: 'F', age: 34, since: '09:40', minutes: 20, late: false, hint: 'règlement', kind: null, ref: null, state: null, ...over });
 const lane = (key: string, label: string, mine: boolean, chips: FlowChip[], delay: number | null = 15): FlowLane => ({
   key, label, delay, mine, count: chips.length, oldest: Math.max(0, ...chips.map((c) => c.minutes)), late: chips.filter((c) => c.late).length, chips,
 });

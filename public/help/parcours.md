@@ -5,11 +5,11 @@ Les écrans de Medicure sont classés par métier ; le travail, lui, suit **le p
 
 ## Lire l'écran
 - Chaque **colonne** est une étape : Accueil · constantes, Attente médecin, En consultation, Examens, Pharmacie, Caisse, Urgences, Sortis récemment.
-- Une **pastille** = un patient : nom réduit (« KONÉ A. »), âge, un mot (« constantes », « analyses », « règlement »), et le **temps passé** à l'étape. Passé le délai de l'étape, la pastille devient **rouge**.
+- Une **pastille** = un patient : nom réduit (« KONÉ A. »), âge, un mot (« constantes », « analyses », « règlement »), et le **temps passé** à l'étape. Passé le délai de l'étape, la pastille devient **rouge**. Au-delà de 24 h le temps s'écrit en jours (« 11 j 9 h ») et la pastille d'urgences porte « ancien » : c'est probablement un passage oublié, à clôturer.
 - Un patient peut être dans **plusieurs colonnes** (analyses en cours et règlement à la caisse) : survolez-le, ses pastilles s'éclairent partout.
 - Un bandeau **« Goulot du moment »** signale l'étape où l'attente moyenne dépasse le délai.
 - **Mes voies** : les étapes où vous pouvez agir s'ouvrent en grand (une caissière voit d'abord la Caisse). **Tout l'établissement** montre les autres, compactes ; cliquez sur le titre d'une colonne pour la déplier.
-- **Cliquer une pastille mène à l'action de l'étape** : la visite pour un patient des urgences (même sans dossier rattaché), la demande pour un examen, la caisse (« Encaisser »), la dispensation (« Délivrer »), le dossier pour l'attente et la consultation, l'écran de soins pour l'accueil. Sur vos voies, le verbe est écrit sur la pastille. Si vous ne pouvez pas agir à cette étape, le clic ouvre la **fiche rapide**.
+- **Cliquer une pastille mène à l'action de l'étape** : la visite pour un patient des urgences (même sans dossier rattaché), la demande pour un examen (une demande d'imagerie s'ouvre à l'étape utile : programmer, ou compte rendu), la caisse (« Encaisser », avec **la facture du patient déjà sélectionnée**), la dispensation (« Délivrer »), le dossier pour l'attente et la consultation, l'écran de soins pour l'accueil. Sur vos voies, le verbe est écrit sur la pastille. Si vous ne pouvez pas agir à cette étape, le clic ouvre la **fiche rapide**.
 - La petite icône à droite d'une pastille ouvre toujours la **fiche rapide** (avec le ruban « Parcours aujourd'hui » : étapes franchies, étape en cours, heure d'entrée).
 
 ## Ce que vous voyez dépend de votre profil

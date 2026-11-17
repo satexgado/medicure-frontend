@@ -37,7 +37,7 @@
           </div>
         } @empty {
           @if (day()) {
-            <div class="empty"><strong>Aucun patient aujourd'hui</strong></div>
+            <div class="empty"><strong>Aucun patient aujourd'hui</strong><span>Un patient apparaît ici dès qu’il a un rendez-vous avec vous aujourd’hui ; quand il se présente, l’accueil le marque « arrivé » et vous pouvez l’appeler.</span><a class="btn btn--secondary" routerLink="/parcours">Voir où sont les patients</a></div>
           } @else {
             <div class="skeleton row-skeleton"></div>
           }

@@ -10,7 +10,7 @@
         <span class="adm-muted">{{ o.prescriber }} · {{ o.when }}</span>
       </button>
     } @empty {
-      @if (list() !== null) { <div class="empty"><strong>Aucune ordonnance à délivrer</strong>@if (delivered() > 0) { <span>Les {{ delivered() }} ordonnances délivrées sont à un clic.</span> }</div> }
+      @if (list() !== null) { <div class="empty"><strong>Aucune ordonnance à délivrer</strong>@if (delivered() > 0) { <span>Les {{ delivered() }} ordonnances délivrées sont à un clic.</span> } @else { <span>Une ordonnance apparaît ici dès que le médecin la valide : seules les ordonnances validées se délivrent.</span> }</div> }
     }
   </div>
 

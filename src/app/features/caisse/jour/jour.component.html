@@ -16,7 +16,7 @@
       </button>
     } @empty {
       @if (rows() !== null) {
-        <div class="empty"><strong>{{ paid() > 0 ? 'Tout est encaissé' : 'Aucune facture' }}</strong>@if (paid() > 0) { <span>{{ paid() }} facture{{ paid() > 1 ? 's' : '' }} réglée{{ paid() > 1 ? 's' : '' }} aujourd’hui.</span> }</div>
+        <div class="empty"><strong>{{ paid() > 0 ? 'Tout est encaissé' : 'Aucune facture' }}</strong>@if (paid() > 0) { <span>{{ paid() }} facture{{ paid() > 1 ? 's' : '' }} réglée{{ paid() > 1 ? 's' : '' }} aujourd’hui.</span> } @else { <span>Une facture arrive ici à la clôture d’une consultation, à la réalisation d’un examen ou à la délivrance d’une ordonnance.</span> }</div>
       }
     }
     @if (paid() > 0) {

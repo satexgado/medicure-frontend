@@ -67,7 +67,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 
           <label class="cp-check">
             <input type="checkbox" [checked]="guide.enabled()" (change)="guide.set($any($event.target).checked)" />
-            <span><strong>Mode découverte</strong><small class="adm-muted"> : cartes « Premiers pas » et pastilles numérotées.</small></span>
+            <span><strong>Mode découverte</strong><small class="adm-muted"> : carte « Votre première journée » (gestes cochés d’après ce que vous avez fait) et pastilles numérotées.</small></span>
           </label>
 
           <div class="adm-field">

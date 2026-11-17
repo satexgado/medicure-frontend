@@ -21,8 +21,11 @@ const CHAPTERS = [
 
 const CAISSE = [Permission.CaisseVoir, Permission.CaisseCreer, Permission.CaisseModifier];
 
-async function render(permissions: Permission[], counts?: { cash?: { to_collect: number; unpaid: number; first?: { to_collect: string | null; unpaid: string | null } } }) {
-  TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+const NO_TASKS = { tasks: [], done: 0, total: 0 };
+
+async function render(permissions: Permission[], counts?: { cash?: { to_collect: number; unpaid: number; first?: { to_collect: string | null; unpaid: string | null } } }, onboarding: object = NO_TASKS) {
+  TestBed.configureTestingModule({ imports: [HomeComponent], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+  await TestBed.compileComponents(); // l'accueil a un bloc @defer
   const auth = TestBed.inject(AuthService);
   const http = TestBed.inject(HttpTestingController);
   const boot = auth.bootstrapSession();
@@ -32,6 +35,10 @@ async function render(permissions: Permission[], counts?: { cash?: { to_collect:
   const fixture = TestBed.createComponent(HomeComponent);
   fixture.detectChanges();
   http.expectOne('/help/chapters.json').flush(CHAPTERS);
+  fixture.detectChanges();
+  // La carte « Votre première journée » est un morceau paresseux : on attend son chargement puis la réponse du serveur.
+  await fixture.whenStable();
+  for (const req of http.match('/api/me/onboarding')) req.flush(onboarding);
   fixture.detectChanges();
   return { el: fixture.nativeElement as HTMLElement, fixture, http };
 }
@@ -67,14 +74,14 @@ describe('HomeComponent (accueil par profil)', () => {
 
   it('en mode découverte, la carte « Premiers pas » reprend les 3 gestes du chapitre du métier et peut se masquer durablement', async () => {
     const { el, fixture } = await render(CAISSE);
-    const card = el.querySelector('.home__first');
+    const card = el.querySelector('.fd');
     expect(card?.textContent).toContain('« À encaisser » liste les factures.');
     expect(card?.querySelectorAll('li')).toHaveLength(3);
     expect(card?.querySelector('a')?.getAttribute('href')).toBe('/aide/caisse');
 
     Array.from(card!.querySelectorAll('button')).find((b) => b.textContent?.includes('Masquer'))!.click();
     fixture.detectChanges();
-    expect(el.querySelector('.home__first')).toBeNull();
+    expect(el.querySelector('.fd')).toBeNull();
     expect(TestBed.inject(PreferencesService).prefs().guide).toBe(false);
     expect(el.textContent).toContain('Réafficher les premiers pas');
   });
@@ -82,7 +89,46 @@ describe('HomeComponent (accueil par profil)', () => {
   it('une personne qui a désactivé le mode découverte ne voit pas la carte', async () => {
     localStorage.setItem('medicure.guide.3', 'off');
     const { el } = await render(CAISSE);
-    expect(el.querySelector('.home__first')).toBeNull();
+    expect(el.querySelector('.fd')).toBeNull();
+  });
+
+  it('« Votre première journée » : les gestes du serveur, le premier non fait en avant, et la suite proposée quand rien n’est urgent', async () => {
+    const tasks = [
+      { key: 'cash_pay', title: 'Encaisser une facture', hint: 'Choisissez le mode de règlement.', path: '/caisse/jour', done: true, done_at: '2026-11-02T09:00:00+00:00' },
+      { key: 'cash_close', title: 'Clôturer la journée', hint: 'Comptez les espèces.', path: '/caisse/cloture', done: false, done_at: null },
+      { key: 'space', title: 'Régler votre espace', hint: 'Mode sombre, écrans épinglés.', path: '/compte', done: false, done_at: null },
+    ];
+    const { el } = await render([...CAISSE, Permission.CashCloseDay], undefined, { tasks, done: 1, total: 3 });
+
+    expect(el.querySelector('.fd')?.textContent).toContain('Votre première journée');
+    expect(el.querySelector('.fd__count')?.textContent).toContain('1 sur 3');
+    const rows = Array.from(el.querySelectorAll('.fd__task'));
+    expect(rows).toHaveLength(3);
+    expect(rows[0].classList).toContain('fd__task--done');
+    expect(rows[0].textContent).toContain('Fait le');
+    expect(rows[1].classList).toContain('fd__task--next');
+    expect(rows[1].querySelector('a.btn--primary')?.getAttribute('href')).toBe('/caisse/cloture');
+    expect(rows[2].querySelector('a.btn--secondary')?.getAttribute('href')).toBe('/compte');
+    expect(rows[0].querySelector('a')).toBeNull(); // un geste fait n'a plus de bouton
+    expect(el.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1');
+    // « À traiter maintenant » est vide : l'accueil propose la prochaine étape plutôt qu'un cul-de-sac.
+    expect(el.textContent).toContain('Prochaine étape pour prendre vos marques');
+    expect(Array.from(el.querySelectorAll('a')).some((a) => a.textContent?.trim() === 'Clôturer la journée')).toBe(true);
+  });
+
+  it('un geste dont l’écran n’est pas ouvrable par la personne reste un texte (jamais un lien mort)', async () => {
+    const tasks = [{ key: 'adm_user', title: 'Créer un compte', hint: 'Mot de passe provisoire.', path: '/admin/utilisateurs', done: false, done_at: null }];
+    const { el } = await render(CAISSE, undefined, { tasks, done: 0, total: 1 });
+    const row = el.querySelector('.fd__task')!;
+    expect(row.textContent).toContain('Créer un compte');
+    expect(row.querySelector('a')).toBeNull();
+  });
+
+  it('quand tout est fait, la carte le dit et laisse la masquer', async () => {
+    const tasks = [{ key: 'space', title: 'Régler votre espace', hint: '…', path: '/compte', done: true, done_at: null }];
+    const { el } = await render(CAISSE, undefined, { tasks, done: 1, total: 1 });
+    expect(el.querySelector('.fd .notice--success')?.textContent).toContain('fait le tour');
+    expect(el.textContent).not.toContain('Prochaine étape pour prendre vos marques');
   });
 
   it('ne propose pas à une personne en lecture seule un écran où elle ne peut pas agir, et le lui explique', async () => {

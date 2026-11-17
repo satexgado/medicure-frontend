@@ -73,7 +73,7 @@
   @if (store.failed()) {
     <div class="empty" role="alert"><strong>Les soins n'ont pas pu être chargés</strong><span>Vérifiez la connexion puis rouvrez cet écran.</span></div>
   } @else if (store.loaded() && groups().length === 0) {
-    <div class="empty"><strong>Aucun soin prévu aujourd'hui</strong></div>
+    <div class="empty"><strong>Aucun soin prévu aujourd'hui</strong><span>Les soins viennent du plan de soins qu’un médecin valide dans une consultation ou un séjour : rien n’est dû pour l’instant. Constantes et transmissions restent possibles depuis la fiche d’un patient.</span></div>
   }
 </div>
 

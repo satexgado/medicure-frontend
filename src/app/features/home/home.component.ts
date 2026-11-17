@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GuideService } from '../../core/guide/guide.service';
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { HOME_BLOCK_LABEL, homeLayout, moveBlock } from '../../core/preferences/home-layout';
 import { HomeBlockKey, PreferencesService } from '../../core/preferences/preferences.service';
 import { BADGE_ACTION, BADGE_TONE, BadgeTone, GROUP_LABEL, MAX_PINS, NavItem, isPinnable } from '../../core/navigation/nav.config';
@@ -16,6 +17,7 @@ import { NavModel } from '../../layout/shell/nav-model.service';
 import { SidebarState } from '../../layout/shell/sidebar-state.service';
 import { RoleSignalsService, SIGNAL_ENTRY_RIGHTS } from '../../core/signals/role-signals.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { FirstDayComponent } from './first-day/first-day.component';
 
 const TONE_ORDER: Record<BadgeTone, number> = { alert: 0, todo: 1, info: 2 };
 const STATUS: Record<BadgeTone, string> = { alert: 'danger', todo: 'warning', info: 'info' };
@@ -55,7 +57,7 @@ function chapterSlug(item: NavItem | undefined): string {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, FirstDayComponent],
   template: `
     <div class="page home">
       <div class="home__head">
@@ -86,21 +88,10 @@ function chapterSlug(item: NavItem | undefined): string {
         </section>
       }
 
-      @if (guide.enabled() && steps().length) {
-        <section class="panel home__first" aria-labelledby="home-first">
-          <div class="home__first-head">
-            <strong id="home-first"><mc-icon name="menu_book" aria-hidden="true"></mc-icon>Premiers pas</strong>
-            <button type="button" class="btn btn--ghost btn--sm" (click)="guide.set(false)">Masquer</button>
-          </div>
-          <ol class="home__steps">
-            @for (s of steps(); track $index) {
-              <li><span class="home__n" aria-hidden="true">{{ $index + 1 }}</span><span>{{ s }}</span></li>
-            }
-          </ol>
-          <span class="home__hint">
-            Guide complet : <a [routerLink]="['/aide', chapter().slug]">Aide · {{ chapter().title }}</a><span class="home__keys"> · Tous les écrans : <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
-          </span>
-        </section>
+      @if (guide.enabled() && (steps().length || principal().length)) {
+        @defer (on immediate) {
+          <app-first-day [steps]="steps()" [chapter]="chapter()"></app-first-day>
+        }
       }
 
       @for (b of blocks(); track b.key; let first = $first; let last = $last) {
@@ -149,7 +140,7 @@ function chapterSlug(item: NavItem | undefined): string {
                     }
                   </ul>
                 } @else {
-                  <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Rien d’urgent pour le moment.</p>
+                  <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon><span>Rien d’urgent pour le moment.@if (guide.enabled() && onboarding.next(); as step) { Prochaine étape pour prendre vos marques : <a [routerLink]="step.path">{{ step.title }}</a>. }</span></p>
                 }
               </section>
             }
@@ -237,13 +228,6 @@ function chapterSlug(item: NavItem | undefined): string {
     .home__chip small { color: var(--color-text-secondary); }
     .home__chip--late { border-left-color: var(--color-danger); }
     .home__chip--late .mono { color: var(--color-danger-text); font-weight: var(--font-weight-bold); }
-    .home__first { border-color: var(--color-accent-border); }
-    .home__first-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-    .home__first-head strong { display: flex; align-items: center; gap: var(--space-2-5); font-size: var(--text-lg); }
-    .home__first-head mc-icon { color: var(--color-accent-text); }
-    .home__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
-    .home__steps li { display: flex; gap: var(--space-2-5); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-2); font-size: var(--text-sm); }
-    .home__n { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); font-weight: var(--font-weight-extrabold); }
     .home__hint, .home__foot { color: var(--color-text-secondary); font-size: var(--text-sm); margin: 0; }
     .home__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
     .home__row { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2-5) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
@@ -260,13 +244,15 @@ function chapterSlug(item: NavItem | undefined): string {
     .home__touch { display: none; }
     @media (pointer: coarse) { .home__keys { display: none; } .home__touch { display: inline; } }
     kbd { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-sunken); font-size: var(--text-xs); }
-    @media (max-width: 767px) { .home__steps { grid-template-columns: 1fr; } .home__row { flex-wrap: wrap; } }
+    @media (max-width: 767px) { .home__row { flex-wrap: wrap; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
   protected readonly auth = inject(AuthService);
   protected readonly guide = inject(GuideService);
+  /** Prochaine étape de « Votre première journée » : proposée quand l'accueil n'a rien d'urgent (la carte, paresseuse, charge la liste). */
+  protected readonly onboarding = inject(OnboardingService);
   private readonly model = inject(NavModel);
   protected readonly flow = inject(FlowStore);
   /** « Suivant » : le premier patient de ma file, dans l'ordre décidé par le serveur. */
@@ -288,9 +274,11 @@ export class HomeComponent {
   protected readonly principal = this.model.principal;
   protected readonly readOnly = this.model.readOnlyGroups;
 
-  /** Chapitre d'aide du premier écran de « Principal » (sinon « Se connecter… »). */
+  /** Chapitre d'aide du métier : celui de l'écran du prochain geste de « Votre première journée », sinon du premier écran de « Principal » (sinon « Se connecter… »). */
   protected readonly chapter = computed<Chapter>(() => {
-    const slug = chapterSlug(this.principal()[0]);
+    const next = this.onboarding.next();
+    const screen = (next && next.key !== 'space' ? this.model.visible().find((i) => i.path === next.path) : undefined) ?? this.principal()[0];
+    const slug = chapterSlug(screen);
     const list = this.chapters();
     return list.find((c) => c.slug === slug && c.first_steps?.length) ?? list.find((c) => c.slug === 'demarrer') ?? { slug: 'demarrer', title: 'Premiers pas' };
   });

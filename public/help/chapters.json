@@ -2,7 +2,7 @@
   {
     "slug": "demarrer",
     "title": "Se connecter et sécuriser son compte",
-    "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, menu du compte, mode sombre, « Mon espace » (accueil personnalisable, écrans épinglés, écran de démarrage qui suivent le compte), barre latérale et recherche universelle (Ctrl K : patient, numéro du jour, facture, écran).",
+    "summary": "Mot de passe, double authentification, appareil enregistré, verrouillage, notifications, menu du compte, mode sombre, « Votre première journée » (liste de gestes choisis d’après vos droits, cochés d’après ce que vous avez réellement fait), « Mon espace » (accueil personnalisable, écrans épinglés, écran de démarrage qui suivent le compte), barre latérale et recherche universelle (Ctrl K : patient, numéro du jour, facture, écran).",
     "permissions": [],
     "first_steps": [
       "Le menu de gauche : « Principal » regroupe vos écrans du quotidien.",

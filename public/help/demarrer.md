@@ -50,6 +50,14 @@ La cloche de l'en-tête affiche les notifications de l'application (planning pub
 - **Tablette** (largeur de 720 à 1099 px) : le menu reste en icônes ; « Déplier » l'ouvre par-dessus la page. **Téléphone** : bouton « menu » en haut à gauche ; Échap ou un toucher à côté referme le menu.
 - Au clavier, le premier arrêt de tabulation est « Aller au contenu » : il évite de parcourir tout le menu.
 
+## Votre première journée : une liste de gestes qui se coche toute seule
+En haut de l'accueil, tant que le **mode découverte** est actif, la carte **« Votre première journée »** propose les quelques gestes qui font entrer dans votre métier : réserver un rendez-vous, encaisser une facture, valider un résultat, délivrer une ordonnance… La liste est **choisie d'après vos droits** (jamais d'après un nom de profil) : on ne vous propose que ce que vous avez le droit de faire. Un profil qui ne fait que consulter n'a que « Régler votre espace ».
+- **Rien ne se coche à la main** : un geste est « fait » quand l'application voit que **votre compte** l'a réellement fait (par exemple « Fait le 17 nov. »). Ce que font les autres comptes ne compte jamais.
+- Le premier geste pas encore fait est mis en avant avec **Commencer** ; les suivants ont **Ouvrir**. Le bouton n'apparaît que si vous pouvez ouvrir l'écran concerné ; chaque ligne dit en une phrase où cliquer et ce qu'il faut savoir.
+- **Repères de votre métier** (sous la liste) reprend les trois repères de l'aide ; « Guide complet » ouvre le chapitre du métier.
+- Quand « À traiter maintenant » est vide, l'accueil ne vous laisse pas devant un écran creux : il vous propose **la prochaine étape** de la liste.
+- Tout fait ? La carte le dit ; **Masquer** la retire (réaffichage : « Réafficher les premiers pas » en bas de l'accueil, ou Mon compte → Mon espace). Il n'y a rien à ressaisir : la liste se relit à chaque ouverture de l'accueil.
+
 ## Mon espace : un accueil à votre façon, sur tous vos appareils
 Vos réglages personnels sont **enregistrés sur votre compte**, pas sur l'ordinateur : ouvrez l'application sur le poste de l'accueil, sur votre téléphone ou sur un poste de garde, vous retrouvez la même chose. Ils ne changent **jamais vos droits** (un écran épinglé ou choisi au démarrage que vous ne pouvez plus ouvrir est simplement ignoré).
 - **Personnaliser l'accueil** : bouton « Personnaliser » en haut de l'accueil. Chaque bloc (**À votre poste**, **À traiter maintenant**, **Vos écrans**) se monte, se descend ou se masque. Si vous masquez « À traiter maintenant » alors qu'une pastille rouge existe, l'accueil vous le rappelle en une ligne : personnaliser n'efface jamais une urgence.

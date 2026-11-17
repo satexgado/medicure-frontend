@@ -141,6 +141,9 @@ describe('PatientLinkDirective', () => {
 describe('PatientDrawerComponent', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  /** Libellés des boutons du pied du tiroir. */
+  const footer = (root: HTMLElement) => Array.from(root.querySelectorAll('.pd__foot button')).map((b) => b.textContent?.trim() ?? '');
+
   it("n'affiche que les sections envoyées : un profil administratif ne voit ni solde ni résumé médical", () => {
     const { http, el, open } = setup([Permission.DossierAdminVoir, Permission.AgendaVoir]);
     open(summary({ administratif: admin, prochain_rdv: { date: '2026-11-12', time: '09:00', practitioner: 'Dr Keïta', motif: 'Contrôle', status: 'Prévu' } }));
@@ -152,8 +155,8 @@ describe('PatientDrawerComponent', () => {
     expect(text).toContain('Dr Keïta');
     expect(text).not.toContain('Résumé médical');
     expect(text).not.toContain('Solde');
-    expect(text).not.toContain('Dossier médical');
-    expect(text).toContain('Fiche patient');
+    // Les vues du patient portent partout le même nom : « Historique » toujours, « Administratif » pour la fiche, pas de « Médical » sans droit.
+    expect(footer(el())).toEqual(['Historique', 'Administratif']);
     http.verify();
   });
 
@@ -195,8 +198,16 @@ describe('PatientDrawerComponent', () => {
     expect(text).toContain('18/11');
     expect(text).toContain('hors norme');
     expect(el().querySelector('.pd__vital--flag')).not.toBeNull();
-    expect(text).toContain('Dossier médical');
-    expect(text).not.toContain('Fiche patient');
+    expect(footer(el())).toEqual(expect.arrayContaining(['Historique', 'Médical']));
+    expect(footer(el())).not.toContain('Administratif');
+  });
+
+  it('« Historique » ouvre le fil du patient (même adresse pour tous les profils) et referme le tiroir', () => {
+    const { el, open, navigate, drawer } = setup([Permission.CaisseVoir]);
+    open(summary({}));
+    Array.from(el().querySelectorAll<HTMLButtonElement>('.pd__foot button')).find((b) => b.textContent?.includes('Historique'))!.click();
+    expect(navigate).toHaveBeenCalledWith(['/patients', CODE, 'historique'], { queryParams: undefined });
+    expect(drawer.target()).toBeNull();
   });
 
   it('la caisse voit le solde et ouvre la facture dans « À encaisser »', () => {

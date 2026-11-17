@@ -14,13 +14,14 @@ import { BookingPanelService } from '../../secretariat/data/booking-panel.servic
 import { PatientSummaryService } from '../../../shared/patient-drawer/patient-summary.service';
 import { SummaryBalance } from '../../../shared/patient-drawer/patient-summary.model';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientViewsComponent } from '../../../shared/patient-views/patient-views.component';
 
 type Tab = 'coord' | 'cover' | 'rdv' | 'fact';
 
 /** Fiche administrative : coordonnées, couverture, rendez-vous, factures. Aucun contenu médical. */
 @Component({
   selector: 'app-patient-fiche',
-  imports: [IconComponent, TabsScrollDirective, RouterLink],
+  imports: [IconComponent, TabsScrollDirective, RouterLink, PatientViewsComponent],
   templateUrl: './patient-fiche.component.html',
   styleUrl: './patient-fiche.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

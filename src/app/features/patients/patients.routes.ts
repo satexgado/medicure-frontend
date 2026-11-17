@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { permissionGuard } from '../../core/guards/permission.guard';
 import { Permission } from '../../core/models/auth/permission.enum';
+import { PATIENT_ENTRY } from '../../shared/patient-views/patient-views';
 
 // Routes statiques avant `:code`, sinon le paramètre les avale.
 export const PATIENTS_ROUTES: Routes = [
@@ -28,6 +29,13 @@ export const PATIENTS_ROUTES: Routes = [
     canActivate: [permissionGuard],
     data: { permissions: [Permission.DossierAdminModifier] },
     loadComponent: () => import('./patient-create/patient-create.component').then((m) => m.PatientCreateComponent),
+  },
+  {
+    // Historique transversal : ouvert à toute personne qui lit au moins un module (le serveur filtre chaque famille par son droit).
+    path: ':code/historique',
+    canActivate: [permissionGuard],
+    data: { permissions: PATIENT_ENTRY },
+    loadComponent: () => import('./patient-historique/patient-historique.component').then((m) => m.PatientHistoriqueComponent),
   },
   {
     path: ':code',

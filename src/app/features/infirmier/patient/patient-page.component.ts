@@ -4,6 +4,7 @@ import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PatientViewsComponent } from '../../../shared/patient-views/patient-views.component';
 import { MissingRightComponent } from '../../../shared/ui/missing-right/missing-right.component';
 import { ConstantesComponent } from '../constantes/constantes.component';
 import { CourbesComponent } from '../courbes/courbes.component';
@@ -36,7 +37,7 @@ const ORIGINS: Record<string, { label: string; path: string }> = {
  */
 @Component({
   selector: 'app-inf-patient',
-  imports: [RouterLink, IconComponent, PatientLinkDirective, MissingRightComponent, SoinsComponent, ConstantesComponent, CourbesComponent, TransmissionsComponent],
+  imports: [RouterLink, IconComponent, PatientViewsComponent, PatientLinkDirective, MissingRightComponent, SoinsComponent, ConstantesComponent, CourbesComponent, TransmissionsComponent],
   template: `
     <div class="ip">
       <a class="ip__back" [routerLink]="origin().path"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>{{ origin().label }}</a>
@@ -65,6 +66,8 @@ const ORIGINS: Record<string, { label: string; path: string }> = {
           }
         }
       </section>
+
+      <mc-patient-views [code]="code()" current="soins" />
 
       @if (!soin() && canSoins()) {
         <section class="panel ip__next" aria-label="Soin à venir">

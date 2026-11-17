@@ -184,14 +184,15 @@
         @if (canBook()) {
           <button type="button" class="btn btn--primary" (click)="book()"><mc-icon name="calendar_add_on" aria-hidden="true"></mc-icon>Prendre un rendez-vous</button>
         }
+        <button type="button" class="btn btn--secondary" (click)="go(['/patients', d.identite.code, 'historique'])"><mc-icon name="history" aria-hidden="true"></mc-icon>Historique</button>
         @if (d.clinique) {
-          <button type="button" class="btn btn--secondary" (click)="go(['/medecin/patient', d.identite.code])"><mc-icon name="folder_shared" aria-hidden="true"></mc-icon>Dossier médical</button>
+          <button type="button" class="btn btn--secondary" (click)="go(['/medecin/patient', d.identite.code])"><mc-icon name="folder_shared" aria-hidden="true"></mc-icon>Médical</button>
         }
         @if (canCare()) {
-          <button type="button" class="btn btn--secondary" (click)="go(['/infirmier/patient', d.identite.code], { from: 'recherche' })"><mc-icon name="medication" aria-hidden="true"></mc-icon>Écran de soins</button>
+          <button type="button" class="btn btn--secondary" (click)="go(['/infirmier/patient', d.identite.code], { from: 'recherche' })"><mc-icon name="medication" aria-hidden="true"></mc-icon>Soins</button>
         }
         @if (d.administratif) {
-          <button type="button" class="btn btn--secondary" (click)="go(['/patients', d.identite.code])"><mc-icon name="person" aria-hidden="true"></mc-icon>Fiche patient</button>
+          <button type="button" class="btn btn--secondary" (click)="go(['/patients', d.identite.code])"><mc-icon name="badge" aria-hidden="true"></mc-icon>Administratif</button>
         }
         @if (d.solde && firstInvoice(); as inv) {
           <button type="button" class="btn btn--secondary" (click)="go(['/caisse/jour'], { facture: inv })"><mc-icon name="receipt_long" aria-hidden="true"></mc-icon>Voir les factures</button>

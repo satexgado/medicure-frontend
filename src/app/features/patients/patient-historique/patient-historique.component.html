@@ -1,0 +1,129 @@
+@switch (state()) {
+  @case ('notfound') {
+    <div class="panel empty"><strong>Dossier introuvable</strong><span>Vérifiez l’identifiant ou relancez une recherche.</span></div>
+  }
+  @case ('denied') {
+    <div class="panel empty" role="alert"><strong>Accès refusé</strong><span>Votre profil n’a pas accès au dossier de ce patient.</span></div>
+  }
+  @case ('offline') {
+    <div class="panel empty" role="alert">
+      <strong>Connexion requise</strong><span>Aucune donnée patient n’est gardée hors ligne.</span>
+      <button type="button" class="btn btn--secondary" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @case ('error') {
+    <div class="panel empty" role="alert">
+      <strong>L’historique n’a pas pu être chargé</strong><span>Vérifiez votre connexion puis réessayez.</span>
+      <button type="button" class="btn btn--secondary" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @default {
+    <div class="page page--wide hj">
+      @if (summary(); as s) {
+        <section class="panel hj__band" aria-label="Patient">
+          <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+          <div class="hj__who">
+            <h1 class="hj__name">{{ name() }}</h1>
+            <span class="hj__sub"><span class="mono">{{ s.identite.code }}</span>@if (identity()) { · {{ identity() }} }</span>
+            @if (s.identite.redirected_from) {
+              <span class="hj__sub">Dossier fusionné : ancien identifiant <span class="mono">{{ s.identite.redirected_from }}</span></span>
+            }
+          </div>
+          @if (s.clinique; as c) {
+            @if (c.allergies.length) {
+              <div class="hj__allergy" role="alert">
+                <mc-icon name="allergy" aria-hidden="true"></mc-icon>
+                <span>Allergies : @for (a of c.allergies; track a.substance; let last = $last) { {{ a.substance }}@if (!last) {, } }</span>
+              </div>
+            } @else {
+              <div class="hj__none"><mc-icon name="check" aria-hidden="true"></mc-icon>Aucune allergie connue</div>
+            }
+          }
+          @if (station(); as st) {
+            <span class="status status--primary" title="Étape du parcours aujourd’hui">{{ st.label }}@if (st.since) { · {{ st.since }} }</span>
+          }
+          @if (!s.identite.identite_verifiee) { <span class="status status--warning">Identité à vérifier au guichet</span> }
+          @if (canBook()) {
+            <button type="button" class="btn btn--primary hj__book" (click)="book()"><mc-icon name="calendar_add_on" aria-hidden="true"></mc-icon>Prendre un rendez-vous</button>
+          }
+        </section>
+        <mc-patient-views [code]="patientCode()" current="historique" />
+      } @else {
+        <div class="skeleton hj__skeleton" aria-busy="true" role="status" aria-label="Chargement du dossier"></div>
+      }
+
+      @if (summary()) {
+        @if (families().length > 1) {
+          <div class="chips hj__filters" role="group" aria-label="Filtrer l’historique">
+            <button type="button" class="chip chip--sm" [class.chip--on]="family() === null" [attr.aria-pressed]="family() === null" (click)="choose(null)">Tout</button>
+            @for (f of families(); track f.key) {
+              <button type="button" class="chip chip--sm" [class.chip--on]="family() === f.key" [attr.aria-pressed]="family() === f.key" (click)="choose(f.key)">{{ f.label }}</button>
+            }
+          </div>
+        }
+
+        <ng-template #rowBody let-it>
+          <span class="hj__icon" [class.hj__icon--urgent]="it.urgent" aria-hidden="true"><mc-icon [name]="icon(it)"></mc-icon></span>
+          <span class="hj__text">
+            <strong>{{ it.title }}@if (it.urgent) { <span class="status status--danger hj__urgent">Urgent</span> }</strong>
+            @if (it.subtitle) { <span class="hj__muted">{{ it.subtitle }}</span> }
+          </span>
+          @if (it.status) { <span [class]="'status ' + toneClass(it)">{{ it.status }}</span> }
+          <span class="mono hj__time">{{ it.time }}</span>
+        </ng-template>
+
+        @if (state() === 'loading') {
+          <div class="skeleton hj__skeleton" aria-busy="true" role="status" aria-label="Chargement de l’historique"></div>
+        } @else if (families().length === 0) {
+          <div class="panel empty">
+            <span class="empty__icon"><mc-icon name="history" aria-hidden="true"></mc-icon></span>
+            <strong>Aucun historique à afficher pour votre profil</strong>
+            <span>L’historique rassemble les rendez-vous, analyses, factures, séjours… selon les droits du profil sur chaque module. Le vôtre n’en ouvre aucun : ouvrez la vue qui vous concerne ci-dessus.</span>
+          </div>
+        } @else if (items().length === 0) {
+          <div class="panel empty">
+            <span class="empty__icon"><mc-icon name="history" aria-hidden="true"></mc-icon></span>
+            <strong>Rien à afficher</strong>
+            <span>@if (family()) { Aucun élément de ce type pour ce patient. } @else { Rien n’est encore enregistré pour ce patient dans les modules que vous pouvez lire. }</span>
+          </div>
+        } @else {
+          <div class="hj__days">
+            @for (d of days(); track d.day) {
+              <section class="panel panel--flush hj__day" [attr.aria-label]="heading(d.day)">
+                <h2 class="hj__dayhead">{{ heading(d.day) }}</h2>
+                <ul class="hj__list">
+                  @for (it of d.items; track it.key) {
+                    <li>
+                      @if (link(it); as l) {
+                        <a class="hj__row hj__row--link" [routerLink]="l.commands" [queryParams]="l.queryParams" [title]="l.title">
+                          <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: it }" />
+                          <mc-icon class="hj__go" name="chevron_right" aria-hidden="true"></mc-icon>
+                          <span class="sr-only">{{ l.title }}</span>
+                        </a>
+                      } @else {
+                        <div class="hj__row">
+                          <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: it }" />
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+          @if (next()) {
+            <div #sentinel class="hj__more" aria-live="polite">
+              @if (moreFailed()) {
+                <button type="button" class="btn btn--secondary" (click)="retryMore()">Réessayer</button>
+              } @else if (loadingMore()) {
+                <span class="hj__muted">Chargement…</span>
+              }
+            </div>
+          } @else {
+            <p class="hj__end">Début de l’historique.</p>
+          }
+        }
+      }
+    </div>
+  }
+}

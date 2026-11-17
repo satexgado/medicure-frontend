@@ -26,6 +26,7 @@
       <div class="band__none">Aucune allergie connue</div>
     }
   </section>
+  @if (!store.consulting()) { <mc-patient-views [code]="f.patient.code" current="medical" /> }
   <router-outlet />
   <app-dossier-drawer />
 } @else {

@@ -262,12 +262,15 @@ export class QuickJumpComponent {
     this.drawer.open(code, name, this.opener);
   }
 
-  /** Où mène « le dossier » d'un patient pour CETTE personne : son dossier médical, sinon sa fiche, sinon l'écran de soins. */
+  /**
+   * Où mène « le dossier » d'un patient pour CETTE personne : sa vue métier (médical, sinon administratif, sinon soins), sinon l'Historique, qui s'ouvre à
+   * tout profil de la recherche. Mêmes noms que la barre des vues du patient (`patient-views.ts`).
+   */
   protected dossierFor(code: string): Destination | null {
-    if (this.auth.hasPermission(Permission.DossierMedicalVoir)) return { commands: ['/medecin/patient', code], label: 'Dossier médical', icon: 'folder_shared' };
-    if (this.auth.hasPermission(Permission.DossierAdminVoir)) return { commands: ['/patients', code], label: 'Fiche patient', icon: 'person' };
-    if (this.auth.hasPermission(Permission.PrescriptionsSoinsVoir)) return { commands: ['/infirmier/patient', code], queryParams: { from: 'recherche' }, label: 'Écran de soins', icon: 'medication' };
-    return null;
+    if (this.auth.hasPermission(Permission.DossierMedicalVoir)) return { commands: ['/medecin/patient', code], label: 'Médical', icon: 'folder_shared' };
+    if (this.auth.hasPermission(Permission.DossierAdminVoir)) return { commands: ['/patients', code], label: 'Administratif', icon: 'badge' };
+    if (this.auth.hasPermission(Permission.PrescriptionsSoinsVoir)) return { commands: ['/infirmier/patient', code], queryParams: { from: 'recherche' }, label: 'Soins', icon: 'medication' };
+    return { commands: ['/patients', code, 'historique'], label: 'Historique', icon: 'history' };
   }
 
   protected canPin(item: NavItem): boolean {

@@ -114,6 +114,8 @@ describe('Recherche universelle (Ctrl K)', () => {
     expect(await run([Permission.DossierMedicalVoir, Permission.DossierAdminVoir])).toEqual([['/medecin/patient', 'MED-002290'], { queryParams: undefined }]);
     expect(await run([Permission.DossierAdminVoir])).toEqual([['/patients', 'MED-002290'], { queryParams: undefined }]);
     expect(await run([Permission.PrescriptionsSoinsVoir])).toEqual([['/infirmier/patient', 'MED-002290'], { queryParams: { from: 'recherche' } }]);
+    // Tout autre profil de la recherche (caisse, laboratoire, pharmacie…) arrive sur l'Historique, la vue ouverte à tous.
+    expect(await run([Permission.CaisseVoir])).toEqual([['/patients', 'MED-002290', 'historique'], { queryParams: undefined }]);
   });
 
   it('n\'ouvre jamais « à l\'aveugle » un résultat qui date de la lettre d\'avant', async () => {

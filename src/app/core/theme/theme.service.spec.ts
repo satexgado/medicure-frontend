@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     localStorage.removeItem('medicure.theme.v1');
     document.documentElement.removeAttribute('data-theme');
   });
@@ -39,6 +42,7 @@ describe('ThemeService', () => {
     localStorage.setItem('medicure.theme.v1', 'dark');
     expect(TestBed.inject(ThemeService).choice()).toBe('dark');
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     localStorage.setItem('medicure.theme.v1', 'violet');
     expect(TestBed.inject(ThemeService).choice()).toBe('light');
   });

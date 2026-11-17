@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
+import { PreferencesService } from '../../core/preferences/preferences.service';
 import { AuthService, AuthUser } from '../../core/services/auth.service';
 import { NavModel } from './nav-model.service';
 import { QuickJumpComponent } from './quick-jump.component';
@@ -218,7 +219,7 @@ describe('SidebarState et tiroir', () => {
 
 describe('Écrans épinglés', () => {
   it("Ctrl + Entrée dans le saut rapide épingle l'écran choisi : il passe en tête de « Principal » et reste mémorisé pour ce compte", async () => {
-    const { boot } = setup([Permission.CaisseVoir]);
+    const { boot, http } = setup([Permission.CaisseVoir]);
     await boot;
     const state = TestBed.inject(SidebarState);
     const fixture = TestBed.createComponent(QuickJumpComponent);
@@ -232,7 +233,13 @@ describe('Écrans épinglés', () => {
     fixture.detectChanges();
     expect(state.pins()).toEqual(['/caisse/operations']);
     expect(el.querySelector('.qj__notice')?.textContent).toContain('épinglé');
-    expect(JSON.parse(localStorage.getItem('medicure.nav.pins.7') ?? '[]')).toEqual(['/caisse/operations']);
+    // Les épinglés sont un réglage du COMPTE : ils partent au serveur (et suivent la personne sur ses autres appareils).
+    const sent = TestBed.inject(PreferencesService).flush();
+    const put = http.expectOne('/api/me/preferences');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ pins: ['/caisse/operations'] });
+    put.flush({ preferences: { pins: ['/caisse/operations'] } });
+    await sent;
 
     // Rendu de la barre : l'écran épinglé est le premier de « Principal », affiché une seule fois.
     const sidebar = TestBed.createComponent(SidebarComponent);

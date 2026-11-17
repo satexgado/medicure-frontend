@@ -1,5 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { GROUP_LABEL, NAV_GROUPS, NAV_ITEMS, NavBadge, NavItem, actPermissions } from '../../core/navigation/nav.config';
+import { GROUP_LABEL, NAV_GROUPS, NAV_ITEMS, NavBadge, NavItem, actPermissions, isPinnable } from '../../core/navigation/nav.config';
 import { buildSections, principalItems, splitDaily } from '../../core/navigation/nav.util';
 import { RoleSignalsService, SignalKey } from '../../core/signals/role-signals.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -57,6 +57,9 @@ export class NavModel {
   };
   readonly principal = computed(() => principalItems(this.daily().filter(this.inMenu), this.state.pins(), this.visible().filter(this.inMenu), this.affinity));
   readonly sections = computed(() => buildSections(NAV_GROUPS, this.daily().filter(this.inMenu), this.principal(), this.others().filter(this.inMenu)));
+
+  /** Écrans sur lesquels la personne peut choisir d'ouvrir l'application (« Mon espace » : écran de démarrage) : tout ce qu'elle voit du menu, accueil exclu. */
+  readonly landingChoices = computed(() => this.visible().filter(isPinnable).map((i) => ({ path: i.path, label: i.label, group: GROUP_LABEL[i.group] })));
 
   /** Domaines où la personne consulte sans agir (« Autres écrans ») : sert l'encart « votre profil consulte » de l'accueil. */
   readonly readOnlyGroups = computed(() => [...new Set(this.others().filter((i) => i.group !== 'top' && i.group !== 'footer').map((i) => GROUP_LABEL[i.group]))]);

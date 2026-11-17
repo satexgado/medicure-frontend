@@ -27,7 +27,7 @@ const BOARD: FlowBoard = {
 
 function setup(perms: Permission[], board: FlowBoard | { status: number } = BOARD) {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: AuthService, useValue: { hasPermission: (p: Permission) => perms.includes(p) } }],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: AuthService, useValue: { user: () => null, hasPermission: (p: Permission) => perms.includes(p) } }],
   });
   const http = TestBed.inject(HttpTestingController);
   const f = TestBed.createComponent(ParcoursComponent);
@@ -169,7 +169,7 @@ describe('Parcours : cliquer une pastille mène à l’action de l’étape', ()
 
 describe('FlowStore', () => {
   it('ne fait aucun appel quand la personne n’a aucun droit de lecture d’une station', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { hasPermission: () => false } }] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { user: () => null, hasPermission: () => false } }] });
     const http = TestBed.inject(HttpTestingController);
     const store = TestBed.inject(FlowStore);
     store.load();

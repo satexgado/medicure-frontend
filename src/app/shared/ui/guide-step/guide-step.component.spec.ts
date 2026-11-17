@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthService, AuthUser } from '../../../core/services/auth.service';
+import { PreferencesService } from '../../../core/preferences/preferences.service';
 import { GuideService } from '../../../core/guide/guide.service';
 import { MissingRightComponent } from '../missing-right/missing-right.component';
 import { GuideStepComponent } from './guide-step.component';
@@ -39,8 +40,7 @@ describe('mode découverte et droit manquant', () => {
     TestBed.inject(GuideService).set(false);
     fixture.detectChanges();
     expect(el.querySelector('.notice')).toBeNull();
-    expect(localStorage.getItem('medicure.guide.11')).toBe('off');
-    expect(localStorage.getItem('medicure.guide.12')).toBeNull(); // la préférence d’un autre compte n’est pas touchée
+    expect(TestBed.inject(PreferencesService).prefs().guide).toBe(false); // réglage du compte, enregistré côté serveur
   });
 
   it('le bloc « droit manquant » nomme le droit et renvoie vers l’administrateur', async () => {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
+import { PreferencesService } from '../../core/preferences/preferences.service';
 import { AuthService } from '../../core/services/auth.service';
 import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -28,8 +29,8 @@ import { FlowAction, flowAction } from './flow-actions';
         </div>
         @if (mineKeys().length) {
           <div class="segmented" role="group" aria-label="Étendue">
-            <button type="button" [class.segmented--on]="!showAll()" [attr.aria-pressed]="!showAll()" (click)="showAll.set(false)">Mes voies</button>
-            <button type="button" [class.segmented--on]="showAll()" [attr.aria-pressed]="showAll()" (click)="showAll.set(true)">Tout l’établissement</button>
+            <button type="button" [class.segmented--on]="!showAll()" [attr.aria-pressed]="!showAll()" (click)="setScope(false)">Mes voies</button>
+            <button type="button" [class.segmented--on]="showAll()" [attr.aria-pressed]="showAll()" (click)="setScope(true)">Tout l’établissement</button>
           </div>
         }
       </div>
@@ -157,7 +158,14 @@ export class ParcoursComponent {
   protected readonly minutes = minutesText;
   protected readonly mineKeys = computed(() => this.store.mine().map((l) => l.key));
   /** Qui n'agit à aucune station (direction, consultation seule) voit tout d'emblée ; les autres, leurs voies. */
-  protected readonly showAll = linkedSignal(() => this.mineKeys().length === 0);
+  private readonly prefs = inject(PreferencesService);
+  /** Étendue mémorisée sur le compte (« Mes voies » par défaut) : une personne qui surveille tout l'établissement le retrouve à chaque ouverture. */
+  protected readonly showAll = linkedSignal(() => this.mineKeys().length === 0 || this.prefs.view('parcours:scope') === 'all');
+
+  protected setScope(all: boolean): void {
+    this.showAll.set(all);
+    this.prefs.setView('parcours:scope', all ? 'all' : null);
+  }
   private readonly expanded = signal<ReadonlySet<string>>(new Set());
 
   /** Mes voies d'abord, puis le reste dans l'ordre du parcours (quand « Tout l'établissement »). */

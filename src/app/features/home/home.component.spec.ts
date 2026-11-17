@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { AuthService, AuthUser } from '../../core/services/auth.service';
+import { PreferencesService } from '../../core/preferences/preferences.service';
 import { RoleSignalsService } from '../../core/signals/role-signals.service';
 import { CashService } from '../caisse/data/cash.service';
 import { HomeComponent } from './home.component';
@@ -74,7 +75,7 @@ describe('HomeComponent (accueil par profil)', () => {
     Array.from(card!.querySelectorAll('button')).find((b) => b.textContent?.includes('Masquer'))!.click();
     fixture.detectChanges();
     expect(el.querySelector('.home__first')).toBeNull();
-    expect(localStorage.getItem('medicure.guide.3')).toBe('off');
+    expect(TestBed.inject(PreferencesService).prefs().guide).toBe(false);
     expect(el.textContent).toContain('Réafficher les premiers pas');
   });
 
@@ -167,3 +168,103 @@ describe('HomeComponent (accueil par profil)', () => {
     });
   });
 });
+
+describe('HomeComponent : personnaliser mon accueil (réglages du compte)', () => {
+  beforeEach(() => {
+    localStorage.removeItem('medicure.nav.v1');
+    localStorage.removeItem('medicure.guide.3');
+    localStorage.removeItem('medicure.nav.pins.3');
+  });
+
+  const headings = (el: HTMLElement) => Array.from(el.querySelectorAll('h2.home__h')).map((h) => h.textContent?.trim());
+  const click = (el: HTMLElement, selector: string, text: string) =>
+    Array.from(el.querySelectorAll<HTMLButtonElement>(selector)).find((b) => b.textContent?.includes(text) || b.getAttribute('aria-label')?.includes(text))!.click();
+
+  it('le bouton « Personnaliser » ouvre la barre de réglage : écran de démarrage, rétablir, blocs réordonnables', async () => {
+    const { el, fixture } = await render(CAISSE);
+    expect(el.querySelector('.home__edit')).toBeNull();
+    (el.querySelector('.home__perso') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.home__edit')?.textContent).toContain('suivent votre compte');
+    expect(el.querySelectorAll('.home__tools').length).toBeGreaterThanOrEqual(2);
+    const options = Array.from(el.querySelectorAll('.home__start option')).map((o) => o.textContent?.trim());
+    expect(options.some((t) => t?.includes('Caisse · À encaisser'))).toBe(true);
+    expect(options.join(' ')).not.toContain('Accueil ·'); // l'accueil est le choix par défaut, pas un écran de la liste
+  });
+
+  it('descendre « À traiter maintenant » le place sous « Vos écrans », et le réglage part sur le compte', async () => {
+    const { el, fixture, http } = await render(CAISSE);
+    expect(headings(el)).toEqual(['À traiter maintenant', 'Vos écrans']);
+    (el.querySelector('.home__perso') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    click(el, '.home__tools button', 'Descendre le bloc À traiter maintenant');
+    fixture.detectChanges();
+    expect(headings(el)).toEqual(['Vos écrans', 'À traiter maintenant']);
+    expect(TestBed.inject(PreferencesService).prefs().home?.order).toEqual(['screens', 'todo']);
+
+    const sent = TestBed.inject(PreferencesService).flush();
+    const put = http.expectOne('/api/me/preferences');
+    expect(put.request.body).toEqual({ home: { order: ['screens', 'todo'], hidden: [] } });
+    put.flush({ preferences: {} });
+    await sent;
+  });
+
+  it('masquer un bloc le retire ; mais une pastille rouge reste rappelée (personnaliser n’efface jamais l’urgence)', async () => {
+    const { el, fixture } = await render(CAISSE, { cash: { to_collect: 0, unpaid: 2 } });
+    (el.querySelector('.home__perso') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    click(el, '.home__tools button', 'Masquer');
+    fixture.detectChanges();
+    expect(headings(el)).toEqual(['Vos écrans']);
+    expect(el.textContent).toContain('Masqué');
+
+    (el.querySelector('.home__perso') as HTMLButtonElement).click(); // « Terminé »
+    fixture.detectChanges();
+    expect(headings(el)).toEqual(['Vos écrans']);
+    expect(el.querySelector('.notice--danger')?.textContent).toContain('Du travail urgent');
+    click(el, '.notice--danger button', 'réafficher');
+    fixture.detectChanges();
+    expect(headings(el)).toContain('À traiter maintenant');
+  });
+
+  it('sans pastille rouge, un bloc masqué ne laisse aucune trace hors du mode « Personnaliser »', async () => {
+    const { el, fixture } = await render(CAISSE);
+    TestBed.inject(PreferencesService).patch({ home: { hidden: ['todo'] } });
+    fixture.detectChanges();
+    expect(headings(el)).toEqual(['Vos écrans']);
+    expect(el.querySelector('.notice--danger')).toBeNull();
+  });
+
+  it('épingler depuis l’accueil (au lieu du seul saut rapide) et choisir l’écran de démarrage', async () => {
+    const { el, fixture } = await render(CAISSE);
+    (el.querySelector('.home__perso') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const first = el.querySelector('.home__card--edit')!;
+    expect(first.textContent).toContain('choisi pour votre métier');
+    click(el, '.home__card--edit button', 'Épingler');
+    fixture.detectChanges();
+    const pins = TestBed.inject(PreferencesService).prefs().pins ?? [];
+    expect(pins).toHaveLength(1);
+    expect(el.querySelector('.home__card--edit')?.textContent).toContain('Épinglé');
+
+    const select = el.querySelector<HTMLSelectElement>('.home__start select')!;
+    select.value = '/caisse/jour';
+    select.dispatchEvent(new Event('change'));
+    expect(TestBed.inject(PreferencesService).prefs().landing).toBe('/caisse/jour');
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    expect(TestBed.inject(PreferencesService).prefs().landing).toBeUndefined();
+  });
+
+  it('« Rétablir la disposition » revient à l’ordre et aux blocs du profil', async () => {
+    const { el, fixture } = await render(CAISSE);
+    TestBed.inject(PreferencesService).patch({ home: { order: ['screens', 'todo'], hidden: ['todo'] } });
+    (el.querySelector('.home__perso') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    click(el, '.home__edit-end button', 'Rétablir la disposition');
+    fixture.detectChanges();
+    expect(TestBed.inject(PreferencesService).prefs().home).toBeUndefined();
+    expect(headings(el)).toEqual(['À traiter maintenant', 'Vos écrans']);
+  });
+});
+

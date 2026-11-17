@@ -1,8 +1,8 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { MAX_PINS } from '../../core/navigation/nav.config';
-import { AuthService } from '../../core/services/auth.service';
+import { PreferencesService } from '../../core/preferences/preferences.service';
 
 /** full ≥ 1100 px (déplié, repliable) · rail 720–1099 px (icônes, tiroir à la demande) · drawer < 720 px (tiroir, bouton menu). */
 export type SidebarMode = 'full' | 'rail' | 'drawer';
@@ -11,7 +11,6 @@ export const DRAWER_QUERY = '(max-width: 719.98px)';
 export const RAIL_QUERY = '(max-width: 1099.98px)';
 
 const KEY = 'medicure.nav.v1';
-const PINS_KEY = 'medicure.nav.pins';
 
 interface Stored {
   collapsed: boolean;
@@ -22,7 +21,7 @@ interface Stored {
 @Injectable({ providedIn: 'root' })
 export class SidebarState {
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
+  private readonly prefs = inject(PreferencesService);
   private readonly small = signal(false);
   private readonly medium = signal(false);
   private opener: Element | null = null;
@@ -33,8 +32,8 @@ export class SidebarState {
   readonly drawerOpen = signal(false);
   /** Choix explicites de sections ouvertes (true) ou repliées (false) ; sans choix, seule la section de la page courante est ouverte. */
   readonly groups = signal<Record<string, boolean>>({});
-  /** Adresses des écrans épinglés par la personne connectée (en tête de « Principal »). */
-  readonly pins = signal<string[]>([]);
+  /** Adresses des écrans épinglés par la personne connectée (en tête de « Principal ») : réglage du compte, il la suit d'un appareil à l'autre. */
+  readonly pins = computed(() => (this.prefs.prefs().pins ?? []).slice(0, MAX_PINS));
 
   /** Barre en icônes seules. */
   readonly compact = computed(() => {
@@ -54,11 +53,6 @@ export class SidebarState {
 
     effect(() => {
       if (this.mode() === 'full' && this.drawerOpen()) this.drawerOpen.set(false);
-    });
-    // Les épinglés sont propres à chaque compte : on les relit quand la personne connectée change.
-    effect(() => {
-      this.auth.user();
-      this.pins.set(untracked(() => this.loadPins()));
     });
     effect(() => this.persist({ collapsed: this.collapsedPref(), groups: this.groups() }));
   }
@@ -100,31 +94,18 @@ export class SidebarState {
     return true;
   }
 
-  private pinsKey(): string | null {
-    const id = this.auth.user()?.id;
-    return id === undefined ? null : `${PINS_KEY}.${id}`;
-  }
-
-  private loadPins(): string[] {
-    const key = this.pinsKey();
-    if (!key) return [];
-    try {
-      const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string').slice(0, MAX_PINS) : [];
-    } catch {
-      return [];
-    }
+  /** Décale un écran épinglé d'un rang (−1 vers la tête de « Principal », +1 vers la fin). */
+  movePin(path: string, delta: -1 | 1): void {
+    const current = [...this.pins()];
+    const from = current.indexOf(path);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= current.length) return;
+    [current[from], current[to]] = [current[to], current[from]];
+    this.savePins(current);
   }
 
   private savePins(pins: string[]): void {
-    this.pins.set(pins);
-    const key = this.pinsKey();
-    if (!key) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(pins));
-    } catch {
-      // Stockage indisponible : les épinglés valent pour cette page seulement.
-    }
+    this.prefs.patch({ pins });
   }
 
   private watch(query: string, apply: (matches: boolean) => void): void {

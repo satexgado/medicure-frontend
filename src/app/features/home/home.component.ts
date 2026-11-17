@@ -4,12 +4,16 @@ import { NextUpService } from '../parcours/next-up.service';
 import { minutesText } from '../parcours/flow.model';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GuideService } from '../../core/guide/guide.service';
-import { BADGE_ACTION, BADGE_TONE, BadgeTone, GROUP_LABEL, NavItem } from '../../core/navigation/nav.config';
+import { HOME_BLOCK_LABEL, homeLayout, moveBlock } from '../../core/preferences/home-layout';
+import { HomeBlockKey, PreferencesService } from '../../core/preferences/preferences.service';
+import { BADGE_ACTION, BADGE_TONE, BadgeTone, GROUP_LABEL, MAX_PINS, NavItem, isPinnable } from '../../core/navigation/nav.config';
 import { badgeText } from '../../core/navigation/nav.util';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 import { NavModel } from '../../layout/shell/nav-model.service';
+import { SidebarState } from '../../layout/shell/sidebar-state.service';
 import { RoleSignalsService, SIGNAL_ENTRY_RIGHTS } from '../../core/signals/role-signals.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
@@ -54,10 +58,33 @@ function chapterSlug(item: NavItem | undefined): string {
   imports: [RouterLink, IconComponent],
   template: `
     <div class="page home">
-      <div>
-        <span class="page__eyebrow">{{ identity() }}</span>
-        <h1 class="page__title">Bonjour {{ auth.user()?.name }}</h1>
+      <div class="home__head">
+        <div>
+          <span class="page__eyebrow">{{ identity() }}</span>
+          <h1 class="page__title">Bonjour {{ auth.user()?.name }}</h1>
+        </div>
+        <button type="button" class="btn btn--secondary home__perso" [class.home__perso--on]="editing()" [attr.aria-pressed]="editing()" (click)="editing.set(!editing())">
+          <mc-icon [name]="editing() ? 'check' : 'tune'" aria-hidden="true"></mc-icon>{{ editing() ? 'Terminé' : 'Personnaliser' }}
+        </button>
       </div>
+
+      @if (editing()) {
+        <section class="panel home__edit" aria-labelledby="home-edit">
+          <strong id="home-edit">Mon accueil, à ma façon</strong>
+          <p class="home__hint">Ordre, blocs masqués, écrans épinglés et écran de démarrage : <strong>ces choix suivent votre compte</strong> sur tous vos appareils. Ils ne changent rien à vos droits.</p>
+          <label class="home__start">
+            <span>Ouvrir l’application sur</span>
+            <select class="select" [value]="landing()" (change)="setLanding($any($event.target).value)">
+              <option value="">L’accueil (cette page)</option>
+              @for (o of landingOptions(); track o.path) { <option [value]="o.path" [selected]="o.path === landing()">{{ o.group }} · {{ o.label }}</option> }
+            </select>
+          </label>
+          <div class="home__edit-end">
+            <button type="button" class="btn btn--ghost btn--sm" (click)="resetLayout()">Rétablir la disposition</button>
+            <a class="btn btn--ghost btn--sm" routerLink="/compte">Tous mes réglages</a>
+          </div>
+        </section>
+      }
 
       @if (guide.enabled() && steps().length) {
         <section class="panel home__first" aria-labelledby="home-first">
@@ -76,62 +103,105 @@ function chapterSlug(item: NavItem | undefined): string {
         </section>
       }
 
-      @if (next.enabled()) {
-        <section aria-labelledby="home-post">
-          <h2 id="home-post" class="home__h">À votre poste</h2>
-          @if (post().count) {
-            <div class="panel home__post">
-              <p class="home__post-sum"><strong>{{ post().count }} patient{{ post().count > 1 ? 's' : '' }} à votre poste</strong><span>le plus ancien : {{ minutes(post().oldest) }}</span>@if (next.first(); as f) { <button type="button" class="btn btn--primary" (click)="next.go(f)" [attr.title]="f.action.title">Commencer par {{ f.name }} →</button> }<a class="btn btn--secondary" routerLink="/parcours">Voir le parcours</a></p>
-              <ul class="home__post-chips">
-                @for (c of post().chips; track $index) {
-                  <li><button type="button" class="home__chip" [class.home__chip--late]="c.late" [attr.title]="c.action.title" (click)="next.go(c)"><strong>{{ c.name }}</strong><small>{{ c.station }}{{ c.hint ? ' · ' + c.hint : '' }}</small><span class="home__verb">{{ c.action.label }} →</span><span class="mono">{{ minutes(c.minutes) }}</span></button></li>
-                }
-              </ul>
-            </div>
-          } @else {
-            <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Personne n’attend à votre poste. <a routerLink="/parcours">Voir tout l’établissement</a></p>
-          }
-        </section>
-      }
-
-      <section aria-labelledby="home-todo">
-        <h2 id="home-todo" class="home__h">À traiter maintenant</h2>
-        @if (attention().length) {
-          <ul class="home__list">
-            @for (a of attention(); track a.item.path) {
-              <li class="home__row">
-                <mc-icon [name]="a.item.icon" aria-hidden="true"></mc-icon>
-                <span class="home__label">{{ a.item.label }}@if (a.first) { <small>{{ a.first }}</small> }</span>
-                <span class="status" [class]="'status status--' + a.status">{{ a.text }}<span class="sr-only"> en attente</span></span>
-                <a class="btn btn--secondary" [routerLink]="a.item.path">{{ a.action }}</a>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Rien d’urgent pour le moment.</p>
+      @for (b of blocks(); track b.key; let first = $first; let last = $last) {
+        @if (editing()) {
+          <div class="home__tools" role="group" [attr.aria-label]="'Disposition du bloc ' + label(b.key)">
+            <strong>{{ label(b.key) }}</strong>
+            @if (b.hidden) { <span class="status status--neutral">Masqué</span> }
+            <span class="home__tools-end">
+              <button type="button" class="btn btn--ghost btn--sm" [disabled]="first" [attr.aria-label]="'Monter le bloc ' + label(b.key)" (click)="move(b.key, -1)"><mc-icon name="arrow_upward" aria-hidden="true"></mc-icon></button>
+              <button type="button" class="btn btn--ghost btn--sm" [disabled]="last" [attr.aria-label]="'Descendre le bloc ' + label(b.key)" (click)="move(b.key, 1)"><mc-icon name="arrow_downward" aria-hidden="true"></mc-icon></button>
+              <button type="button" class="btn btn--ghost btn--sm" (click)="toggleHidden(b.key)"><mc-icon [name]="b.hidden ? 'visibility' : 'visibility_off'" aria-hidden="true"></mc-icon>{{ b.hidden ? 'Afficher' : 'Masquer' }}</button>
+            </span>
+          </div>
         }
-      </section>
+        @if (!b.hidden) {
+          @switch (b.key) {
+            @case ('post') {
+              <section aria-labelledby="home-post">
+                <h2 id="home-post" class="home__h">À votre poste</h2>
+                @if (post().count) {
+                  <div class="panel home__post">
+                    <p class="home__post-sum"><strong>{{ post().count }} patient{{ post().count > 1 ? 's' : '' }} à votre poste</strong><span>le plus ancien : {{ minutes(post().oldest) }}</span>@if (next.first(); as f) { <button type="button" class="btn btn--primary" (click)="next.go(f)" [attr.title]="f.action.title">Commencer par {{ f.name }} →</button> }<a class="btn btn--secondary" routerLink="/parcours">Voir le parcours</a></p>
+                    <ul class="home__post-chips">
+                      @for (c of post().chips; track $index) {
+                        <li><button type="button" class="home__chip" [class.home__chip--late]="c.late" [attr.title]="c.action.title" (click)="next.go(c)"><strong>{{ c.name }}</strong><small>{{ c.station }}{{ c.hint ? ' · ' + c.hint : '' }}</small><span class="home__verb">{{ c.action.label }} →</span><span class="mono">{{ minutes(c.minutes) }}</span></button></li>
+                      }
+                    </ul>
+                  </div>
+                } @else {
+                  <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Personne n’attend à votre poste. <a routerLink="/parcours">Voir tout l’établissement</a></p>
+                }
+              </section>
+            }
+            @case ('todo') {
+              <section aria-labelledby="home-todo">
+                <h2 id="home-todo" class="home__h">À traiter maintenant</h2>
+                @if (attention().length) {
+                  <ul class="home__list">
+                    @for (a of attention(); track a.item.path) {
+                      <li class="home__row">
+                        <mc-icon [name]="a.item.icon" aria-hidden="true"></mc-icon>
+                        <span class="home__label">{{ a.item.label }}@if (a.first) { <small>{{ a.first }}</small> }</span>
+                        <span class="status" [class]="'status status--' + a.status">{{ a.text }}<span class="sr-only"> en attente</span></span>
+                        <a class="btn btn--secondary" [routerLink]="a.item.path">{{ a.action }}</a>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon>Rien d’urgent pour le moment.</p>
+                }
+              </section>
+            }
+            @case ('screens') {
+              <section aria-labelledby="home-screens">
+                <h2 id="home-screens" class="home__h">Vos écrans</h2>
+                <div class="home__cards">
+                  @for (item of principal(); track item.path) {
+                    @if (editing()) {
+                      <div class="panel home__card home__card--edit">
+                        <mc-icon [name]="item.icon" aria-hidden="true"></mc-icon>
+                        <strong>{{ item.label }}</strong>
+                        <small>{{ group(item) }}{{ pinned(item) ? '' : ' · choisi pour votre métier' }}</small>
+                        <span class="home__card-tools">
+                          <button type="button" class="btn btn--ghost btn--sm" [attr.aria-pressed]="pinned(item)" [attr.title]="pinned(item) ? 'Retirer des écrans épinglés' : 'Épingler : cet écran reste en tête de votre menu'" (click)="togglePin(item)"><mc-icon [name]="pinned(item) ? 'keep' : 'keep_off'" aria-hidden="true"></mc-icon>{{ pinned(item) ? 'Épinglé' : 'Épingler' }}</button>
+                          @if (pinned(item)) {
+                            <button type="button" class="btn btn--ghost btn--sm" [attr.aria-label]="'Avancer ' + item.label" (click)="state.movePin(item.path, -1)"><mc-icon name="chevron_left" aria-hidden="true"></mc-icon></button>
+                            <button type="button" class="btn btn--ghost btn--sm" [attr.aria-label]="'Reculer ' + item.label" (click)="state.movePin(item.path, 1)"><mc-icon name="chevron_right" aria-hidden="true"></mc-icon></button>
+                          }
+                        </span>
+                      </div>
+                    } @else {
+                      <a class="panel home__card" [routerLink]="item.path">
+                        <mc-icon [name]="item.icon" aria-hidden="true"></mc-icon>
+                        <strong>{{ item.label }}</strong>
+                        <small>{{ group(item) }}</small>
+                      </a>
+                    }
+                  }
+                </div>
+                @if (editing() && addable().length) {
+                  <label class="home__start home__add">
+                    <span>Ajouter un écran</span>
+                    <select class="select" (change)="pinNew($any($event.target))">
+                      <option value="">Choisir un écran…</option>
+                      @for (o of addable(); track o.path) { <option [value]="o.path">{{ group(o) }} · {{ o.label }}</option> }
+                    </select>
+                  </label>
+                }
+              </section>
+            }
+          }
+        } @else if (b.key === 'todo' && urgentHidden() && !editing()) {
+          <p class="notice notice--danger" role="status"><mc-icon name="warning" aria-hidden="true"></mc-icon><span>Du travail urgent vous attend (pastilles rouges du menu), mais le bloc « À traiter maintenant » est masqué. <button type="button" class="home__link" (click)="toggleHidden('todo')">Le réafficher</button></span></p>
+        }
+      }
 
       @if (readOnly().length) {
         <p class="notice notice--plain" role="note">
           <mc-icon name="visibility" aria-hidden="true"></mc-icon>
           <span><strong>Votre profil consulte, il n’agit pas, sur ces écrans :</strong> {{ readOnly().join(', ') }} (menu « Autres écrans »). Pour saisir, il faut le droit « … · modifier » du module : adressez-vous à l’administrateur.</span>
         </p>
-      }
-
-      @if (principal().length) {
-        <section aria-labelledby="home-screens">
-          <h2 id="home-screens" class="home__h">Vos écrans</h2>
-          <div class="home__cards">
-            @for (item of principal(); track item.path) {
-              <a class="panel home__card" [routerLink]="item.path">
-                <mc-icon [name]="item.icon" aria-hidden="true"></mc-icon>
-                <strong>{{ item.label }}</strong>
-                <small>{{ group(item) }}</small>
-              </a>
-            }
-          </div>
-        </section>
       }
 
       <p class="home__foot">
@@ -143,6 +213,19 @@ function chapterSlug(item: NavItem | undefined): string {
     </div>
   `,
   styles: `
+    .home__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+    .home__perso--on { background: var(--color-accent-tint); border-color: var(--color-accent-border); color: var(--color-accent-text); }
+    .home__edit { gap: var(--space-3); border-color: var(--color-accent-border); }
+    .home__edit p { margin: 0; }
+    .home__edit-end { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .home__start { display: flex; flex-direction: column; gap: var(--space-1); max-width: 420px; font-size: var(--text-sm); }
+    .home__start > span { font-weight: var(--font-weight-semibold); }
+    .home__add { margin-top: var(--space-3); }
+    .home__tools { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; padding: var(--space-1) var(--space-3); border: 1px dashed var(--color-accent-border); border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-size: var(--text-sm); }
+    .home__tools-end { margin-left: auto; display: inline-flex; gap: var(--space-1); }
+    .home__card--edit { cursor: default; }
+    .home__card--edit:hover { background: var(--color-surface); border-color: var(--color-border); }
+    .home__card-tools { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-top: var(--space-2); }
     .home__h { margin: 0 0 var(--space-2); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
     .home__post { gap: var(--space-3); }
     .home__post-sum { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: 0; }
@@ -225,6 +308,32 @@ export class HomeComponent {
   );
 
   private readonly roleSignals = inject(RoleSignalsService);
+  private readonly prefs = inject(PreferencesService);
+  private readonly toast = inject(ToastService);
+  protected readonly state = inject(SidebarState);
+
+  /** Mode « Personnaliser » : s'ouvre aussi par `?personnaliser=1` (lien de « Mon compte »). */
+  protected readonly editing = signal(inject(ActivatedRoute).snapshot.queryParamMap.has('personnaliser'));
+
+  /** Blocs que CE profil a (« À votre poste » seulement avec une file « Suivant »), dans l'ordre choisi par la personne. */
+  protected readonly blocks = computed(() => {
+    const available: HomeBlockKey[] = ['todo'];
+    if (this.next.enabled()) available.push('post');
+    if (this.principal().length > 0) available.push('screens');
+    return homeLayout(this.prefs.prefs().home, available);
+  });
+  /** « À traiter » masqué alors qu'une pastille rouge existe : l'accueil le rappelle (personnaliser n'efface jamais l'urgence). */
+  protected readonly urgentHidden = computed(() => this.attention().some((a) => a.tone === 'alert'));
+  protected readonly landing = computed(() => {
+    const saved = this.prefs.prefs().landing ?? '';
+    return this.landingOptions().some((o) => o.path === saved) ? saved : '';
+  });
+  protected readonly landingOptions = this.model.landingChoices;
+  /** Écrans qu'on peut encore ajouter à « Vos écrans » (visibles, pas déjà affichés). */
+  protected readonly addable = computed(() => {
+    const shown = new Set(this.principal().map((i) => i.path));
+    return this.model.visible().filter((i) => isPinnable(i) && !shown.has(i.path));
+  });
 
   constructor() {
     this.flow.load();
@@ -236,5 +345,44 @@ export class HomeComponent {
 
   protected group(item: NavItem): string {
     return GROUP_LABEL[item.group];
+  }
+
+  protected label(key: HomeBlockKey): string {
+    return HOME_BLOCK_LABEL[key];
+  }
+
+  protected pinned(item: NavItem): boolean {
+    return this.state.isPinned(item.path);
+  }
+
+  protected togglePin(item: NavItem): void {
+    if (!this.state.togglePin(item.path)) this.toast.error(`Vous pouvez épingler ${MAX_PINS} écrans au plus : retirez-en un d’abord.`);
+  }
+
+  protected pinNew(select: HTMLSelectElement): void {
+    const path = select.value;
+    select.value = '';
+    if (path && !this.state.togglePin(path)) this.toast.error(`Vous pouvez épingler ${MAX_PINS} écrans au plus : retirez-en un d’abord.`);
+  }
+
+  protected move(key: HomeBlockKey, delta: -1 | 1): void {
+    const order = moveBlock(this.blocks(), key, delta);
+    if (order) this.prefs.patch({ home: { order, hidden: this.prefs.prefs().home?.hidden ?? [] } });
+  }
+
+  protected toggleHidden(key: HomeBlockKey): void {
+    const home = this.prefs.prefs().home;
+    const hidden = new Set(home?.hidden ?? []);
+    if (hidden.has(key)) hidden.delete(key);
+    else hidden.add(key);
+    this.prefs.patch({ home: { order: home?.order ?? this.blocks().map((b) => b.key), hidden: [...hidden] } });
+  }
+
+  protected resetLayout(): void {
+    this.prefs.patch({ home: null });
+  }
+
+  protected setLanding(path: string): void {
+    this.prefs.patch({ landing: path || null });
   }
 }

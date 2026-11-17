@@ -1,19 +1,71 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { GuideService } from '../../core/guide/guide.service';
+import { PreferencesService } from '../../core/preferences/preferences.service';
+import { ThemeChoice, ThemeService } from '../../core/theme/theme.service';
 import { AuthService, SavedDevice } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { errorText } from '../../core/utils/http-error.util';
+import { NavModel } from '../../layout/shell/nav-model.service';
+import { ConfirmModalComponent } from '../../shared/ui/confirm-modal/confirm-modal.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** Mon compte : changer son mot de passe (obligatoire s'il est provisoire) et gérer les appareils enregistrés. */
 @Component({
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent],
   selector: 'app-compte',
   template: `
     <div class="page">
       <div class="page__head"><div><span class="page__eyebrow">{{ auth.user()?.name }} · {{ auth.user()?.login }}</span><h1 class="page__title">Mon compte</h1></div></div>
       @if (mandatory) {
         <div class="bl-note bl-note--warn" role="status"><mc-icon name="warning" aria-hidden="true"></mc-icon>Votre mot de passe est provisoire : choisissez-en un nouveau pour accéder à l'application.</div>
+      }
+      @if (!mandatory) {
+        <section class="panel bl-stack" aria-labelledby="cp-space">
+          <strong id="cp-space" class="bl-h2">Mon espace</strong>
+          <p class="adm-muted cp-lead">Ces réglages sont enregistrés sur <strong>votre compte</strong> : vous les retrouvez à l’identique sur l’ordinateur de l’accueil, sur votre téléphone ou sur un poste de garde. Ils ne changent jamais vos droits.</p>
+
+          <div class="adm-field">
+            <span id="cp-theme">Apparence</span>
+            <div class="segmented" role="group" aria-labelledby="cp-theme">
+              @for (t of themes; track t.value) {
+                <button type="button" [class.segmented--on]="theme.choice() === t.value" [attr.aria-pressed]="theme.choice() === t.value" (click)="theme.set(t.value)">{{ t.label }}</button>
+              }
+            </div>
+          </div>
+
+          <label class="adm-field">
+            <span>Ouvrir l’application sur</span>
+            <select class="select" [value]="landing()" (change)="setLanding($any($event.target).value)">
+              <option value="">L’accueil</option>
+              @for (o of landingChoices(); track o.path) { <option [value]="o.path" [selected]="o.path === landing()">{{ o.group }} · {{ o.label }}</option> }
+            </select>
+            <small class="adm-muted">À la connexion, vous arrivez directement sur cet écran ; le lien « Accueil » du menu mène toujours à l’accueil.</small>
+          </label>
+
+          <div class="adm-field">
+            <span>Accueil, écrans épinglés</span>
+            <div class="cp-row">
+              <a class="btn btn--secondary" routerLink="/" [queryParams]="{ personnaliser: 1 }"><mc-icon name="tune" aria-hidden="true"></mc-icon>Personnaliser mon accueil</a>
+              <small class="adm-muted">{{ pinCount() ? pinCount() + ' écran(s) épinglé(s)' : 'Aucun écran épinglé' }} · ordre et blocs masqués réglés depuis l’accueil.</small>
+            </div>
+          </div>
+
+          <label class="cp-check">
+            <input type="checkbox" [checked]="guide.enabled()" (change)="guide.set($any($event.target).checked)" />
+            <span><strong>Mode découverte</strong><small class="adm-muted"> : cartes « Premiers pas » et pastilles numérotées.</small></span>
+          </label>
+
+          <div class="adm-field">
+            <span>Mémoire des écrans</span>
+            <div class="cp-row">
+              <button type="button" class="btn btn--secondary" [disabled]="!viewCount()" (click)="forgetViews()">Oublier mes filtres mémorisés</button>
+              <small class="adm-muted">{{ viewCount() ? viewCount() + ' écran(s) retrouvé(s) tel que vous l’avez laissé (étendue du parcours, file du laboratoire…).' : 'Aucun filtre mémorisé.' }}</small>
+            </div>
+          </div>
+
+          <div class="bl-row-end"><button type="button" class="btn btn--ghost" (click)="confirmReset.set(true)">Rétablir tous mes réglages</button></div>
+        </section>
       }
       <section class="panel bl-stack" aria-label="Mot de passe">
         <strong class="bl-h2">Changer mon mot de passe</strong>
@@ -35,11 +87,27 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
         @if (devices().length) { <div class="bl-row-end"><button type="button" class="btn btn--ghost" (click)="revokeAll()">Tout révoquer</button></div> }
       </section>
     </div>
+    @if (confirmReset()) {
+      <app-confirm-modal title="Rétablir tous mes réglages ?" confirmLabel="Rétablir" [busy]="busy()" (confirmed)="resetAll()" (cancelled)="confirmReset.set(false)">
+        Apparence, écrans épinglés, disposition de l’accueil, écran de démarrage et filtres mémorisés reviennent aux valeurs de votre profil, sur tous vos appareils. Vos droits et votre mot de passe ne changent pas.
+      </app-confirm-modal>
+    }
+  `,
+  styles: `
+    .cp-lead, .cp-row small { margin: 0; }
+    .adm-field .segmented { align-self: flex-start; }
+    .cp-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .cp-check { display: flex; align-items: flex-start; gap: var(--space-2-5); cursor: pointer; }
+    .cp-check input { margin-top: var(--space-1); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompteComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly guide = inject(GuideService);
+  private readonly prefs = inject(PreferencesService);
+  private readonly model = inject(NavModel);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
@@ -49,6 +117,19 @@ export class CompteComponent {
   protected readonly again = signal('');
   protected readonly busy = signal(false);
   protected readonly devices = signal<SavedDevice[]>([]);
+  protected readonly confirmReset = signal(false);
+  protected readonly themes: { value: ThemeChoice; label: string }[] = [
+    { value: 'light', label: 'Clair' },
+    { value: 'dark', label: 'Sombre' },
+    { value: 'system', label: 'Automatique' },
+  ];
+  protected readonly landingChoices = this.model.landingChoices;
+  protected readonly landing = computed(() => {
+    const saved = this.prefs.prefs().landing ?? '';
+    return this.landingChoices().some((o) => o.path === saved) ? saved : '';
+  });
+  protected readonly pinCount = computed(() => this.prefs.prefs().pins?.length ?? 0);
+  protected readonly viewCount = computed(() => Object.keys(this.prefs.prefs().views ?? {}).length);
 
   constructor() {
     void this.load();
@@ -76,6 +157,33 @@ export class CompteComponent {
       this.toast.error(errorText(e, 'Le mot de passe n’a pas pu être changé.'));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  protected setLanding(path: string): void {
+    this.prefs.patch({ landing: path || null });
+  }
+
+  protected async forgetViews(): Promise<void> {
+    try {
+      await this.prefs.forgetViews();
+      this.toast.success('Filtres mémorisés oubliés.');
+    } catch {
+      this.toast.error('Les filtres n’ont pas pu être oubliés. Réessayez.');
+    }
+  }
+
+  protected async resetAll(): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.prefs.resetAll();
+      this.theme.set('light');
+      this.toast.success('Réglages rétablis.');
+    } catch {
+      this.toast.error('Les réglages n’ont pas pu être rétablis. Réessayez.');
+    } finally {
+      this.busy.set(false);
+      this.confirmReset.set(false);
     }
   }
 

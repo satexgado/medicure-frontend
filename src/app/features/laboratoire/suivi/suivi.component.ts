@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { DemandeDrawerComponent } from './demande-drawer.component';
 import { LabValidationComponent } from '../validation/validation.component';
 import { Permission } from '../../../core/models/auth/permission.enum';
+import { PreferencesService } from '../../../core/preferences/preferences.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { dayLong, localToday } from '../../../core/utils/time.util';
@@ -34,6 +35,7 @@ export class LabSuiviComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly prefs = inject(PreferencesService);
 
   protected readonly board = signal<LabBoard | null>(null);
   protected readonly failed = signal(false);
@@ -43,7 +45,7 @@ export class LabSuiviComponent {
   protected readonly scan = signal('');
   protected readonly today = dayLong(localToday());
   /** Filtre rapide par file (reprend les pastilles du menu) : prélever = rangs 0-1, saisir = 2-3, valider = 4. */
-  protected readonly queue = signal<'collect' | 'entry' | 'validate' | null>(null);
+  protected readonly queue = signal<'collect' | 'entry' | 'validate' | null>(this.rememberedQueue());
   protected readonly counts = this.api.counts;
   protected readonly columns = computed(() => {
     const q = this.queue();
@@ -67,6 +69,13 @@ export class LabSuiviComponent {
 
   protected setQueue(q: 'collect' | 'entry' | 'validate'): void {
     this.queue.update((cur) => (cur === q ? null : q));
+    // La file de travail de la personne (préleveur, technicien, biologiste) se retrouve à l'ouverture, sur tous ses appareils.
+    this.prefs.setView('labo:file', this.queue());
+  }
+
+  private rememberedQueue(): 'collect' | 'entry' | 'validate' | null {
+    const v = this.prefs.view('labo:file');
+    return v === 'collect' || v === 'entry' || v === 'validate' ? v : null;
   }
 
   protected openLot(open: boolean): void {

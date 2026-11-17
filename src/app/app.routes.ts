@@ -1,7 +1,13 @@
-import { isDevMode } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Injector, inject, isDevMode, runInInjectionContext } from '@angular/core';
+import { CanActivateFn, Routes } from '@angular/router';
 import { authGuard, permissionGuard } from './core/guards/permission.guard';
 import { FLOW_ENTRY } from './features/parcours/flow.store';
+
+/** « Ouvrir l'application sur… » : garde chargée à la demande (elle ne pèse pas dans le paquet initial). */
+const landing: CanActivateFn = () => {
+  const injector = inject(Injector);
+  return import('./core/preferences/landing.guard').then((m) => runInInjectionContext(injector, () => m.landingGuard()));
+};
 
 export const routes: Routes = [
   {
@@ -19,7 +25,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell.component').then((m) => m.ShellComponent),
     children: [
-      { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent) },
+      { path: '', pathMatch: 'full', canActivate: [landing], loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent) },
       // Page de style vivante (jetons, composants, icônes, clair et sombre) : en développement seulement.
       ...(isDevMode() ? [{ path: 'design-system', loadComponent: () => import('./features/design-system/design-system.component').then((m) => m.DesignSystemComponent) }] : []),
       // Parcours : « Qui est où ? » (le serveur filtre ensuite chaque couloir par son droit « voir »).

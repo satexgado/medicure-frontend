@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Permission } from '../models/auth/permission.enum';
+import type { UserPrefs } from '../preferences/preferences.service';
 
 export interface AuthUser {
   id: number;
@@ -28,6 +29,8 @@ export interface AuthUser {
   idle_minutes?: number;
   /** Codes de secours, montrés une seule fois à la fin de l'enrôlement de la double authentification. */
   recovery_codes?: string[];
+  /** « Mon espace » : réglages personnels enregistrés côté serveur (voir `PreferencesService`). */
+  preferences?: UserPrefs;
 }
 
 /** Réponse de la connexion : une session ouverte, ou l'étape suivante (code de l'application d'authentification, ou enrôlement). */

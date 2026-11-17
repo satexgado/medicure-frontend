@@ -1,6 +1,7 @@
 import { Injector, inject, isDevMode, runInInjectionContext } from '@angular/core';
 import { CanActivateFn, Routes } from '@angular/router';
 import { authGuard, permissionGuard } from './core/guards/permission.guard';
+import { Permission } from './core/models/auth/permission.enum';
 import { FLOW_ENTRY } from './features/parcours/flow.store';
 
 /** « Ouvrir l'application sur… » : garde chargée à la demande (elle ne pèse pas dans le paquet initial). */
@@ -30,6 +31,8 @@ export const routes: Routes = [
       ...(isDevMode() ? [{ path: 'design-system', loadComponent: () => import('./features/design-system/design-system.component').then((m) => m.DesignSystemComponent) }] : []),
       // Parcours : « Qui est où ? » (le serveur filtre ensuite chaque couloir par son droit « voir »).
       { path: 'parcours', canActivate: [permissionGuard], data: { permissions: FLOW_ENTRY }, loadComponent: () => import('./features/parcours/parcours.component').then((m) => m.ParcoursComponent) },
+      // Relève : ce qui a changé chez mes patients depuis la dernière équipe (le serveur filtre chaque famille par son droit « voir »).
+      { path: 'releve', canActivate: [permissionGuard], data: { permissions: [Permission.HospitalisationVoir, Permission.UrgencesVoir] }, loadComponent: () => import('./features/releve/releve.component').then((m) => m.ReleveComponent) },
       { path: 'aide', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'aide/:slug', loadComponent: () => import('./features/aide/aide.component').then((m) => m.AideComponent) },
       { path: 'compte', loadComponent: () => import('./features/compte/compte.component').then((m) => m.CompteComponent) },

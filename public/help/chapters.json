@@ -43,6 +43,20 @@
     ]
   },
   {
+    "slug": "releve",
+    "title": "Relève des équipes",
+    "summary": "Ce qui a changé chez mes patients depuis la dernière équipe : alertes, soins, constantes, transmissions, résultats, traitement. Relever patient par patient, prendre la relève, imprimer.",
+    "permissions": [
+      "hospitalisation.voir",
+      "urgences.voir"
+    ],
+    "first_steps": [
+      "Ouvrez « Relève » : les patients en alerte sont en haut, déjà dépliés.",
+      "Choisissez « Depuis » (équipe précédente, 12 h, 24 h, ma dernière relève).",
+      "Cliquez « Relever » patient par patient, puis « J’ai pris la relève »."
+    ]
+  },
+  {
     "slug": "secretariat",
     "title": "Secrétariat et agenda",
     "summary": "Rendez-vous, liste d'attente, annulations, poste d'appels « À prévenir », rappels, horaires par médecin.",

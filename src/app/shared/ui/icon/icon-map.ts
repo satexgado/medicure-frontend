@@ -161,6 +161,7 @@ export const ICON_MAP: Readonly<Record<string, string>> = {
   stethoscope: 'stethoscope',
   support_agent: 'headset',
   swap_horiz: 'arrows-alt-h',
+  handover: 'exchange-alt',
   sync: 'sync-alt',
   system_update: 'cloud-download-alt',
   table_view: 'table',

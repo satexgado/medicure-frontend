@@ -134,6 +134,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Mes patients', icon: 'stethoscope', path: '/medecin/journee', group: 'soins', permissions: [P.DossierMedicalVoir], act: [P.DossierMedicalModifier], practitioner: true, badge: 'critical', primary: 3, match: ['/medecin/patient', '/medecin/consultation'] },
   { label: 'Suivi des soins', icon: 'assignment', path: '/medecin/suivi', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], practitioner: true, badge: 'lateCare', primary: 4 },
   { label: 'Mes soins', icon: 'medication', path: '/infirmier/soins', group: 'soins', permissions: [P.PrescriptionsSoinsVoir], act: [P.PrescriptionsSoinsModifier], badge: 'nurseLate', primary: 5, match: ['/infirmier/conflits', '/infirmier/patient'] },
+  { label: 'Relève', icon: 'handover', path: '/releve', group: 'soins', permissions: [P.HospitalisationVoir, P.UrgencesVoir], primary: 5.5 },
 
   { label: 'Suivi des demandes', icon: 'view_kanban', path: '/laboratoire/suivi', group: 'labo', permissions: [P.LaboratoireVoir], act: [P.LaboratoireModifier, P.LaboratoireValider], badge: 'labQueue', primary: 9, match: ['/laboratoire'] },
 

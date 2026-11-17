@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Permission } from '../../../core/models/auth/permission.enum';
 import { AuthService } from '../../../core/services/auth.service';
 import { PatientLinkDirective } from '../../../shared/patient-drawer/patient-link.directive';
@@ -21,14 +21,6 @@ const TABS: { key: PatientTab; label: string; icon: string }[] = [
   { key: 'transmissions', label: 'Transmissions', icon: 'forum' },
 ];
 
-/** D'où l'on vient (`?from=`) : le lien de retour porte le nom de l'écran d'origine. */
-const ORIGINS: Record<string, { label: string; path: string }> = {
-  lits: { label: 'Plan des lits', path: '/hospitalisation/plan' },
-  urgences: { label: 'Urgences', path: '/urgences/tableau' },
-  recherche: { label: 'Recherche de patients', path: '/patients' },
-  parcours: { label: 'Parcours des patients', path: '/parcours' },
-};
-
 /**
  * Écran « Patient » de l'infirmier : un bandeau (lit ou « Urg. » / « Ext. », identité, motif, médecin, allergies) et quatre onglets — soins du patient,
  * constantes, courbes, transmissions — sans resélectionner le patient. Ouvert depuis la carte d'un soin (`?soin=` met ce soin en évidence, onglet
@@ -37,10 +29,9 @@ const ORIGINS: Record<string, { label: string; path: string }> = {
  */
 @Component({
   selector: 'app-inf-patient',
-  imports: [RouterLink, IconComponent, PatientViewsComponent, PatientLinkDirective, MissingRightComponent, SoinsComponent, ConstantesComponent, CourbesComponent, TransmissionsComponent],
+  imports: [IconComponent, PatientViewsComponent, PatientLinkDirective, MissingRightComponent, SoinsComponent, ConstantesComponent, CourbesComponent, TransmissionsComponent],
   template: `
     <div class="ip">
-      <a class="ip__back" [routerLink]="origin().path"><mc-icon name="arrow_back" aria-hidden="true"></mc-icon>{{ origin().label }}</a>
       <h1 class="sr-only">Patient {{ patient()?.nom_complet ?? code() }}</h1>
 
       <section class="panel ip__band" aria-label="Patient">
@@ -107,7 +98,6 @@ const ORIGINS: Record<string, { label: string; path: string }> = {
   `,
   styles: `
     .ip { display: flex; flex-direction: column; gap: var(--space-4); }
-    .ip__back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-accent-text); font-weight: var(--font-weight-semibold); text-decoration: none; }
     .ip__band { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
     .ip__bed { min-width: 56px; display: inline-flex; flex-direction: column; align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-accent-tint); color: var(--color-accent-text); font-family: var(--font-mono); font-weight: var(--font-weight-bold); }
     .ip__bed small { font-size: var(--text-xs); font-weight: var(--font-weight-semibold); }
@@ -136,15 +126,12 @@ export class PatientPageComponent {
   readonly soin = input<string>();
   /** Onglet affiché (`?onglet=`). */
   readonly onglet = input<string>();
-  /** Écran d'origine (`?from=lits|urgences|recherche`) : nomme le lien de retour. */
-  readonly from = input<string>();
 
   protected readonly tabs = TABS;
   protected readonly canSoins = computed(() => this.auth.hasPermission(Permission.PrescriptionsSoinsVoir));
   protected readonly canRecord = computed(() => this.auth.hasPermission(Permission.DossierMedicalVoir));
   /** Bandeau lu par patient (le patient n'a pas forcément de soin aujourd'hui) ; à défaut, la liste du jour. */
   protected readonly patient = computed<NursePatient | null>(() => this.store.banners()[this.code()] ?? this.store.patients().find((p) => p.code === this.code()) ?? null);
-  protected readonly origin = computed(() => ORIGINS[this.from() ?? ''] ?? { label: 'Mes soins', path: '/infirmier/soins' });
   protected readonly placeTop = computed(() => {
     const kind = this.patient()?.place?.kind;
     return kind === 'urgences' ? 'Box' : kind === 'externe' ? 'Hors lit' : 'Ch.';

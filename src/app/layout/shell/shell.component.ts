@@ -21,6 +21,8 @@ import { NotificationBellComponent } from './notification-bell.component';
 import { QuickJumpComponent } from './quick-jump.component';
 import { PATIENT_SEARCH_ENTRY } from './search/universal-search.service';
 import { SidebarComponent } from './sidebar.component';
+import { WayfindingBarComponent } from './wayfinding-bar.component';
+import { WayfindingService } from './wayfinding.service';
 import { SidebarState } from './sidebar-state.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { DensitySwitchComponent } from '../../shared/ui/density-switch/density-switch.component';
@@ -37,7 +39,7 @@ import { RecentPatientsService } from '../../shared/patient-drawer/recent-patien
  */
 @Component({
   selector: 'app-shell',
-  imports: [IconComponent, DensitySwitchComponent, RouterOutlet, RouterLink, NotificationBellComponent, NextUpComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
+  imports: [IconComponent, DensitySwitchComponent, RouterOutlet, RouterLink, NotificationBellComponent, NextUpComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent, WayfindingBarComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +65,8 @@ export class ShellComponent {
   protected readonly booking = inject(BookingPanelService);
   private readonly summaries = inject(PatientSummaryService);
   private readonly recents = inject(RecentPatientsService);
+  /** Repérage (retour à l'endroit d'origine, fil d'Ariane, titre de l'onglet) : instancié avec la coque pour suivre le premier écran. */
+  private readonly wayfinding = inject(WayfindingService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly jumpOpen = signal(false);
   private readonly nextUp = viewChild(NextUpComponent);
@@ -87,9 +91,9 @@ export class ShellComponent {
     // Verrouillage d'inactivité ou déconnexion : plus aucune fiche patient ni donnée de santé laissée à l'écran ou en mémoire
     // (ni la recherche ouverte, ni la liste des patients récents).
     effect(() => {
-      if (this.auth.locked()) untracked(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); this.jumpOpen.set(false); });
+      if (this.auth.locked()) untracked(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); this.wayfinding.clear(); this.jumpOpen.set(false); });
     });
-    inject(DestroyRef).onDestroy(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); });
+    inject(DestroyRef).onDestroy(() => { this.patientDrawer.reset(); this.summaries.clear(); this.recents.clear(); this.wayfinding.leave(); });
     effect(() => {
       // Listes de choix du serveur (motifs, types…) : une fois la session ouverte.
       if (this.auth.user()) this.choices.load();

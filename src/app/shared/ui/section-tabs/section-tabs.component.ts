@@ -21,7 +21,7 @@ interface SectionTab {
   imports: [RouterLink, RouterLinkActive, TabsScrollDirective],
   template: `
     @if (tabs().length > 1) {
-      <nav class="tabs st" [attr.aria-label]="label()">
+      <nav class="tabs st" [attr.aria-label]="label()" data-way="peer">
         @for (t of tabs(); track t.item.path) {
           <a class="tabs__tab" [routerLink]="t.item.path" routerLinkActive="tabs__tab--on" ariaCurrentWhenActive="page"
              [queryParamsHandling]="keepQuery() ? 'preserve' : ''">

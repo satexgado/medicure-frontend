@@ -97,10 +97,9 @@ describe('Écran « Patient » ouvert sans soin touché', () => {
     expect(text).not.toContain('Aucune allergie connue');
   });
 
-  it('le lien de retour porte le nom de l’écran d’origine', () => {
+  it('n’a plus de lien de retour propre : la barre de repérage de la coque s’en charge (`?from=` reste lu par `describePlace`)', () => {
     const f = setup(both);
-    f.componentRef.setInput('from', 'lits');
     f.detectChanges();
-    expect((f.nativeElement as HTMLElement).querySelector('.ip__back')?.textContent).toContain('Plan des lits');
+    expect((f.nativeElement as HTMLElement).querySelector('.ip__back')).toBeNull();
   });
 });

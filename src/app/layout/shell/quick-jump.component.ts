@@ -9,7 +9,9 @@ import { AuthService } from '../../core/services/auth.service';
 import { PatientDrawerService } from '../../shared/patient-drawer/patient-drawer.service';
 import { RecentPatientsService } from '../../shared/patient-drawer/recent-patients.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { Place } from '../../core/navigation/wayfinding';
 import { NavModel } from './nav-model.service';
+import { WayfindingService } from './wayfinding.service';
 import { SidebarState } from './sidebar-state.service';
 import { PATIENT_SEARCH_ENTRY, SEARCH_MIN, SearchDocument, SearchPatient, SearchResult, UniversalSearchService } from './search/universal-search.service';
 
@@ -18,10 +20,14 @@ interface Head {
   head: string | null;
 }
 
+/** Nombre d'endroits proposés par « Reprendre ». */
+const RESUME_MAX = 5;
+
 /** Une ligne de la recherche universelle : un patient, un document, un écran, ou un geste (créer, tout voir). */
 export type Entry =
   | (Head & { kind: 'patient'; patient: SearchPatient })
   | (Head & { kind: 'recent'; code: string; name: string })
+  | (Head & { kind: 'place'; place: Place })
   | (Head & { kind: 'doc'; doc: SearchDocument })
   | (Head & { kind: 'screen'; item: NavItem })
   | (Head & { kind: 'create'; name: string })
@@ -59,6 +65,7 @@ export class QuickJumpComponent {
   private readonly drawer = inject(PatientDrawerService);
   private readonly recents = inject(RecentPatientsService);
   private readonly state = inject(SidebarState);
+  private readonly way = inject(WayfindingService);
   private readonly opener = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly term$ = new Subject<string>();
@@ -91,6 +98,7 @@ export class QuickJumpComponent {
     const screens = this.screens();
     if (!q) {
       add('Patients récents', this.recents.list().map((p) => ({ kind: 'recent', code: p.code, name: p.name })));
+      add('Reprendre', this.resumable().map((place) => ({ kind: 'place', place })));
       add('Écrans', screens.map((item) => ({ kind: 'screen', item })));
       return out;
     }
@@ -111,6 +119,12 @@ export class QuickJumpComponent {
     }
     if (found && found.more && this.canList()) add('Plus de résultats', [{ kind: 'all', q }]);
     return out;
+  });
+
+  /** Derniers endroits ouverts (écrans et pages de détail), sauf celui où l'on est : on y reprend où l'on s'était arrêté, avec ses paramètres. */
+  private readonly resumable = computed<Place[]>(() => {
+    const here = this.way.current()?.key;
+    return this.way.recent().filter((p) => p.key !== here).slice(0, RESUME_MAX);
   });
 
   /** Écrans permis dont le nom correspond à la saisie (tous, sans saisie). */
@@ -224,7 +238,7 @@ export class QuickJumpComponent {
 
   /** Ouvre une ligne. Un résultat qui ne répond pas encore à la saisie n'est jamais ouvert « à l'aveugle » (Entrée ne vise pas un autre patient). */
   protected choose(entry: Entry, dossier = false, byClick = false): void {
-    const live = entry.kind === 'screen' || entry.kind === 'recent';
+    const live = entry.kind === 'screen' || entry.kind === 'recent' || entry.kind === 'place';
     if (!live && !byClick && !this.settled()) {
       this.notice.set('Recherche en cours : patientez un instant avant de choisir.');
       return;
@@ -238,6 +252,10 @@ export class QuickJumpComponent {
         break;
       case 'recent':
         this.openPatient(entry.code, entry.name, dossier);
+        break;
+      case 'place':
+        this.way.resume(entry.place);
+        this.closed.emit();
         break;
       case 'doc':
         this.navigate(entry.doc.kind === 'invoice' ? ['/caisse/jour'] : ['/laboratoire/suivi'], entry.doc.kind === 'invoice' ? { facture: entry.doc.code } : { demande: entry.doc.code });
@@ -292,6 +310,8 @@ export class QuickJumpComponent {
   }
 
   protected go(item: NavItem): void {
+    // Choisir un écran dans la liste est un déplacement du menu : on repart de zéro (pas de « Retour »).
+    this.way.mark('root');
     void this.router.navigateByUrl(item.path);
     this.closed.emit();
   }

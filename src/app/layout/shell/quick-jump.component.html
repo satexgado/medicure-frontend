@@ -57,6 +57,14 @@
                 <span class="qj__sub">{{ e.doc.kind === 'invoice' ? 'Facture' : 'Demande d’analyses' }} · {{ e.doc.patient }}</span>
               </span>
             }
+            @case ('place') {
+              <mc-icon [name]="e.place.entry?.icon ?? 'history'" class="qj__ico" aria-hidden="true"></mc-icon>
+              <span class="qj__label qj__who">
+                <span class="qj__line"><strong>{{ e.place.label }}</strong></span>
+                @if (e.place.detail && e.place.entry) { <span class="qj__sub">{{ e.place.entry.label }}</span> }
+              </span>
+              @if (e.place.entry) { <span class="qj__group">{{ groupOf(e.place.entry) }}</span> }
+            }
             @case ('screen') {
               <mc-icon [name]="e.item.icon" class="qj__ico" aria-hidden="true"></mc-icon>
               <span class="qj__label">{{ e.item.label }}@if (pinned(e.item)) { <span class="sr-only"> (épinglé)</span> }</span>

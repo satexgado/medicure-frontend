@@ -15,7 +15,7 @@ import { PatientViewKey, patientViews } from './patient-views';
   imports: [RouterLink, IconComponent, TabsScrollDirective],
   template: `
     @if (views().length > 1) {
-      <nav class="tabs pv" aria-label="Vues du patient">
+      <nav class="tabs pv" aria-label="Vues du patient" data-way="peer">
         @for (v of views(); track v.key) {
           <a class="tabs__tab" [class.tabs__tab--on]="v.key === current()" [attr.aria-current]="v.key === current() ? 'page' : null" [routerLink]="v.commands">
             <mc-icon [name]="v.icon" aria-hidden="true"></mc-icon>{{ v.label }}

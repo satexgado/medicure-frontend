@@ -18,6 +18,8 @@ import { SidebarState } from '../../layout/shell/sidebar-state.service';
 import { RoleSignalsService, SIGNAL_ENTRY_RIGHTS } from '../../core/signals/role-signals.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { FirstDayComponent } from './first-day/first-day.component';
+import { SituationComponent } from './situation/situation.component';
+import { SituationService } from './situation/situation.service';
 
 const TONE_ORDER: Record<BadgeTone, number> = { alert: 0, todo: 1, info: 2 };
 const STATUS: Record<BadgeTone, string> = { alert: 'danger', todo: 'warning', info: 'info' };
@@ -57,7 +59,7 @@ function chapterSlug(item: NavItem | undefined): string {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, IconComponent, FirstDayComponent],
+  imports: [RouterLink, IconComponent, FirstDayComponent, SituationComponent],
   template: `
     <div class="page home">
       <div class="home__head">
@@ -141,6 +143,16 @@ function chapterSlug(item: NavItem | undefined): string {
                   </ul>
                 } @else {
                   <p class="notice notice--success" role="status"><mc-icon name="check_circle" aria-hidden="true"></mc-icon><span>Rien d’urgent pour le moment.@if (guide.enabled() && onboarding.next(); as step) { Prochaine étape pour prendre vos marques : <a [routerLink]="step.path">{{ step.title }}</a>. }</span></p>
+                }
+              </section>
+            }
+            @case ('situation') {
+              <section aria-labelledby="home-situation">
+                <h2 id="home-situation" class="home__h">Ma situation</h2>
+                @defer (on immediate) {
+                  <app-situation></app-situation>
+                } @placeholder {
+                  <p class="home__hint">Chargement des chiffres…</p>
                 }
               </section>
             }
@@ -295,6 +307,8 @@ export class HomeComponent {
       .sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]),
   );
 
+  /** « Ma situation » : les chiffres de l'unité (le bloc paresseux les charge ; ici seulement « ce profil en a-t-il ? »). */
+  private readonly situation = inject(SituationService);
   private readonly roleSignals = inject(RoleSignalsService);
   private readonly prefs = inject(PreferencesService);
   private readonly toast = inject(ToastService);
@@ -306,6 +320,7 @@ export class HomeComponent {
   /** Blocs que CE profil a (« À votre poste » seulement avec une file « Suivant »), dans l'ordre choisi par la personne. */
   protected readonly blocks = computed(() => {
     const available: HomeBlockKey[] = ['todo'];
+    if (this.situation.available()) available.push('situation');
     if (this.next.enabled()) available.push('post');
     if (this.principal().length > 0) available.push('screens');
     return homeLayout(this.prefs.prefs().home, available);

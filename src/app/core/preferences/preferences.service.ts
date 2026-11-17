@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 
 /** Blocs de l'accueil que la personne peut ordonner ou masquer (mêmes clés que `UserPreferences::HOME_BLOCKS` côté serveur). */
-export const HOME_BLOCKS = ['post', 'todo', 'screens'] as const;
+export const HOME_BLOCKS = ['post', 'todo', 'situation', 'screens'] as const;
 export type HomeBlockKey = (typeof HOME_BLOCKS)[number];
 
 export type ThemePref = 'light' | 'dark' | 'system';

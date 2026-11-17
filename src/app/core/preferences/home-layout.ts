@@ -9,6 +9,7 @@ export interface HomeBlock {
 export const HOME_BLOCK_LABEL: Record<HomeBlockKey, string> = {
   post: 'À votre poste',
   todo: 'À traiter maintenant',
+  situation: 'Ma situation',
   screens: 'Vos écrans',
 };
 

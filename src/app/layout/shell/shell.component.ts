@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { ThemeService } from '../../core/theme/theme.service';
+import { DensityService } from '../../core/density/density.service';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Permission } from '../../core/models/auth/permission.enum';
 import { ChoicesService } from '../../core/services/choices.service';
@@ -22,6 +23,7 @@ import { PATIENT_SEARCH_ENTRY } from './search/universal-search.service';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarState } from './sidebar-state.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { DensitySwitchComponent } from '../../shared/ui/density-switch/density-switch.component';
 import { BookingPanelComponent } from '../../features/secretariat/booking-panel/booking-panel.component';
 import { BookingPanelService } from '../../features/secretariat/data/booking-panel.service';
 import { PatientDrawerComponent } from '../../shared/patient-drawer/patient-drawer.component';
@@ -35,7 +37,7 @@ import { RecentPatientsService } from '../../shared/patient-drawer/recent-patien
  */
 @Component({
   selector: 'app-shell',
-  imports: [IconComponent, RouterOutlet, RouterLink, NotificationBellComponent, NextUpComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
+  imports: [IconComponent, DensitySwitchComponent, RouterOutlet, RouterLink, NotificationBellComponent, NextUpComponent, LockScreenComponent, SidebarComponent, QuickJumpComponent, PatientDrawerComponent, BookingPanelComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +57,8 @@ export class ShellComponent {
   private readonly choices = inject(ChoicesService);
   protected readonly sidebar = inject(SidebarState);
   protected readonly theme = inject(ThemeService);
+  /** Instancié ici : le confort d'affichage du compte s'applique dès que la coque s'ouvre (le portail et le soignant lisent la copie de l'appareil, posée par index.html). */
+  private readonly density = inject(DensityService);
   protected readonly patientDrawer = inject(PatientDrawerService);
   protected readonly booking = inject(BookingPanelService);
   private readonly summaries = inject(PatientSummaryService);

@@ -3,6 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GuideService } from '../../core/guide/guide.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { ThemeChoice, ThemeService } from '../../core/theme/theme.service';
+import { DensityService } from '../../core/density/density.service';
+import { DensitySwitchComponent } from '../../shared/ui/density-switch/density-switch.component';
 import { AuthService, SavedDevice } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { errorText } from '../../core/utils/http-error.util';
@@ -12,7 +14,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** Mon compte : changer son mot de passe (obligatoire s'il est provisoire) et gérer les appareils enregistrés. */
 @Component({
-  imports: [IconComponent, RouterLink, ConfirmModalComponent],
+  imports: [IconComponent, RouterLink, ConfirmModalComponent, DensitySwitchComponent],
   selector: 'app-compte',
   template: `
     <div class="page">
@@ -32,6 +34,18 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 <button type="button" [class.segmented--on]="theme.choice() === t.value" [attr.aria-pressed]="theme.choice() === t.value" (click)="theme.set(t.value)">{{ t.label }}</button>
               }
             </div>
+          </div>
+
+          <div class="adm-field">
+            <span id="cp-density">Confort d’affichage</span>
+            <mc-density-switch scope="account" label="Confort d’affichage sur mon compte" />
+            <small class="adm-muted"><strong>Dense</strong> : plus de lignes à l’écran, pour la souris. <strong>Grand</strong> : texte et boutons agrandis pour les gants, une tablette de salle ou une pièce très lumineuse. Ce choix suit votre compte sur tous vos appareils.</small>
+          </div>
+
+          <div class="adm-field">
+            <span id="cp-density-device">Sur cet appareil</span>
+            <mc-density-switch scope="device" [inherit]="true" label="Confort d’affichage sur cet appareil" />
+            <small class="adm-muted">Une tablette de salle peut rester en « Grand » quel que soit le compte qui s’y connecte ; « Comme mon compte » suit votre choix ci-dessus.@if (!density.compactUsable) { <span> Sur écran tactile, « Dense » est ignoré : les boutons gardent leur taille tactile.</span> }</small>
           </div>
 
           <label class="adm-field">
@@ -89,7 +103,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     </div>
     @if (confirmReset()) {
       <app-confirm-modal title="Rétablir tous mes réglages ?" confirmLabel="Rétablir" [busy]="busy()" (confirmed)="resetAll()" (cancelled)="confirmReset.set(false)">
-        Apparence, écrans épinglés, disposition de l’accueil, écran de démarrage et filtres mémorisés reviennent aux valeurs de votre profil, sur tous vos appareils. Vos droits et votre mot de passe ne changent pas.
+        Apparence, confort d’affichage (aussi sur cet appareil), écrans épinglés, disposition de l’accueil, écran de démarrage et filtres mémorisés reviennent aux valeurs de votre profil, sur tous vos appareils. Vos droits et votre mot de passe ne changent pas.
       </app-confirm-modal>
     }
   `,
@@ -105,6 +119,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 export class CompteComponent {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
+  protected readonly density = inject(DensityService);
   protected readonly guide = inject(GuideService);
   private readonly prefs = inject(PreferencesService);
   private readonly model = inject(NavModel);
@@ -178,6 +193,7 @@ export class CompteComponent {
     try {
       await this.prefs.resetAll();
       this.theme.set('light');
+      this.density.setDevice(null);
       this.toast.success('Réglages rétablis.');
     } catch {
       this.toast.error('Les réglages n’ont pas pu être rétablis. Réessayez.');

@@ -9,6 +9,7 @@ export const HOME_BLOCKS = ['post', 'todo', 'screens'] as const;
 export type HomeBlockKey = (typeof HOME_BLOCKS)[number];
 
 export type ThemePref = 'light' | 'dark' | 'system';
+export type DensityPref = 'compact' | 'standard' | 'large';
 
 /**
  * « Mon espace » : réglages personnels d'un compte, enregistrés côté serveur (ils suivent la personne d'un appareil à l'autre).
@@ -16,6 +17,8 @@ export type ThemePref = 'light' | 'dark' | 'system';
  */
 export interface UserPrefs {
   theme?: ThemePref;
+  /** Confort d'affichage (absent = « Normal »). Un appareil peut en choisir un autre pour lui seul (DensityService). */
+  density?: DensityPref;
   /** Mode découverte (absent = activé). */
   guide?: boolean;
   /** Adresses des écrans épinglés, dans l'ordre choisi. */

@@ -65,6 +65,7 @@
             <button type="button" class="shell__menu-item" role="menuitem" (click)="theme.toggle(); userOpen.set(false)">
               <mc-icon [name]="theme.effective() === 'dark' ? 'light_mode' : 'bedtime'" aria-hidden="true"></mc-icon>{{ theme.effective() === 'dark' ? 'Mode clair' : 'Mode sombre' }}
             </button>
+            @defer (on immediate) { <mc-density-switch scope="device" [menu]="true" /> }
             <button type="button" class="shell__menu-item shell__menu-item--danger" role="menuitem" (click)="logout()">
               <mc-icon name="logout" aria-hidden="true"></mc-icon>Quitter
             </button>

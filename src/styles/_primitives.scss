@@ -1434,7 +1434,7 @@ ds-card.section-card {
 // until it receives focus (Tab from the top of the page). ----
 .skip-link {
   position: absolute;
-  top: -40px;
+  top: -80px;
   left: var(--space-3);
   z-index: 1000;
   padding: var(--space-2) var(--space-4);

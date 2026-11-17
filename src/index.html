@@ -31,6 +31,21 @@
     })();
   </script>
   <script>
+    // Confort d'affichage (Dense / Grand) posé avant le premier affichage : choix de l'appareil, sinon dernier réglage connu. Mêmes clés que DensityService.
+    (function () {
+      try {
+        var d = localStorage.getItem('medicure.density.device.v1') || localStorage.getItem('medicure.density.v1');
+        if (d === 'compact' || d === 'large') {
+          document.documentElement.setAttribute('data-density', d);
+          // Feuille à part, chargée seulement pour un réglage autre que « Normal » (DensityService fait de même au changement).
+          var l = document.createElement('link');
+          l.rel = 'stylesheet'; l.href = 'density.css'; l.id = 'density-css';
+          document.head.appendChild(l);
+        }
+      } catch (e) { /* stockage indisponible : affichage normal */ }
+    })();
+  </script>
+  <script>
     (function () {
       var p = location.pathname;
       var m = p.indexOf('/portail') === 0 ? 'manifest-portail.webmanifest' : p.indexOf('/soignant') === 0 ? 'manifest-soignant.webmanifest' : null;

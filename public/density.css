@@ -1,0 +1,105 @@
+/* Confort d'affichage : <html data-density="compact | large"> (absent = standard). Posé par DensityService, par personne ET par appareil.
+   Feuille à part (public/density.css) : elle n'est chargée que lorsqu'un réglage autre que « Normal » est actif (script de index.html et DensityService). */
+/* Les jetons de _tokens.scss changent d'échelle (texte, espacements, hauteur des contrôles) : tout ce qui les lit suit ; les */
+/* lignes en grille et les cibles tactiles, souvent écrites en pixels dans les écrans, sont rattrapées plus bas. */
+
+/* Dense : plus de lignes par écran, pour la souris seulement (au toucher, la cible de 44 px prime : le réglage est ignoré). */
+@media (pointer: fine) {
+  :root[data-density="compact"] {
+    --control-h: 32px;
+    --touch-min: 32px;
+    --header-h: 52px;
+    --text-xs: 11px;
+    --text-xs-lh: 15px;
+    --text-sm: 12px;
+    --text-sm-lh: 17px;
+    --text-base: 13px;
+    --text-base-lh: 19px;
+    --space-2: 6px;
+    --space-2-5: 8px;
+    --space-3: 10px;
+    --space-4: 12px;
+    --space-5: 14px;
+    --space-6: 16px;
+    --space-8: 24px;
+  }
+
+  :root[data-density="compact"] .dg > .dg-row {
+    padding-block: var(--space-1-5);
+  }
+}
+
+/* Grand : texte agrandi, cibles de 52 px (gants, tablette de salle, soleil), bords et textes secondaires renforcés (pièce lumineuse). */
+:root[data-density="large"] {
+  --control-h: 52px;
+  --touch-min: 52px;
+  --header-h: 72px;
+  --text-2xs: 12px;
+  --text-xs: 14px;
+  --text-xs-lh: 20px;
+  --text-sm: 15px;
+  --text-sm-lh: 22px;
+  --text-base: 16px;
+  --text-base-lh: 24px;
+  --text-lg: 18px;
+  --text-lg-lh: 26px;
+  --text-xl: 22px;
+  --text-xl-lh: 30px;
+  --text-2xl: 26px;
+  --text-2xl-lh: 34px;
+  --text-3xl: 34px;
+  --text-3xl-lh: 40px;
+  --space-1: 6px;
+  --space-1-5: 8px;
+  --space-2: 10px;
+  --space-2-5: 12px;
+  --space-3: 14px;
+  --space-4: 20px;
+  --space-5: 24px;
+  --space-6: 28px;
+  --space-8: 40px;
+  --color-border: var(--color-border-strong);
+  --color-text-tertiary: var(--color-text-secondary);
+}
+
+:root[data-density="large"] .dg > .dg-row {
+  padding-block: var(--space-4);
+}
+
+/* Filet de sécurité : les contrôles dont la hauteur est écrite en pixels dans un écran atteignent quand même la cible du mode. */
+:root[data-density="large"] :is(.btn, .chip, select, .segmented button, .tabs a, .tabs button, input:is([type="text"], [type="search"], [type="tel"], [type="number"], [type="password"], [type="email"], [type="date"], [type="time"])) {
+  min-height: var(--touch-min);
+}
+
+:root[data-density="large"] input:is([type="checkbox"], [type="radio"]) {
+  width: 26px;
+  height: 26px;
+}
+
+/* Un doigt ganté sent mal l'appui : l'écran répond franchement. */
+:root[data-density="large"] :is(.btn, .chip, .segmented button):active:not(:disabled) {
+  transform: scale(.97);
+}
+
+/* En-tête : les boutons d'icône (40 px écrits en dur) prennent la cible du mode ; sur téléphone, serrés pour que l'en-tête ne déborde pas. */
+:root[data-density="large"] .shell__icon-btn {
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+
+@media (max-width: 767px) {
+  :root[data-density="large"] .shell__header {
+    gap: var(--space-1-5);
+    padding-inline: var(--space-3);
+  }
+
+  :root[data-density="large"] .shell__icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Téléphone étroit : la bascule clair/sombre reste dans le menu du compte (même bouton), l'en-tête garde la place des boutons de 44 px. */
+  :root[data-density="large"] .shell__icon-btn[aria-label*="mode"] {
+    display: none;
+  }
+}
